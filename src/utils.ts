@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import fs from "node:fs";
 import os from "node:os";
+import { CLAUDE, configDir } from "./targets/index.js";
 
 /**
  * Root of Arcane's machine-global state: the installation registry, the content
@@ -28,7 +29,7 @@ export function arcaneHome(): string {
  * Code runs it with the project as cwd, so it names the file that install owns, and the
  * settings.json stays portable across machines and checkouts.
  */
-export const RELATIVE_STATUSLINE_COMMAND = "bash .claude/statusline.sh";
+export const RELATIVE_STATUSLINE_COMMAND = `bash ${CLAUDE.configDir}/statusline.sh`;
 
 /**
  * The `statusLine` command for an install rooted at `target`.
@@ -51,7 +52,7 @@ export function statuslineCommand(target: string): string {
   }
   // Forward slashes and quotes: bash reads backslashes as escapes, and a home directory
   // containing a space would otherwise split into two arguments.
-  const script = path.join(target, ".claude", "statusline.sh").replace(/\\/g, "/");
+  const script = path.join(configDir(target), "statusline.sh").replace(/\\/g, "/");
   return `bash "${script}"`;
 }
 

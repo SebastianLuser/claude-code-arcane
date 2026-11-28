@@ -1,6 +1,7 @@
 import chalk from "chalk";
 import { clean } from "../installer.js";
 import { readManifest } from "../manifest.js";
+import { CLAUDE } from "../targets/index.js";
 
 interface CleanOpts {
   force?: boolean;
@@ -16,10 +17,10 @@ export async function cleanCommand(opts: CleanOpts): Promise<void> {
   }
 
   console.log(chalk.bold("\nThis will remove:"));
-  console.log(`  - ${manifest.total_skills} skills in .claude/skills/`);
-  console.log(`  - ${manifest.total_rules} rules in .claude/rules/`);
+  console.log(`  - ${manifest.total_skills} skills in ${CLAUDE.configDir}/skills/`);
+  console.log(`  - ${manifest.total_rules} rules in ${CLAUDE.configDir}/rules/`);
   console.log(
-    `  - ${manifest.installed_agents?.length ?? 0} agent dirs in .claude/agents/`,
+    `  - ${manifest.installed_agents?.length ?? 0} agent dirs in ${CLAUDE.configDir}/agents/`,
   );
   console.log("  - hooks/ directory");
   console.log("  - settings.json");

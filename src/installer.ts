@@ -19,6 +19,7 @@ import type { ArcaneManifest } from "./types.js";
 import { linkOrCopyDir } from "./worktree.js";
 import { computeContentHashes, referencedDocs } from "./content-hash.js";
 import { defaultHooks, HOOK_LIST_FILE, writeHookList } from "./hook-commands.js";
+import { CLAUDE, configDir } from "./targets/index.js";
 
 /**
  * Skill scripts print arrows, emoji and accents. On Windows a piped stdout (how
@@ -49,7 +50,7 @@ export class Installer {
   constructor(merged: MergedProfile, opts: InstallerOptions) {
     this.root = opts.contentRoot ?? getPackageRoot();
     this.target = opts.target;
-    this.claudeDir = path.join(opts.target, ".claude");
+    this.claudeDir = configDir(opts.target);
     this.merged = merged;
     this.dryRun = opts.dryRun;
     this.shareFrom = opts.shareFrom;
@@ -106,17 +107,17 @@ export class Installer {
   /** Move .claude/ aside without touching earlier backups; returns where it went. */
   private backup(): string | null {
     if (!fs.existsSync(this.claudeDir)) return null;
-    let backup = path.join(this.target, ".claude.bak");
+    let backup = path.join(this.target, `${CLAUDE.configDir}.bak`);
     if (fs.existsSync(backup)) {
       const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\..*$/, "");
       backup = `${backup}-${stamp}`;
     }
     if (this.dryRun) {
-      this.log(`  [dry-run] Would backup .claude/ -> ${path.basename(backup)}/ and keep your own files`);
+      this.log(`  [dry-run] Would backup ${CLAUDE.configDir}/ -> ${path.basename(backup)}/ and keep your own files`);
       return null;
     }
     fs.renameSync(this.claudeDir, backup);
-    this.log(`  Backed up .claude/ -> ${path.basename(backup)}/`);
+    this.log(`  Backed up ${CLAUDE.configDir}/ -> ${path.basename(backup)}/`);
     return backup;
   }
 
@@ -176,14 +177,14 @@ export class Installer {
       if (this.shareFrom) {
         this.log("  [dry-run] hooks/ -> symlink from main worktree");
       } else {
-        this.log("  [dry-run] hooks/ -> .claude/hooks/");
+        this.log(`  [dry-run] hooks/ -> ${CLAUDE.configDir}/hooks/`);
       }
       if (this.hasStatusline) this.log("  [dry-run] statusline.sh");
       return;
     }
 
     if (this.shareFrom) {
-      const sharedHooks = path.join(this.shareFrom, ".claude", "hooks");
+      const sharedHooks = path.join(configDir(this.shareFrom), "hooks");
       if (fs.existsSync(sharedHooks)) {
         const result = linkOrCopyDir(sharedHooks, hooksDir, "symlink");
         if (result === "linked") {
@@ -349,7 +350,7 @@ export class Installer {
     }
 
     if (this.shareFrom) {
-      const sharedDocs = path.join(this.shareFrom, ".claude", "docs");
+      const sharedDocs = path.join(configDir(this.shareFrom), "docs");
       if (fs.existsSync(sharedDocs)) {
         const result = linkOrCopyDir(sharedDocs, docsDir, "symlink");
         if (result === "linked") {
@@ -415,9 +416,9 @@ export class Installer {
 }
 
 export function clean(target: string): void {
-  const claudeDir = path.join(target, ".claude");
+  const claudeDir = configDir(target);
   if (!fs.existsSync(claudeDir)) {
-    console.log(`No .claude/ found in ${target} — nothing to clean.`);
+    console.log(`No ${CLAUDE.configDir}/ found in ${target} — nothing to clean.`);
     return;
   }
 
@@ -456,9 +457,9 @@ export function clean(target: string): void {
   }
   // Every backup install() made: .claude.bak and the dated ones after it.
   for (const name of fs.readdirSync(target)) {
-    if (name === ".claude.bak" || name.startsWith(".claude.bak-")) {
+    if (name === `${CLAUDE.configDir}.bak` || name.startsWith(`${CLAUDE.configDir}.bak-`)) {
       fs.rmSync(path.join(target, name), { recursive: true, force: true });
     }
   }
-  console.log(`\n  [ok] Removed .claude/ from ${target}`);
+  console.log(`\n  [ok] Removed ${CLAUDE.configDir}/ from ${target}`);
 }

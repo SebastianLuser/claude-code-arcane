@@ -7,6 +7,7 @@ import { Installer } from "../installer.js";
 import { readManifest } from "../manifest.js";
 import { registerInstallation } from "../registry.js";
 import { resolveContentSourceForVersion } from "../content-source.js";
+import { configDir } from "../targets/index.js";
 import {
   getWorktreeInfo,
   checkBranchExists,
@@ -159,8 +160,7 @@ export async function worktreeCommand(
 
   if (opts.isolate) {
     const isolateScript = path.join(
-      worktreePath,
-      ".claude",
+      configDir(worktreePath),
       "skills",
       "worktree-isolation",
     );

@@ -6,6 +6,7 @@ import { readManifest } from "../manifest.js";
 import { cliInvocation } from "../self-update.js";
 import { looksLikeCode } from "../detect.js";
 import { HOOK_LIST_FILE } from "../hook-commands.js";
+import { CLAUDE, configDir, regexLiteral } from "../targets/index.js";
 import type { ArcaneManifest } from "../types.js";
 
 export type Verdict = "ok" | "warn" | "fail";
@@ -121,9 +122,11 @@ function commandsOf(settings: Record<string, unknown>): string[] {
   return commands;
 }
 
+const SCRIPT_PATH = new RegExp(`${regexLiteral(CLAUDE.configDir)}/((?:hooks/)?[\\w.-]+\\.(?:sh|py|mjs))`, "g");
+
 /** The files under `.claude/` a command runs, relative to `.claude/`. */
 function scriptsOf(command: string): string[] {
-  const scripts = [...command.matchAll(/\.claude\/((?:hooks\/)?[\w.-]+\.(?:sh|py|mjs))/g)].map((m) => m[1]);
+  const scripts = [...command.matchAll(SCRIPT_PATH)].map((m) => m[1]);
   // These wrappers only start Node; the logic lives in the .mjs beside them.
   for (const wrapper of ["guard", "session-watch", "check-update"]) {
     if (scripts.includes(`hooks/${wrapper}.sh`)) scripts.push(`hooks/${wrapper}.mjs`);
@@ -148,7 +151,7 @@ function checkSettings(claudeDir: string, cli: string): { check: DoctorCheck; se
         name: "settings.json",
         verdict: "fail",
         detail: `not valid JSON: ${error ?? "not an object"}`,
-        fix: "Fix the syntax by hand, or restore it from .claude.bak/.",
+        fix: `Fix the syntax by hand, or restore it from ${CLAUDE.configDir}.bak/.`,
       },
     };
   }
@@ -181,7 +184,7 @@ function checkHooks(claudeDir: string, settings: Record<string, unknown>, probes
     });
   }
 
-  const relative = commands.filter((c) => /^bash \.claude\/hooks\//.test(c));
+  const relative = commands.filter((c) => c.startsWith(`bash ${CLAUDE.configDir}/hooks/`));
   if (relative.length) {
     checks.push({
       name: "hook paths",
@@ -327,7 +330,7 @@ function checkWorkflow(target: string, manifest: ArcaneManifest, cli: string): D
 
 /** Runs every check against the Arcane install in `target`. */
 export function diagnose(target: string, probes: Probes = defaultProbes): DoctorCheck[] {
-  const claudeDir = path.join(target, ".claude");
+  const claudeDir = configDir(target);
   const cli = cliInvocation();
   const manifest = readManifest(target);
   if (!manifest) {
@@ -335,7 +338,7 @@ export function diagnose(target: string, probes: Probes = defaultProbes): Doctor
       {
         name: "installation",
         verdict: "fail",
-        detail: "no .claude/arcane-manifest.json",
+        detail: `no ${CLAUDE.configDir}/arcane-manifest.json`,
         fix: `Run \`${cli} install <profile>\`.`,
       },
     ];

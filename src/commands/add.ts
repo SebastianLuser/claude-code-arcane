@@ -28,6 +28,7 @@ import {
 } from "../utils.js";
 import { resolveContentSource } from "../content-source.js";
 import { computeContentHashes } from "../content-hash.js";
+import { configDir } from "../targets/index.js";
 import type { ArcaneManifest } from "../types.js";
 
 type AddResult = "added" | "skipped" | "not-found";
@@ -63,7 +64,7 @@ export async function addCommand(items: string[] = []): Promise<void> {
     items = selected;
   }
 
-  const claudeDir = path.join(target, ".claude");
+  const claudeDir = configDir(target);
   const added: string[] = [];
   const skipped: string[] = [];
   const notFound: string[] = [];
@@ -295,7 +296,7 @@ function addSkill(
   if (installed.includes(skill)) return "skipped";
   const src = path.join(root, "skills", skill);
   if (!fs.existsSync(src)) return "not-found";
-  const dst = path.join(target, ".claude", "skills", skill);
+  const dst = path.join(configDir(target), "skills", skill);
   copyDirSync(src, dst);
   return "added";
 }
