@@ -171,7 +171,25 @@ npx claude-code-arcane update --dry-run
 
 # Quiet mode (for hooks — fails silently)
 npx claude-code-arcane update --quiet
+
+# Go back to the version each installation was on before its last update
+npx claude-code-arcane update --to previous
+
+# Go to a release or a commit
+npx claude-code-arcane update --to v3.6.0
 ```
+
+**Going back with `--to`.** It runs the same update against the content of the version
+you name, so `--here`, `--dry-run` and `--force` mean what they always mean. Files you edited
+follow the rules of any update: one that both versions ship unchanged is left alone, and one
+they ship differently is replaced, with your copy moved to `.claude/.arcane-trash/`. It never
+updates the npm package, and `--source` does not apply to it. The
+version is a release (`v3.6.0`), a commit that is in the history of `main`, or `previous`;
+`arcane doctor` shows the version an installation came from. Without `--here`, `previous`
+takes every registered installation to its own earlier version, including the ones the last
+update did not change: prefer `--here`, or name the version. A version that is neither cached nor reachable on GitHub stops
+the command without touching the installed content. The next `update` without `--to` returns to the
+newest version.
 
 **What it will and will not touch.** Arcane only updates or removes content its own
 manifest records having installed. A skill or agent you wrote by hand in `.claude/`

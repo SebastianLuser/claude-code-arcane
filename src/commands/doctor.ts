@@ -346,6 +346,13 @@ export function diagnose(target: string, probes: Probes = defaultProbes): Doctor
   const checks: DoctorCheck[] = [
     { name: "installation", verdict: "ok", detail: `Arcane ${manifest.arcane_version}, ${manifest.profiles.join(" + ")}` },
   ];
+  if (manifest.previous_source_version) {
+    checks.push({
+      name: "earlier version",
+      verdict: "ok",
+      detail: `${manifest.previous_source_version}; go back with \`${cli} update --here --to previous\``,
+    });
+  }
   const { check, settings } = checkSettings(claudeDir, cli);
   checks.push(check);
   if (settings) checks.push(...checkHooks(claudeDir, settings, probes, cli));

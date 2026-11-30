@@ -13,7 +13,7 @@ import {
 import { mergeProfiles, resolveProfile } from "../profiles.js";
 import { looksLikeCode } from "../detect.js";
 import { parseAgentEntry } from "../agent-entries.js";
-import { HOOK_LIST_FILE, healHooks, hookList, writeHookList, type HookMap } from "../hook-commands.js";
+import { HOOK_LIST_FILE, healHooks, hookFiles, hookList, writeHookList, type HookMap } from "../hook-commands.js";
 import { SETTINGS_ENV } from "../installer.js";
 import type { ArcaneManifest } from "../types.js";
 import {
@@ -23,6 +23,8 @@ import {
 } from "../content-hash.js";
 import {
   resolveContentSource,
+  resolveContentSourceAt,
+  versionRef,
   type ContentSource,
   type SourcePreference,
 } from "../content-source.js";
@@ -39,7 +41,15 @@ interface UpdateOpts {
   here?: boolean;
   /** Run the global npm self-update. Defaults to true. */
   selfUpdate?: boolean;
+  /** Land on this version instead of the newest: a release, a commit, or `previous`. */
+  to?: string;
 }
+
+/** `--to previous`: each installation goes back to the version its manifest recorded. */
+const PREVIOUS = "previous";
+
+/** One source per version for the whole run: a release costs a request to resolve. */
+const versionSources = new Map<string, ContentSource>();
 
 type UpdateAction =
   | "update"
@@ -50,7 +60,14 @@ type UpdateAction =
   | "remove"
   | "keep-foreign";
 
-type UpdateStatus = "no-manifest" | "up-to-date" | "no-changes" | "updated" | "dry-run" | "failed";
+type UpdateStatus =
+  | "no-manifest"
+  | "no-previous"
+  | "up-to-date"
+  | "no-changes"
+  | "updated"
+  | "dry-run"
+  | "failed";
 
 
 interface UpdateResult {
@@ -73,20 +90,44 @@ interface UpdateItem {
  * General update: refresh the global npm package, then propagate content
  * updates to every registered Arcane installation (plus the global ~/.claude
  * install if present). Use `--here` to update only the current repo.
+ *
+ * `--to <version>` runs the same update against that version's content, and leaves
+ * the npm package alone.
  */
 export async function updateCommand(opts: UpdateOpts): Promise<void> {
+  if (opts.to === undefined) return runUpdate(opts);
+
+  const fail = (message: string) => {
+    if (!opts.quiet) console.log(chalk.red(message));
+    process.exitCode = 1;
+  };
+  if (opts.to !== PREVIOUS && !versionRef(opts.to)) {
+    return fail(`"${opts.to}" is not a version: use a release (v3.6.0), a commit, or \`${PREVIOUS}\`.`);
+  }
+  try {
+    await runUpdate(opts);
+  } catch (err) {
+    fail(`Could not switch version: ${(err as Error).message}`);
+  }
+}
+
+async function runUpdate(opts: UpdateOpts): Promise<void> {
   if (opts.here) {
     await updateTarget(process.cwd(), opts);
     return;
   }
 
-  // 1. Keep the globally-installed CLI current.
-  const self = await selfUpdateNpm({
-    quiet: opts.quiet,
-    dryRun: opts.dryRun,
-    selfUpdate: opts.selfUpdate,
-  });
-  if (!opts.quiet) {
+  // 1. Keep the globally-installed CLI current. Asking for a version is not asking for
+  // a newer CLI, least of all when the reason is that the newest one misbehaves.
+  const self =
+    opts.to === undefined
+      ? await selfUpdateNpm({
+          quiet: opts.quiet,
+          dryRun: opts.dryRun,
+          selfUpdate: opts.selfUpdate,
+        })
+      : null;
+  if (self && !opts.quiet) {
     if (self.updated) {
       console.log(chalk.green("npm package updated to latest."));
     } else if (self.skipped && self.reason !== "dev/test environment") {
@@ -132,11 +173,14 @@ export async function updateCommand(opts: UpdateOpts): Promise<void> {
   }
 
   // Resolved once, after the empty-target check so an install-less machine makes no
-  // network request at all, and shared by every target below.
-  const sharedSource = await resolveContentSource({
-    source: opts.source ?? "auto",
-    quiet: opts.quiet,
-  });
+  // network request at all, and shared by every target below. `--to previous` shares
+  // none: each installation has its own version to go back to.
+  const sharedSource =
+    opts.to === undefined
+      ? await resolveContentSource({ source: opts.source ?? "auto", quiet: opts.quiet })
+      : opts.to === PREVIOUS
+        ? undefined
+        : await versionSource(opts.to, opts.quiet);
 
   const results: UpdateResult[] = [];
   for (const target of targets) {
@@ -163,6 +207,15 @@ export async function updateCommand(opts: UpdateOpts): Promise<void> {
   if (!opts.quiet) {
     printGeneralSummary(results, opts.dryRun ?? false);
   }
+}
+
+async function versionSource(version: string, quiet?: boolean): Promise<ContentSource> {
+  let source = versionSources.get(version);
+  if (!source) {
+    source = await resolveContentSourceAt(version, { quiet });
+    versionSources.set(version, source);
+  }
+  return source;
 }
 
 /**
@@ -200,18 +253,42 @@ export async function updateTarget(
   // so updating 13 installations spent 13 of the 60 an unauthenticated hour allows - and a
   // dry-run followed by the real thing spent 26. The limit is not the bug; asking 13 times
   // for an answer that cannot differ between targets is.
-  const contentSource =
-    sharedSource ??
-    (await resolveContentSource({
-      source: opts.source ?? "auto",
-      quiet: opts.quiet,
-    }));
+  let contentSource = sharedSource;
+  if (!contentSource && opts.to !== undefined) {
+    const version = opts.to === PREVIOUS ? manifest.previous_source_version : opts.to;
+    if (!version) {
+      if (!opts.quiet) {
+        console.log(chalk.yellow("No earlier version is recorded for this installation; left as it is."));
+      }
+      return { target, status: "no-previous", updated: 0, skipped: 0, removed: 0 };
+    }
+    contentSource = await versionSource(version, opts.quiet);
+  }
+  contentSource ??= await resolveContentSource({
+    source: opts.source ?? "auto",
+    quiet: opts.quiet,
+  });
   const root = await contentSource.getContentRoot();
   const currentVersion = await contentSource.getVersion();
   const installedVersion = manifest.source_version ?? manifest.arcane_version;
 
   const profileNamesForSync = manifest.profile_command.split("+").filter(Boolean);
   const claudeDirForSync = configDir(target);
+  const profileForSync = mergeProfiles(path.join(root, "profiles"), profileNamesForSync);
+
+  // settings.json is wired by this CLI, not by the content: a version that predates a
+  // hook file the CLI wires would leave every session running a command that is not there.
+  if (opts.to !== undefined) {
+    const missing = hookFiles(profileForSync.hooks).filter(
+      (file) => !fs.existsSync(path.join(root, "hooks", file)),
+    );
+    if (missing.length > 0) {
+      throw new Error(
+        `Version ${currentVersion} does not ship hooks/${missing[0]}, which this CLI wires into ` +
+          "settings.json. A version that old cannot be restored with this CLI.",
+      );
+    }
+  }
 
   // Before the early sync rewrites any granular agent file: whether a division is still
   // byte-for-byte what Arcane left is what lets the plan prune it below.
@@ -224,7 +301,7 @@ export async function updateTarget(
   const earlySync = syncUnhashedFiles(
     root,
     claudeDirForSync,
-    mergeProfiles(path.join(root, "profiles"), profileNamesForSync),
+    profileForSync,
     opts.dryRun ?? false,
   );
   if (earlySync.length > 0 && !opts.quiet) {
@@ -255,10 +332,25 @@ export async function updateTarget(
   }
 
   if (!opts.quiet) {
+    const heading = opts.to === undefined ? "Update available" : "Switching version";
     console.log(
-      chalk.bold(`\nUpdate available: ${chalk.red(installedVersion)} -> ${chalk.green(currentVersion)}`),
+      chalk.bold(`\n${heading}: ${chalk.red(installedVersion)} -> ${chalk.green(currentVersion)}`),
     );
   }
+  // Under --force the version may not have changed, and then there is nothing to go back to.
+  const cameFrom: Pick<ArcaneManifest, "previous_source_version"> =
+    installedVersion === currentVersion ? {} : { previous_source_version: installedVersion };
+  // Always with --here: without it, `previous` sends every installation to its own
+  // earlier version, the ones this run did not change included.
+  const printWayBack = () => {
+    if (opts.quiet || !cameFrom.previous_source_version) return;
+    console.log(
+      chalk.dim(
+        `  Was v${installedVersion}. To go back, in this installation: ` +
+          `${cliInvocation()} update --here --to ${PREVIOUS}`,
+      ),
+    );
+  };
 
   const profileNames = manifest.profile_command.split("+").filter(Boolean);
   const profilesDir = path.join(root, "profiles");
@@ -325,6 +417,7 @@ export async function updateTarget(
       updateManifestFields(target, {
         arcane_version: currentVersion,
         source_version: currentVersion,
+        ...cameFrom,
         updated_at: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
         content_hashes: hashesToRecord(
           installedHashes,
@@ -348,6 +441,7 @@ export async function updateTarget(
           : chalk.green("\nNo changes to apply."),
       );
     }
+    if (!opts.dryRun) printWayBack();
     // Settings and unhashed files may still have changed here: the summary has to count
     // them, or a run that edited settings.json reports the install as unchanged.
     const refreshed = opts.dryRun ? "dry-run" : "updated";
@@ -380,6 +474,7 @@ export async function updateTarget(
   updateManifestFields(target, {
     arcane_version: currentVersion,
     source_version: currentVersion,
+    ...cameFrom,
     updated_at: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
     content_hashes: hashesToRecord(
       newHashes,
@@ -400,6 +495,7 @@ export async function updateTarget(
     console.log(chalk.green(`\nUpdated to v${currentVersion}.`));
     console.log(`  ${updates.length} updated, ${skipped.length} skipped, ${removed.length} removed`);
   }
+  printWayBack();
 
   return {
     target,
@@ -417,10 +513,12 @@ function printGeneralSummary(results: UpdateResult[], isDryRun: boolean): void {
   const updated = results.filter((r) => r.status === "updated" || r.status === "dry-run").length;
   const unchanged = results.filter((r) => r.status === "up-to-date" || r.status === "no-changes").length;
   const failed = results.filter((r) => r.status === "failed");
+  const noPrevious = results.filter((r) => r.status === "no-previous").length;
 
   console.log(chalk.bold(`\n${prefix}Done. ${results.length} installation${results.length === 1 ? "" : "s"} processed:`));
   console.log(
     `  ${chalk.green(updated)} ${isDryRun ? "would change" : "updated"}, ${chalk.dim(unchanged + " unchanged")}` +
+      (noPrevious > 0 ? `, ${chalk.yellow(noPrevious + " with no earlier version")}` : "") +
       (failed.length > 0 ? `, ${chalk.red(failed.length + " failed")}` : ""),
   );
   for (const r of failed) console.log(chalk.red(`    failed: ${r.target}`));

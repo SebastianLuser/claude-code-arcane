@@ -43,19 +43,21 @@ export class BundledContentSource implements ContentSource {
 export class CachedContentSource implements ContentSource {
   readonly type = "cache" as const;
   private version: string;
+  private named: boolean;
 
-  constructor(version: string) {
+  constructor(version: string, named = false) {
     this.version = version;
+    this.named = named;
   }
 
   async getContentRoot(): Promise<string> {
-    const cached = getCachedContentRoot(this.version);
+    const cached = getCachedContentRoot(this.version, this.named);
     if (!cached) throw new Error(`Cache miss for version ${this.version}`);
     return cached;
   }
 
   async isAvailable(): Promise<boolean> {
-    return isCached(this.version);
+    return isCached(this.version, this.named);
   }
 
   async getVersion(): Promise<string> {
@@ -70,6 +72,8 @@ export class GitHubContentSource implements ContentSource {
   private branch: string;
   private resolvedVersion: string | null = null;
   private resolvedSha: string | null = null;
+  /** GitHub answered, and it has no such ref: not the same as being unreachable. */
+  notFound = false;
 
   constructor(
     owner: string = GITHUB_OWNER,
@@ -83,17 +87,19 @@ export class GitHubContentSource implements ContentSource {
 
   async getContentRoot(): Promise<string> {
     const version = await this.getVersion();
+    // Anything but the head of the branch is a version someone asked for by name.
+    const named = this.branch !== GITHUB_BRANCH;
 
-    if (isCached(version)) {
-      return getCachedContentRoot(version)!;
+    if (isCached(version, named)) {
+      return getCachedContentRoot(version, named)!;
     }
 
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-github-"));
 
     try {
       await this.downloadAndExtract(tmpDir);
-      const contentRoot = storeInCache(version, this.findExtractedRoot(tmpDir));
-      pruneCache(3);
+      const contentRoot = storeInCache(version, this.findExtractedRoot(tmpDir), named);
+      pruneCache(3, named);
       return contentRoot;
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
@@ -126,7 +132,10 @@ export class GitHubContentSource implements ContentSource {
         },
       );
 
-      if (!response.ok) return null;
+      if (!response.ok) {
+        this.notFound = response.status === 404 || response.status === 422;
+        return null;
+      }
 
       const data = (await response.json()) as { sha: string };
       this.resolvedSha = data.sha;
@@ -139,6 +148,36 @@ export class GitHubContentSource implements ContentSource {
 
   async isAvailable(): Promise<boolean> {
     return (await this.resolveVersion()) !== null;
+  }
+
+  /**
+   * Whether the resolved commit is in the history of the default branch; null when
+   * GitHub cannot say. One commit per page and the second page keep the answer small:
+   * the first page also lists every file that changed since.
+   */
+  async isInDefaultBranch(): Promise<boolean | null> {
+    if (!this.resolvedSha) return null;
+
+    try {
+      const response = await fetch(
+        `https://api.github.com/repos/${this.owner}/${this.repo}/compare/` +
+          `${this.resolvedSha}...${GITHUB_BRANCH}?per_page=1&page=2`,
+        {
+          headers: {
+            "User-Agent": "arcane-cli",
+            Accept: "application/vnd.github.v3+json",
+          },
+          signal: AbortSignal.timeout(10000),
+        },
+      );
+
+      if (!response.ok) return null;
+
+      const data = (await response.json()) as { behind_by?: number };
+      return data.behind_by === 0;
+    } catch {
+      return null;
+    }
   }
 
   /**
@@ -277,9 +316,14 @@ export async function resolveContentSourceForVersion(
   version: string | undefined,
   opts: ResolveOptions = {},
 ): Promise<ContentSource> {
-  if (version && isCached(version)) {
-    if (!opts.quiet) console.log(`  Source: cache (${version}, as installed)`);
-    return new CachedContentSource(version);
+  if (version) {
+    // A version `update --to` installed is with the named ones, not in the cache.
+    for (const named of [false, true]) {
+      if (isCached(version, named)) {
+        if (!opts.quiet) console.log(`  Source: cache (${version}, as installed)`);
+        return new CachedContentSource(version, named);
+      }
+    }
   }
 
   const source = await resolveContentSource(opts);
@@ -295,6 +339,79 @@ export async function resolveContentSourceForVersion(
   }
 
   return source;
+}
+
+const RELEASE = /^v?(\d+\.\d+\.\d+)$/;
+const COMMIT = /^[0-9a-f]{7,40}$/;
+
+/** The git ref a version names, a release tag or a commit; null for anything else. */
+export function versionRef(version: string): string | null {
+  const release = RELEASE.exec(version);
+  if (release) return `v${release[1]}`;
+  const commit = version.toLowerCase();
+  return COMMIT.test(commit) ? commit : null;
+}
+
+/**
+ * The content of exactly `version`, from the cache or from GitHub.
+ *
+ * Throws where resolveContentSourceForVersion() falls back: `update --to` exists to
+ * land on a known version, and the content of another one is a wrong answer to that.
+ */
+export async function resolveContentSourceAt(
+  version: string,
+  opts: ResolveOptions = {},
+): Promise<ContentSource> {
+  const ref = versionRef(version);
+  if (!ref) {
+    throw new Error(`"${version}" is not a version: use a release (v3.6.0) or a commit.`);
+  }
+  const log = opts.quiet ? () => {} : console.log;
+
+  const cached = (name: string, label = name): ContentSource | null => {
+    for (const named of [false, true]) {
+      if (isCached(name, named)) {
+        log(`  Source: cache (${label})`);
+        return new CachedContentSource(name, named);
+      }
+    }
+    return null;
+  };
+
+  // A commit as a manifest records it names its own cache entry: no request needed.
+  const known = cached(ref);
+  if (known) return known;
+
+  const github = new GitHubContentSource(GITHUB_OWNER, GITHUB_REPO, ref);
+  if (!(await github.isAvailable())) {
+    throw new Error(
+      github.notFound
+        ? `${GITHUB_OWNER}/${GITHUB_REPO} has no version ${version}.`
+        : `Version ${version} is not in the cache and GitHub could not be read (offline, or ` +
+            "the unauthenticated API rate limit is exhausted - it resets hourly).",
+    );
+  }
+
+  const resolved = await github.getVersion();
+  const label = resolved === ref ? resolved : `${resolved}, ${ref}`;
+  const fetched = cached(resolved, label);
+  if (fetched) return fetched;
+
+  // GitHub serves by its hash any commit it still holds, one from a deleted branch
+  // included. Only what is in the history of the branch was ever shipped.
+  const shipped = await github.isInDefaultBranch();
+  if (shipped === null) {
+    throw new Error(
+      `Could not check that version ${version} is in ${GITHUB_BRANCH} (offline, or the ` +
+        "unauthenticated API rate limit is exhausted - it resets hourly).",
+    );
+  }
+  if (!shipped) {
+    throw new Error(`Version ${version} is not in the history of ${GITHUB_BRANCH}: it was never shipped.`);
+  }
+
+  log(`  Source: github (${label})`);
+  return github;
 }
 
 /**
