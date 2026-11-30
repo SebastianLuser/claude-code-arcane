@@ -11,6 +11,7 @@ import { cleanCommand } from "./commands/clean.js";
 import { worktreeCommand } from "./commands/worktree.js";
 import { globalCommand } from "./commands/global.js";
 import { doctorCommand } from "./commands/doctor.js";
+import { portabilityCommand } from "./commands/portability.js";
 import { getPackageVersion } from "./utils.js";
 import { checkForUpdates } from "./update-check.js";
 
@@ -67,6 +68,15 @@ program
   .description("List all available profiles and skills.")
   .action(async () => {
     await listCommand();
+  });
+
+program
+  .command("portability [profiles...]", { hidden: true })
+  .description("What the content would lose in Codex CLI: every profile, or the detail of the ones named.")
+  .option("--json", "Print the full report as JSON")
+  .option("--source <source>", "Content source: auto, github, or bundled", "auto")
+  .action(async (profiles: string[], opts) => {
+    await portabilityCommand(profiles, { json: opts.json, source: opts.source });
   });
 
 program
