@@ -59,7 +59,12 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npm run build
+      # The runner's own TEMP is an 8.3 short path (RUNNER~1) that git prints in
+      # its long form, and the worktree tests compare the two.
       - run: npm test
+        env:
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
 
   lint-hooks:
     runs-on: ubuntu-latest
