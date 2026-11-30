@@ -10,7 +10,15 @@ permissions:
   pull-requests: write
 
 jobs:
+  # Every CI job has to pass before anything is published: this job fails when
+  # one of them does, and `release` is then skipped.
+  checks:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
   release:
+    needs: checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

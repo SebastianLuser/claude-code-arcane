@@ -56,7 +56,7 @@ semantic-release analyzes the commits (conventional commits) to determine the ve
 |---------|-----------|
 | `.releaserc.json` | semantic-release configuration (plugins, branches) |
 | `.github/workflows/release.yml` | GitHub Actions workflow that runs semantic-release |
-| `.github/workflows/ci.yml` | Separate CI (build + test + typecheck) |
+| `.github/workflows/ci.yml` | CI (build + test on Linux and Windows, typecheck, hook lint, Python specs); `release.yml` also runs it as a gate before publishing |
 
 ## Troubleshooting
 
