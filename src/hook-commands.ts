@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { CLAUDE, regexLiteral } from "./targets/index.js";
 
 export interface HookEntry {
   type: string;
@@ -108,7 +109,7 @@ function wantedIds(ids: readonly string[]): Set<string> {
 export function hookCommand(file: string, args = ""): string {
   const run = file.endsWith(".mjs") ? "node" : "bash";
   const suffix = args ? ` ${args}` : "";
-  return `h=.claude/hooks/${file}; [ -f "$HOME/$h" ] && h="$HOME/$h" || h="$CLAUDE_PROJECT_DIR/$h"; ${run} "$h"${suffix}`;
+  return `h=${CLAUDE.configDir}/hooks/${file}; [ -f "$HOME/$h" ] && h="$HOME/$h" || h="$${CLAUDE.projectDirVar}/$h"; ${run} "$h"${suffix}`;
 }
 
 function entryFor(handler: Handler): HookEntry {
@@ -164,18 +165,22 @@ export function writeHookList(claudeDir: string, ids: readonly string[] = HOOK_I
 
 // --- what earlier versions wrote -------------------------------------------------
 
+const DIR = regexLiteral(CLAUDE.configDir);
+const VAR = regexLiteral(`$${CLAUDE.projectDirVar}`);
+
 /** What an install written before $CLAUDE_PROJECT_DIR wired into settings.json. */
-const LEGACY_COMMAND = /^bash \.claude\/hooks\/([\w.-]+\.sh)$/;
+const LEGACY_COMMAND = new RegExp(`^bash ${DIR}/hooks/([\\w.-]+\\.sh)$`);
 
 /** One script per hook, before 3.4: `bash "<dir>/.claude/hooks/<script>" [argument]`. */
-const SCRIPT_COMMAND = /^bash "?(?:\$CLAUDE_PROJECT_DIR\/|[^"]*\/)?\.claude\/hooks\/([\w.-]+\.sh)"?(?: [\w-]+)?$/;
+const SCRIPT_COMMAND = new RegExp(`^bash "?(?:${VAR}/|[^"]*/)?${DIR}/hooks/([\\w.-]+\\.sh)"?(?: [\\w-]+)?$`);
 
 /** How installs before the Node hooks ran the session watch: Python, through run-py.sh. */
 const PYTHON_WATCH = /run-py\.sh"?\s+session_watch\.py\s+(?:post-tool|stop)\s*$/;
 
 /** A command hookCommand() writes: the file and the argument. */
-const CURRENT_COMMAND =
-  /^h=\.claude\/hooks\/([\w.-]+); \[ -f "\$HOME\/\$h" \] && h="\$HOME\/\$h" \|\| h="\$CLAUDE_PROJECT_DIR\/\$h"; (?:node|bash) "\$h"(?: ([\w-]+))?$/;
+const CURRENT_COMMAND = new RegExp(
+  `^h=${DIR}/hooks/([\\w.-]+); \\[ -f "\\$HOME/\\$h" \\] && h="\\$HOME/\\$h" \\|\\| h="${VAR}/\\$h"; (?:node|bash) "\\$h"(?: ([\\w-]+))?$`,
+);
 
 /**
  * Scripts no longer shipped. The guard replaced validate-push and validate-secrets;

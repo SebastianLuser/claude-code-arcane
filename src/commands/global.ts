@@ -3,13 +3,14 @@ import path from "node:path";
 import os from "node:os";
 import chalk from "chalk";
 import { copyDirSync, getPackageRoot } from "../utils.js";
+import { CLAUDE, configDir } from "../targets/index.js";
 
 interface GlobalOpts {
   remove?: boolean;
   status?: boolean;
 }
 
-const CLAUDE_HOME = path.join(os.homedir(), ".claude");
+const CLAUDE_HOME = configDir(os.homedir());
 const SCRIPTS_DIR = path.join(CLAUDE_HOME, "scripts", "worktree-isolation");
 const SETTINGS_PATH = path.join(CLAUDE_HOME, "settings.json");
 const SCRIPT = "apply.mjs";
@@ -122,7 +123,7 @@ function installGlobal(): void {
     if (isHookInstalled()) removeHookFromSettings();
     addHookToSettings();
     console.log(
-      chalk.green("  [ok] SessionStart hook added to ~/.claude/settings.json"),
+      chalk.green(`  [ok] SessionStart hook added to ~/${CLAUDE.configDir}/settings.json`),
     );
   }
 

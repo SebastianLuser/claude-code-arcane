@@ -28,6 +28,7 @@ import {
 } from "../content-source.js";
 import { registerInstallation, pruneRegistry } from "../registry.js";
 import { selfUpdateNpm, cliInvocation } from "../self-update.js";
+import { CLAUDE, configDir } from "../targets/index.js";
 
 interface UpdateOpts {
   quiet?: boolean;
@@ -210,7 +211,7 @@ export async function updateTarget(
   const installedVersion = manifest.source_version ?? manifest.arcane_version;
 
   const profileNamesForSync = manifest.profile_command.split("+").filter(Boolean);
-  const claudeDirForSync = path.join(target, ".claude");
+  const claudeDirForSync = configDir(target);
 
   // Before the early sync rewrites any granular agent file: whether a division is still
   // byte-for-byte what Arcane left is what lets the plan prune it below.
@@ -273,7 +274,7 @@ export async function updateTarget(
 
   const allRules = [...merged.rules.universal, ...merged.rules.gamedev];
   const sourceHashes = computeSourceHashes(root, merged.skills, allRules, merged.agents);
-  const claudeDir = path.join(target, ".claude");
+  const claudeDir = configDir(target);
   const installedHashes = computeContentHashes(claudeDir);
 
   // In a worktree, .claude/docs/ is a symlink to the main worktree's copy. Writing or
@@ -713,7 +714,7 @@ function printUpdateSummary(items: UpdateItem[], isDryRun: boolean): void {
   }
 
   if (removed.length > 0) {
-    console.log(`\n${prefix}${chalk.cyan("Will remove")} ${chalk.dim(`(moved to .claude/${TRASH_DIR}/)`)}:`);
+    console.log(`\n${prefix}${chalk.cyan("Will remove")} ${chalk.dim(`(moved to ${CLAUDE.configDir}/${TRASH_DIR}/)`)}:`);
     for (const item of removed) {
       console.log(`  ${chalk.red("-")} ${item.type}: ${item.name}`);
     }
@@ -728,7 +729,7 @@ function printUpdateSummary(items: UpdateItem[], isDryRun: boolean): void {
 
   if (conflicts.length > 0) {
     console.log(
-      `\n${prefix}${chalk.yellow("Conflicts (will update)")} ${chalk.dim(`(old copy to .claude/${TRASH_DIR}/)`)}:`,
+      `\n${prefix}${chalk.yellow("Conflicts (will update)")} ${chalk.dim(`(old copy to ${CLAUDE.configDir}/${TRASH_DIR}/)`)}:`,
     );
     for (const item of conflicts) {
       console.log(`  ${chalk.yellow("!")} ${item.type}: ${item.name}`);

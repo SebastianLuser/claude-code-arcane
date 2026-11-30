@@ -9,6 +9,7 @@ import {
   removeAgentEntry,
 } from "../agent-entries.js";
 import { moveToTrash, TRASH_DIR, writeJsonSync } from "../utils.js";
+import { CLAUDE, configDir } from "../targets/index.js";
 import {
   resolveContentSource,
   resolveContentSourceForVersion,
@@ -80,7 +81,7 @@ export async function removeCommand(
   manifest.total_skills = manifest.installed_skills.length;
   manifest.total_rules =
     manifest.installed_rules.length;
-  const mp = path.join(target, ".claude", "arcane-manifest.json");
+  const mp = path.join(configDir(target), "arcane-manifest.json");
   writeJsonSync(mp, manifest);
 
   const totalRemoved =
@@ -94,7 +95,7 @@ export async function removeCommand(
     console.log(chalk.cyan(`  [ok] ${a} (agent dir)`));
   for (const s of skipped)
     console.log(chalk.dim(`  [skip] ${s}`));
-  if (totalRemoved > 0) console.log(chalk.dim(`  Removed files are in .claude/${TRASH_DIR}/`));
+  if (totalRemoved > 0) console.log(chalk.dim(`  Removed files are in ${CLAUDE.configDir}/${TRASH_DIR}/`));
 }
 
 function removeSkill(
@@ -110,10 +111,10 @@ function removeSkill(
     return "skipped";
   }
 
-  const skillDir = path.join(target, ".claude", "skills", skill);
+  const skillDir = path.join(configDir(target), "skills", skill);
   if (!fs.existsSync(skillDir)) return "skipped";
 
-  moveToTrash(path.join(target, ".claude"), path.join("skills", skill));
+  moveToTrash(configDir(target), path.join("skills", skill));
   manifest.installed_skills = manifest.installed_skills.filter(
     (s) => s !== skill,
   );
@@ -167,9 +168,9 @@ function removeProfile(
   const removedSkills: string[] = [];
   for (const skill of profile.skills) {
     if (sharedSkills.has(skill)) continue;
-    const skillDir = path.join(target, ".claude", "skills", skill);
+    const skillDir = path.join(configDir(target), "skills", skill);
     if (fs.existsSync(skillDir)) {
-      moveToTrash(path.join(target, ".claude"), path.join("skills", skill));
+      moveToTrash(configDir(target), path.join("skills", skill));
       removedSkills.push(skill);
     }
     manifest.installed_skills = manifest.installed_skills.filter(
@@ -178,7 +179,7 @@ function removeProfile(
   }
 
   const removedAgents: string[] = [];
-  const claudeDir = path.join(target, ".claude");
+  const claudeDir = configDir(target);
   for (const entry of profile.agents) {
     if (sharedAgents.has(entry)) continue;
     // A whole division still wanted by another active profile outranks this
@@ -197,7 +198,7 @@ function removeProfile(
     ...profile.rules.gamedev,
   ]) {
     if (sharedRules.has(rule)) continue;
-    const ruleFile = path.join(target, ".claude", "rules", `${rule}.md`);
+    const ruleFile = path.join(configDir(target), "rules", `${rule}.md`);
     if (fs.existsSync(ruleFile)) {
       moveToTrash(claudeDir, path.join("rules", `${rule}.md`));
     }
@@ -207,11 +208,11 @@ function removeProfile(
   }
 
   if (profileName === "statusline") {
-    const statuslineFile = path.join(target, ".claude", "statusline.sh");
+    const statuslineFile = path.join(configDir(target), "statusline.sh");
     if (fs.existsSync(statuslineFile)) {
       moveToTrash(claudeDir, "statusline.sh");
     }
-    removeStatuslineFromSettings(path.join(target, ".claude"));
+    removeStatuslineFromSettings(configDir(target));
   }
 
   manifest.profiles = kept.loaded;

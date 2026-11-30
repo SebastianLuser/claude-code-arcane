@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { isBuildArtifact } from "./utils.js";
+import { CLAUDE, regexLiteral } from "./targets/index.js";
 
 export function hashFile(filePath: string): string {
   const content = fs.readFileSync(filePath);
@@ -213,7 +214,7 @@ export function computeSourceHashes(
   return hashes;
 }
 
-const DOC_REF = /\.claude\/docs\/([\w./-]+\.(?:md|ya?ml|json))/g;
+const DOC_REF = new RegExp(`${regexLiteral(CLAUDE.configDir)}/docs/([\\w./-]+\\.(?:md|ya?ml|json))`, "g");
 const TEXT_FILE = /\.(md|sh|py|json|ya?ml|txt)$/;
 
 function textFiles(p: string): string[] {

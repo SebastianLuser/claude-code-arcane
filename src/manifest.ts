@@ -2,11 +2,12 @@ import path from "node:path";
 import type { ArcaneManifest, MergedProfile } from "./types.js";
 import { fileExists, readJsonSync, writeJsonSync, getPackageVersion } from "./utils.js";
 import type { ContentHashes } from "./content-hash.js";
+import { configDir } from "./targets/index.js";
 
 const MANIFEST_FILE = "arcane-manifest.json";
 
 export function manifestPath(target: string): string {
-  return path.join(target, ".claude", MANIFEST_FILE);
+  return path.join(configDir(target), MANIFEST_FILE);
 }
 
 export function readManifest(target: string): ArcaneManifest | null {

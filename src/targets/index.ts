@@ -1,0 +1,26 @@
+import path from "node:path";
+
+/** Where a coding agent keeps its configuration, and how its hooks find the project. */
+export interface AgentTarget {
+  id: string;
+  /** Config folder, relative to a project or to the home directory. */
+  configDir: string;
+  /** Environment variable the agent sets to the project directory when it runs a hook. */
+  projectDirVar: string;
+}
+
+export const CLAUDE: AgentTarget = {
+  id: "claude",
+  configDir: ".claude",
+  projectDirVar: "CLAUDE_PROJECT_DIR",
+};
+
+/** The agent's config folder inside `base`: a project, a worktree or a home directory. */
+export function configDir(base: string, agent: AgentTarget = CLAUDE): string {
+  return path.join(base, agent.configDir);
+}
+
+/** `text` as a literal inside a RegExp source. */
+export function regexLiteral(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
