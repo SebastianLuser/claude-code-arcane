@@ -8,6 +8,8 @@ on:
     branches: [main, feat/*, feature/*]
   pull_request:
     branches: [main]
+  # release.yml runs this whole file as its gate before it publishes.
+  workflow_call:
 
 # Supersede a branch's own in-flight run when you push again, so three pushes in
 # a row leave one running suite instead of three.
@@ -19,8 +21,12 @@ on:
 # green. A duplicated run costs a minute of CI; a red PR costs the merge signal.
 #
 # main never cancels: there, a cancelled run leaves a commit with no verdict.
+#
+# The group starts with the workflow name because a called workflow reports its
+# caller's: the gate release.yml runs lands in a group of its own instead of
+# queueing behind the push run of the same commit.
 concurrency:
-  group: ci-${{ github.event_name }}-${{ github.event.pull_request.head.ref || github.ref_name }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.head.ref || github.ref_name }}
   cancel-in-progress: ${{ github.ref_name != 'main' }}
 
 jobs:
@@ -38,6 +44,27 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm test
+
+  # Paths and process spawning differ on Windows, where part of the installs run.
+  # One Node version is enough here: the matrix above covers the other one.
+  build-and-test-windows:
+    runs-on: windows-latest
+    steps:
+      # The npm package ships LF files; the runner's git would check out CRLF.
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run build
+      # The runner's own TEMP is an 8.3 short path (RUNNER~1) that git prints in
+      # its long form, and the worktree tests compare the two.
+      - run: npm test
+        env:
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
 
   lint-hooks:
     runs-on: ubuntu-latest
