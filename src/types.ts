@@ -67,6 +67,8 @@ export interface ArcaneManifest {
   };
   updated_at?: string;
   source_version?: string;
+  /** The version this install was on before it last changed version. */
+  previous_source_version?: string;
   source_type?: "bundled" | "github" | "cache";
 }
 

@@ -127,6 +127,11 @@ function handlersFor(ids: readonly string[]): Handler[] {
   return HANDLERS.filter((h) => h.always || h.ids.some((id) => wanted.has(id)));
 }
 
+/** The files under hooks/ that the wiring for `ids` runs. */
+export function hookFiles(ids: readonly string[] = HOOK_IDS): string[] {
+  return [...new Set(handlersFor(ids).map((h) => h.file))];
+}
+
 const label = (h: Handler) => (h.args ? `${h.file} ${h.args}` : h.file);
 
 /**

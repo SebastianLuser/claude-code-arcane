@@ -93,6 +93,10 @@ program
   .option("-n, --dry-run", "Show what would change without applying")
   .option("-f, --force", "Overwrite even locally modified files")
   .option("--here", "Update only the current repo (legacy per-repo behavior)")
+  .option(
+    "--to <version>",
+    "Go to this version instead of the newest: a release (v3.6.0), a commit, or `previous`",
+  )
   .option("--no-self-update", "Skip updating the global npm package")
   .option("--source <source>", "Content source: auto, github, or bundled", "auto")
   .action(async (opts) => {

@@ -2,9 +2,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { arcaneHome } from "./utils.js";
 
-/** Resolved per call, never cached in a const: see arcaneHome(). */
-function cacheDir(): string {
-  return path.join(arcaneHome(), "cache");
+/**
+ * Resolved per call, never cached in a const: see arcaneHome().
+ *
+ * `cache/` holds heads of main and nothing else: its newest entry is the offline
+ * fallback of every update. A version fetched by name (`update --to`) is the newest by
+ * date and older by content, so it lives in `versions/`, where no fallback looks.
+ */
+function cacheDir(named = false): string {
+  return path.join(arcaneHome(), named ? "versions" : "cache");
 }
 
 export interface CacheMeta {
@@ -17,8 +23,8 @@ export function getCacheDir(): string {
   return cacheDir();
 }
 
-export function getCachePath(version: string): string {
-  return path.join(cacheDir(), version);
+export function getCachePath(version: string, named = false): string {
+  return path.join(cacheDir(named), version);
 }
 
 /**
@@ -37,8 +43,8 @@ export function isUsableContentRoot(dir: string): boolean {
   );
 }
 
-export function isCached(version: string): boolean {
-  const versionDir = getCachePath(version);
+export function isCached(version: string, named = false): boolean {
+  const versionDir = getCachePath(version, named);
   return (
     fs.existsSync(versionDir) &&
     fs.existsSync(path.join(versionDir, ".cache-meta.json")) &&
@@ -46,13 +52,13 @@ export function isCached(version: string): boolean {
   );
 }
 
-export function getCachedContentRoot(version: string): string | null {
-  if (!isCached(version)) return null;
-  return getCachePath(version);
+export function getCachedContentRoot(version: string, named = false): string | null {
+  if (!isCached(version, named)) return null;
+  return getCachePath(version, named);
 }
 
-export function storeInCache(version: string, contentDir: string): string {
-  const versionDir = getCachePath(version);
+export function storeInCache(version: string, contentDir: string, named = false): string {
+  const versionDir = getCachePath(version, named);
 
   if (fs.existsSync(versionDir)) {
     fs.rmSync(versionDir, { recursive: true, force: true });
@@ -78,13 +84,14 @@ export function storeInCache(version: string, contentDir: string): string {
   return versionDir;
 }
 
-export function pruneCache(keepCount: number = 3): void {
-  if (!fs.existsSync(cacheDir())) return;
+export function pruneCache(keepCount: number = 3, named = false): void {
+  const dir = cacheDir(named);
+  if (!fs.existsSync(dir)) return;
 
-  const entries = fs.readdirSync(cacheDir(), { withFileTypes: true })
+  const entries = fs.readdirSync(dir, { withFileTypes: true })
     .filter((e) => e.isDirectory())
     .map((e) => {
-      const metaPath = path.join(cacheDir(), e.name, ".cache-meta.json");
+      const metaPath = path.join(dir, e.name, ".cache-meta.json");
       let cachedAt = 0;
       if (fs.existsSync(metaPath)) {
         try {
@@ -99,7 +106,7 @@ export function pruneCache(keepCount: number = 3): void {
     .sort((a, b) => b.cachedAt - a.cachedAt);
 
   for (const entry of entries.slice(keepCount)) {
-    fs.rmSync(path.join(cacheDir(), entry.name), { recursive: true, force: true });
+    fs.rmSync(path.join(dir, entry.name), { recursive: true, force: true });
   }
 }
 
