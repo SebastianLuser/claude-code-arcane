@@ -1,3 +1,15 @@
+# [3.7.0](https://github.com/SebastianLuser/claude-code-arcane/compare/v3.6.0...v3.7.0) (2026-11-30)
+
+
+### Bug Fixes
+
+* **update:** let remove and worktree find a version --to installed ([d1c7b9b](https://github.com/SebastianLuser/claude-code-arcane/commit/d1c7b9b61e611eeeccd2db76730bbb156cbb6f02))
+
+
+### Features
+
+* **update:** go back to an earlier version with --to ([f264dc9](https://github.com/SebastianLuser/claude-code-arcane/commit/f264dc92405f4f1b7031db02f75061daef56cada))
+
 # [3.6.0](https://github.com/SebastianLuser/claude-code-arcane/compare/v3.5.2...v3.6.0) (2026-11-05)
 
 
