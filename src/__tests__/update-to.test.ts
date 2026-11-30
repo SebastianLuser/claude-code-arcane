@@ -482,6 +482,26 @@ describe("versions fetched by name", () => {
     expect(fallback.type).toBe("bundled");
   });
 
+  it("should find the installed version when `update --to` put it with the named ones", async () => {
+    // Arrange: no network and nothing in the cache, so any fallback would be another version
+    storeInCache(NAMED, contentRoot(), true);
+    goOffline();
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { resolveContentSourceForVersion } = await import("../content-source.js");
+
+    // Act: how `remove` and `worktree` read the definitions of the installed version
+    const source = await resolveContentSourceForVersion(NAMED);
+    const warnings = warn.mock.calls.length;
+    log.mockRestore();
+    warn.mockRestore();
+
+    // Assert
+    await expect(source.getVersion()).resolves.toBe(NAMED);
+    await expect(source.getContentRoot()).resolves.toBe(getCachePath(NAMED, true));
+    expect(warnings).toBe(0);
+  });
+
   it("should refuse a commit when it is not in the history of main", async () => {
     // Arrange: GitHub still serves the commit, two commits off main
     const stub = github(NAMED, { behindBy: 2 });

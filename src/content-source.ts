@@ -316,9 +316,14 @@ export async function resolveContentSourceForVersion(
   version: string | undefined,
   opts: ResolveOptions = {},
 ): Promise<ContentSource> {
-  if (version && isCached(version)) {
-    if (!opts.quiet) console.log(`  Source: cache (${version}, as installed)`);
-    return new CachedContentSource(version);
+  if (version) {
+    // A version `update --to` installed is with the named ones, not in the cache.
+    for (const named of [false, true]) {
+      if (isCached(version, named)) {
+        if (!opts.quiet) console.log(`  Source: cache (${version}, as installed)`);
+        return new CachedContentSource(version, named);
+      }
+    }
   }
 
   const source = await resolveContentSource(opts);
