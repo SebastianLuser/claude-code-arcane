@@ -24,12 +24,12 @@ export async function portabilityCommand(profiles: string[], opts: PortabilityOp
   const source = await resolveContentSource({ source: opts.source ?? "bundled", quiet: true });
   const root = await source.getContentRoot();
   const profilesDir = path.join(root, "profiles");
-  const asked = profiles.join("+").split("+").filter(Boolean);
+  const asked = [...new Set(profiles.join("+").split("+").filter(Boolean))];
 
   // mergeProfiles() skips a name it does not know, and what is left is a report on core.
   const unknown = asked.filter((name) => !/^[\w-]+$/.test(name) || !resolveProfile(profilesDir, name));
-  if (unknown.length > 0) {
-    console.error(chalk.red(`No such profile: ${unknown.join(", ")}.`));
+  if (unknown.length > 0 || (profiles.length > 0 && asked.length === 0)) {
+    console.error(chalk.red(`No such profile: ${unknown.join(", ") || profiles.join(" ")}.`));
     process.exitCode = 1;
     return;
   }
@@ -68,7 +68,8 @@ function printSummary(reports: ProfileReport[]): void {
       "skills, agents, rules: total [as they are | rewritten | with a loss | not working].\n" +
         `catalog: characters of names and descriptions, floor ${CODEX_LIMITS.catalogChars}. ` +
         `AGENTS.md: bytes of always-on rules, limit ${CODEX_LIMITS.instructionsBytes}.\n` +
-        "Every skill also loses allowed-tools, argument-hint and user-invocable: only its name and description are read.\n",
+        "Every skill also loses allowed-tools, argument-hint and user-invocable: only its name and description are read.\n" +
+        "So a skill that only lists Task, Agent or AskUserQuestion there is noted in the detail, not counted as a loss.\n",
     ),
   );
   for (const report of reports) {

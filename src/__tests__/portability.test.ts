@@ -60,15 +60,30 @@ describe("skillFindings", () => {
     expect(found[0].detail).toContain("the agent qa-lead");
   });
 
-  it("should report the question tool when the skill only declares it", () => {
-    // Arrange
-    const declared = skill("allowed-tools: Read, Write, AskUserQuestion\n");
+  it.each([
+    ["the question tool", "AskUserQuestion", "lists AskUserQuestion in allowed-tools and nothing it says uses it"],
+    ["the Task tool", "Task", "lists Task in allowed-tools and nothing it says uses it"],
+    ["both", "Agent, AskUserQuestion", "lists AskUserQuestion, Agent in allowed-tools and nothing it says uses them"],
+  ])("should note it without a loss when the skill only declares %s", (_what, tools, detail) => {
+    // Arrange: allowed-tools is not read elsewhere, and nothing in the text depends on the tool
+    const declared = skill(`allowed-tools: Read, Write, ${tools}\n`);
 
     // Act
     const found = skillFindings(declared);
 
     // Assert
-    expect(codes(found)).toEqual(["ask-user-question"]);
+    expect(found).toEqual([{ code: "tool-declared", support: "noted", detail }]);
+  });
+
+  it("should report the loss alone when the skill declares a tool and its instructions use it", () => {
+    // Arrange
+    const asking = skill("allowed-tools: AskUserQuestion, Task\n", "Confirm with AskUserQuestion, then start a subagent.\n");
+
+    // Act
+    const found = skillFindings(asking);
+
+    // Assert
+    expect(codes(found)).toEqual(["ask-user-question", "subagent-call"]);
   });
 
   it("should report the question tool when the skill only names it in its text", () => {
@@ -80,17 +95,6 @@ describe("skillFindings", () => {
 
     // Assert
     expect(codes(found)).toEqual(["ask-user-question"]);
-  });
-
-  it("should report a subagent call when the skill declares the Task tool", () => {
-    // Arrange
-    const delegating = skill("allowed-tools: Read, Task\n");
-
-    // Act
-    const found = skillFindings(delegating);
-
-    // Assert
-    expect(codes(found)).toEqual(["subagent-call"]);
   });
 
   it("should not take a task-list tool for the Task tool", () => {
@@ -157,7 +161,7 @@ describe("skillFindings", () => {
 
   it.each([
     ["starts a subagent", "---\nname: generate\n---\n\nUse the `Explore` subagent to gather context.\n", "subagent-call"],
-    ["declares the Task tool", "---\nname: generate\nallowed-tools: Read, Task\n---\n\nGenerate.\n", "subagent-call"],
+    ["declares the Task tool", "---\nname: generate\nallowed-tools: Read, Task\n---\n\nGenerate.\n", "tool-declared"],
     ["asks a question", "---\nname: generate\n---\n\nConfirm with AskUserQuestion.\n", "ask-user-question"],
   ])("should report it when only a nested sub-command %s", (_what, nested, code) => {
     // Arrange: the root sends the model to read the sub-command, so it is instructions too
@@ -197,6 +201,46 @@ describe("skillFindings", () => {
     expect(codes(found[0])).toEqual(["subagent-call"]);
     expect(found[0][0].detail).toContain("sends work to the agent sql-specialist");
     expect(found[1]).toEqual([]);
+  });
+
+  it("should report a subagent call when a table names an agent that ships and no other word says so", () => {
+    // Arrange
+    const router = skill("", "| `sql-specialist` | Is the schema sound? | `/run-migrations` |\n");
+
+    // Act
+    const found = skillFindings(router, new Set(["sql-specialist"]));
+
+    // Assert
+    expect(found.map((f) => f.detail)).toEqual(["sends work to the agent sql-specialist with Claude Code's tool"]);
+  });
+
+  it("should read an agent named in a reference file only when the skill declares the tool", () => {
+    // Arrange
+    const gates = [{ path: "references/gates.md", text: "Full mode: `qa-lead` reviews the coverage.\n" }];
+    const declaring = skill("allowed-tools: Read, Task\n", "Read references/gates.md.\n", gates);
+    const silent = skill("allowed-tools: Read\n", "Read references/gates.md.\n", gates);
+
+    // Act
+    const found = [declaring, silent].map((s) => codes(skillFindings(s, new Set(["qa-lead"]))));
+
+    // Assert
+    expect(found).toEqual([["subagent-call"], []]);
+  });
+
+  it.each([
+    ["spawn", "Spawn the engine specialist for a second opinion.\n"],
+    ["agents in parallel", "## Phase 2 (agents in parallel)\n"],
+    ["use agents", "If auditing against code: use agents to explore it.\n"],
+  ])("should take %s for a delegation only when the skill declares the tool", (_wording, text) => {
+    // Arrange: the same words in a skill without the tool are about something else
+    const declaring = skill("allowed-tools: Read, Task\n", text);
+    const silent = skill("allowed-tools: Read\n", text);
+
+    // Act
+    const found = [declaring, silent].map((s) => codes(skillFindings(s)));
+
+    // Assert
+    expect(found).toEqual([["subagent-call"], []]);
   });
 
   it("should call a Claude path in Markdown rewritable and one in code not working", () => {
@@ -434,6 +478,20 @@ describe("levels", () => {
     // Assert
     expect(count).toEqual({ unsupported: 1, degraded: 2, translated: 0, clean: 2 });
   });
+
+  it("should count a piece that is only noted as it is", () => {
+    // Arrange
+    const report = {
+      totals: { skills: 2, agents: 0, alwaysOnRules: 0, pathScopedRules: 0 },
+      findings: { skills: { "tool-declared": [{ name: "declares", detail: "" }] }, agents: {}, rules: {} },
+    } as unknown as ProfileReport;
+
+    // Act
+    const count = levels(report, "skills");
+
+    // Assert
+    expect(count).toEqual({ unsupported: 0, degraded: 0, translated: 0, clean: 2 });
+  });
 });
 
 describe("profileReport", () => {
@@ -551,14 +609,27 @@ describe("the shipped content", () => {
     return lookalikes.reduce((rest, name) => rest.replaceAll(name, ""), text).includes(".claude");
   }
 
-  /** What the model reads as instructions: the root SKILL.md and the sub-commands under `skills/`. */
-  function instructionsOf(name: string): string {
+  /** The root SKILL.md and the sub-commands under `skills/`, each cut by lines into frontmatter and text. */
+  function instructionFiles(name: string): Array<{ head: string; text: string }> {
     const nested = path.join(ROOT, "skills", name, "skills");
     const subCommands = fs.existsSync(nested)
       ? fs.readdirSync(nested).map((sub) => path.join(nested, sub, "SKILL.md")).filter((file) => fs.existsSync(file))
       : [];
-    return [skillFile(name), ...subCommands].map(read).join("\n");
+    return [skillFile(name), ...subCommands].map((file) => {
+      const lines = read(file).split(/\r?\n/);
+      const end = lines[0] === "---" ? lines.indexOf("---", 1) : -1;
+      return { head: lines.slice(0, end + 1).join("\n"), text: lines.slice(end + 1).join("\n") };
+    });
   }
+
+  /** What the model reads as instructions. */
+  const instructionsOf = (name: string) => instructionFiles(name).map((file) => file.text).join("\n");
+
+  /** Skills with `tool` in the `allowed-tools` line of the root file or of a sub-command. */
+  const declaring = (tool: string) =>
+    skillNames.filter((name) =>
+      instructionFiles(name).some((file) => new RegExp(`^allowed-tools:.*\\b${tool}\\b`, "m").test(file.head)),
+    );
 
   /** Every file under a skill, text or not, as paths with `/`. */
   function filesOf(name: string): Array<{ rel: string; text: string }> {
@@ -632,19 +703,41 @@ describe("the shipped content", () => {
     expect(inMarkdown.length).toBeGreaterThan(0);
   });
 
-  it("should put in the subagent group every skill that declares the tool, and no prose about agents", () => {
-    // Arrange
-    const declaring = withKey(skillNames.map(skillFile), /^allowed-tools:.*\b(?:Task|Agent)\b/m).map((file) =>
-      path.basename(path.dirname(file)),
+  it("should note, outside every loss, the skills that declare a tool their instructions never name", () => {
+    // Arrange: the declaration read from the frontmatter lines, the use searched in lower case
+    const mentions = (text: string, words: string[]) => words.some((word) => text.toLowerCase().includes(word));
+    const wording = ["subagent", "sub-agent", "task tool", "agent tool", "task` tool", "agent` tool", "spawn", "agents in parallel", "use agents"];
+    const quotedAgents = [...agentNames].map((agent) => `\`${agent}\``);
+    const everyMarkdown = (name: string) =>
+      [instructionsOf(name), ...filesOf(name).filter((f) => f.rel.endsWith(".md") && !f.rel.endsWith("SKILL.md")).map((f) => f.text)].join("\n");
+    const idleQuestion = declaring("AskUserQuestion").filter((name) => !mentions(instructionsOf(name), ["askuserquestion"]));
+    const idleSubagent = declaring("(?:Task|Agent)").filter(
+      (name) => !mentions(instructionsOf(name), wording) && !mentions(everyMarkdown(name), quotedAgents),
     );
 
     // Act
+    const noted = withCode("tool-declared");
     const group = withCode("subagent-call");
 
     // Assert
-    expect(declaring.filter((name) => !group.includes(name))).toEqual([]);
-    expect(declaring.length).toBeGreaterThan(0);
+    expect(noted).toEqual(skillNames.filter((name) => idleQuestion.includes(name) || idleSubagent.includes(name)));
+    expect(declaring("(?:Task|Agent)").filter((name) => !group.includes(name))).toEqual(idleSubagent);
+    expect(idleSubagent).toContain("csp-headers");
+    expect(idleQuestion.length).toBeGreaterThan(0);
+    expect(skillsFound.get("csp-headers")).toEqual([
+      { code: "tool-declared", support: "noted", detail: "lists Task in allowed-tools and nothing it says uses it" },
+    ]);
     expect(group).not.toContain("ai-security");
+  });
+
+  it("should put in the subagent group the skills that only name the agent, wherever they name it", () => {
+    // Act
+    const group = withCode("subagent-call");
+
+    // Assert: two routers with the same table, a gate in the root file, a gate in a reference file
+    expect(group).toEqual(expect.arrayContaining(["job-hunt", "freelance-hunt", "milestone-review", "story-done"]));
+    expect(instructionsOf("freelance-hunt")).not.toMatch(/sub-?agent|` agent/i);
+    expect(instructionsOf("story-done")).not.toMatch(/sub-?agent|spawn/i);
   });
 
   it("should put in the subagent group every skill whose instructions say the word, sub-commands included", () => {
@@ -708,7 +801,7 @@ describe("the shipped content", () => {
 
   it("should give every reason a level", () => {
     // Arrange
-    const levelsKnown = new Set(["translated", "degraded", "unsupported"]);
+    const levelsKnown = new Set(["translated", "degraded", "unsupported", "noted"]);
 
     // Act
     const unknown = Object.entries(SUPPORT_OF).filter(([, level]) => !levelsKnown.has(level));
@@ -828,6 +921,55 @@ describe("the portability command", () => {
 
     // Assert: the refusal stays out of the stream a caller parses
     expect(errors()).toContain("No such profile: nope-xyz.");
+    expect(output()).toBe("");
+    expect(process.exitCode).toBe(1);
+  });
+
+  it("should print a skill that only declares a tool as noted and count it as it is", async () => {
+    // Arrange
+    const { portabilityCommand } = await import("../commands/portability.js");
+    const count = levels(profileReport(ROOT, ["frontend"]), "skills");
+
+    // Act
+    await portabilityCommand(["frontend"]);
+
+    // Assert
+    expect(output()).toMatch(/^ {2}noted\s+tool-declared \([0-9]+\): .*\bcsp-headers\b/m);
+    expect(output()).toContain(`skills: ${count.clean} as they are, ${count.translated} rewritten, ${count.degraded} with a loss`);
+    expect(output()).not.toMatch(/subagent-call \([0-9]+\): .*\bcsp-headers\b/);
+  });
+
+  it("should say in the table that a declared tool is not a loss", async () => {
+    // Arrange
+    const { portabilityCommand } = await import("../commands/portability.js");
+
+    // Act
+    await portabilityCommand([]);
+
+    // Assert
+    expect(output()).toContain("only lists Task, Agent or AskUserQuestion there is noted in the detail, not counted as a loss");
+  });
+
+  it("should report a profile once when it is named twice", async () => {
+    // Arrange
+    const { portabilityCommand } = await import("../commands/portability.js");
+
+    // Act
+    await portabilityCommand(["core", "core+core"]);
+
+    // Assert
+    expect(output()).toContain("=== Portability to Codex CLI: core ===");
+  });
+
+  it("should refuse a name that is only a separator instead of printing every profile", async () => {
+    // Arrange
+    const { portabilityCommand } = await import("../commands/portability.js");
+
+    // Act
+    await portabilityCommand(["+"]);
+
+    // Assert
+    expect(errors()).toContain("No such profile: +.");
     expect(output()).toBe("");
     expect(process.exitCode).toBe(1);
   });

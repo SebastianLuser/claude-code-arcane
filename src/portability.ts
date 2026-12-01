@@ -16,8 +16,9 @@ import { isBuildArtifact } from "./utils.js";
 /** `translated`: travels after a mechanical rewrite. `degraded`: loads and loses something. `unsupported`: does not work as shipped. */
 export type Support = "translated" | "degraded" | "unsupported";
 
-/** Every reason a piece can be reported for, with the level that reason carries. */
+/** Every reason a piece can be reported for, with the level that reason carries. `noted` is no level: nothing is lost. */
 export const SUPPORT_OF = {
+  "tool-declared": "noted",
   "name-too-long": "unsupported",
   "no-description": "unsupported",
   "description-cut": "degraded",
@@ -36,13 +37,13 @@ export const SUPPORT_OF = {
   "max-turns": "degraded",
   "model-alias": "degraded",
   "path-scoped": "unsupported",
-} as const satisfies Record<string, Support>;
+} as const satisfies Record<string, Support | "noted">;
 
 export type FindingCode = keyof typeof SUPPORT_OF;
 
 export interface Finding {
   code: FindingCode;
-  support: Support;
+  support: Support | "noted";
   detail: string;
 }
 
@@ -69,7 +70,10 @@ const SUBAGENT_TOOL = /\b(?:Agent|Task)`? tool\b/;
 /** A sentence up to the word, so one that forbids it ("Do NOT spawn sub-agents") can be told apart. */
 const SUBAGENT_SENTENCE = /[^.\n]*?\bsub-?agents?(?:_type)?\b/gi;
 const FORBIDS = /\b(?:not|never|without|don't)\b/i;
-const NAMED_AGENT = /`([a-z0-9-]+)`\s+(?:sub)?agent\b|\bagent\s+`([a-z0-9-]+)`/gi;
+/** A name in backticks, which is how the skills write the agent they send work to. */
+const QUOTED_NAME = /`([a-z0-9-]+)`/g;
+/** Wording that is a delegation only next to the declared tool: alone, "spawn" is also what a game does with an enemy. */
+const SPAWNS = /\bspawn\w*\b|\bagents? in parallel\b|\buse agents\b/i;
 /** A sub-command the root SKILL.md sends the model to read: instructions, like the root. */
 const NESTED_SKILL = /\/SKILL\.md$/;
 
@@ -124,17 +128,30 @@ export function skillFindings(skill: SkillSource, agentNames: ReadonlySet<string
     found.push(finding("model-ignored", `model: ${String(meta.model)} is ignored`));
   }
 
-  // A tool a skill declares counts as one it uses, named in its text or not.
+  // The loss is in what the skill tells the model to do: allowed-tools is not read at all.
+  // A declared subagent tool is still evidence: with it, an agent named in a reference file counts as use too.
   const declared = [meta, ...nested.map((f) => frontmatter(f.text))].map((m) => String(m["allowed-tools"] ?? "")).join("\n");
   const declares = (tool: string) => new RegExp(`\\b${tool}\\b`).test(declared);
-  const startsSubagent = [...text.matchAll(SUBAGENT_SENTENCE)].some((sentence) => !FORBIDS.test(sentence[0]));
-  if (declares("AskUserQuestion") || text.includes("AskUserQuestion")) {
+  const withReferences = [text, ...skill.files.filter((f) => f.path.endsWith(".md")).map((f) => f.text)].join("\n");
+  const unused: string[] = [];
+  if (text.includes("AskUserQuestion")) {
     found.push(finding("ask-user-question", "asks through AskUserQuestion, a tool only Claude Code has"));
+  } else if (declares("AskUserQuestion")) {
+    unused.push("AskUserQuestion");
   }
-  const delegates = [...text.matchAll(NAMED_AGENT)].map((m) => m[1] ?? m[2]).filter((agent) => agentNames.has(agent));
-  if (declares("Task") || declares("Agent") || SUBAGENT_TOOL.test(text) || startsSubagent || delegates.length > 0) {
+  const declaresSubagents = declares("Task") || declares("Agent");
+  const startsSubagent = [...text.matchAll(SUBAGENT_SENTENCE)].some((sentence) => !FORBIDS.test(sentence[0]));
+  const delegates = [...(declaresSubagents ? withReferences : text).matchAll(QUOTED_NAME)]
+    .map((m) => m[1])
+    .filter((agent) => agentNames.has(agent));
+  if (SUBAGENT_TOOL.test(text) || startsSubagent || delegates.length > 0 || (declaresSubagents && SPAWNS.test(text))) {
     const how = delegates.length > 0 ? `sends work to the agent ${[...new Set(delegates)].join(", ")}` : "starts a subagent";
     found.push(finding("subagent-call", `${how} with Claude Code's tool`));
+  } else {
+    unused.push(...["Task", "Agent"].filter(declares));
+  }
+  if (unused.length > 0) {
+    found.push(finding("tool-declared", `lists ${unused.join(", ")} in allowed-tools and nothing it says uses ${unused.length > 1 ? "them" : "it"}`));
   }
 
   const markdown = [{ path: "SKILL.md", text: skill.skillMd }, ...skill.files.filter((f) => f.path.endsWith(".md"))];
