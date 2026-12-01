@@ -1,7 +1,7 @@
 import path from "node:path";
 import chalk from "chalk";
 import { resolveContentSource, type SourcePreference } from "../content-source.js";
-import { listProfiles, resolveProfile } from "../profiles.js";
+import { canonicalProfileName, listProfiles, resolveProfile } from "../profiles.js";
 import {
   CODEX_LIMITS,
   SUPPORT_OF,
@@ -24,7 +24,7 @@ export async function portabilityCommand(profiles: string[], opts: PortabilityOp
   const source = await resolveContentSource({ source: opts.source ?? "bundled", quiet: true });
   const root = await source.getContentRoot();
   const profilesDir = path.join(root, "profiles");
-  const asked = [...new Set(profiles.join("+").split("+").filter(Boolean))];
+  const asked = [...new Set(profiles.join("+").split("+").filter(Boolean).map(canonicalProfileName))];
 
   // mergeProfiles() skips a name it does not know, and what is left is a report on core.
   const unknown = asked.filter((name) => !/^[\w-]+$/.test(name) || !resolveProfile(profilesDir, name));

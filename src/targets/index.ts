@@ -5,6 +5,8 @@ export interface AgentTarget {
   id: string;
   /** Config folder, relative to a project or to the home directory. */
   configDir: string;
+  /** Project instructions file the agent reads at the project root. */
+  instructionsFile: string;
   /** Environment variable the agent sets to the project directory when it runs a hook. */
   projectDirVar: string;
 }
@@ -12,6 +14,7 @@ export interface AgentTarget {
 export const CLAUDE: AgentTarget = {
   id: "claude",
   configDir: ".claude",
+  instructionsFile: "CLAUDE.md",
   projectDirVar: "CLAUDE_PROJECT_DIR",
 };
 

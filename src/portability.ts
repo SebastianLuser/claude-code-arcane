@@ -26,6 +26,8 @@ export const SUPPORT_OF = {
   "model-ignored": "degraded",
   "ask-user-question": "degraded",
   "subagent-call": "degraded",
+  "argument-placeholder": "degraded",
+  "command-injection": "degraded",
   "claude-path": "translated",
   "claude-path-in-code": "unsupported",
   "skill-hooks": "unsupported",
@@ -63,6 +65,13 @@ export const CODEX_LIMITS = {
 
 /** The folder by name, however the path is spelled; not a longer name that starts like it (`.claude-plugin`, `.claude.json`). */
 const CLAUDE_FOLDER = new RegExp(`(?<![\\w.-])${regexLiteral(CLAUDE.configDir)}(?![\\w-]|\\.\\w)`);
+/** The instructions file by name, which Codex reads as AGENTS.md. */
+const CLAUDE_INSTRUCTIONS = new RegExp(`(?<![\\w.-])${regexLiteral(CLAUDE.instructionsFile)}\\b`);
+const namesClaude = (text: string) => CLAUDE_FOLDER.test(text) || CLAUDE_INSTRUCTIONS.test(text);
+/** Positional `$1` is left out: the skills use it for SQL parameters and amounts of money. */
+const ARGUMENTS = /\$ARGUMENTS\b/;
+/** Claude Code runs the command and puts its output in place before the model reads the skill. */
+const INJECTED_COMMAND = /!`[^`\n]+`/;
 /** Model names only Claude Code resolves. */
 const MODEL_ALIASES = new Set(["sonnet", "opus", "haiku", "inherit"]);
 /** The tool by its name, capitalised as Claude Code spells it: "agent tool abuse" is prose. */
@@ -70,8 +79,8 @@ const SUBAGENT_TOOL = /\b(?:Agent|Task)`? tool\b/;
 /** A sentence up to the word, so one that forbids it ("Do NOT spawn sub-agents") can be told apart. */
 const SUBAGENT_SENTENCE = /[^.\n]*?\bsub-?agents?(?:_type)?\b/gi;
 const FORBIDS = /\b(?:not|never|without|don't)\b/i;
-/** A name in backticks, which is how the skills write the agent they send work to. */
-const QUOTED_NAME = /`([a-z0-9-]+)`/g;
+/** A name in backticks or in parentheses, which is how the skills write the agent they send work to. */
+const QUOTED_NAME = /`([a-z0-9-]+)`|\(([a-z0-9-]+)\)/g;
 /** Wording that is a delegation only next to the declared tool: alone, "spawn" is also what a game does with an enemy. */
 const SPAWNS = /\bspawn\w*\b|\bagents? in parallel\b|\buse agents\b/i;
 /** A sub-command the root SKILL.md sends the model to read: instructions, like the root. */
@@ -142,7 +151,7 @@ export function skillFindings(skill: SkillSource, agentNames: ReadonlySet<string
   const declaresSubagents = declares("Task") || declares("Agent");
   const startsSubagent = [...text.matchAll(SUBAGENT_SENTENCE)].some((sentence) => !FORBIDS.test(sentence[0]));
   const delegates = [...(declaresSubagents ? withReferences : text).matchAll(QUOTED_NAME)]
-    .map((m) => m[1])
+    .map((m) => m[1] ?? m[2])
     .filter((agent) => agentNames.has(agent));
   if (SUBAGENT_TOOL.test(text) || startsSubagent || delegates.length > 0 || (declaresSubagents && SPAWNS.test(text))) {
     const how = delegates.length > 0 ? `sends work to the agent ${[...new Set(delegates)].join(", ")}` : "starts a subagent";
@@ -153,11 +162,17 @@ export function skillFindings(skill: SkillSource, agentNames: ReadonlySet<string
   if (unused.length > 0) {
     found.push(finding("tool-declared", `lists ${unused.join(", ")} in allowed-tools and nothing it says uses ${unused.length > 1 ? "them" : "it"}`));
   }
+  if (ARGUMENTS.test(text)) {
+    found.push(finding("argument-placeholder", "$ARGUMENTS is not filled in: the model reads it as written"));
+  }
+  if (INJECTED_COMMAND.test(text)) {
+    found.push(finding("command-injection", "!`command` is not run: the model gets the command, not its output"));
+  }
 
   const markdown = [{ path: "SKILL.md", text: skill.skillMd }, ...skill.files.filter((f) => f.path.endsWith(".md"))];
-  const inMarkdown = markdown.filter((f) => CLAUDE_FOLDER.test(f.text)).map((f) => f.path);
+  const inMarkdown = markdown.filter((f) => namesClaude(f.text)).map((f) => f.path);
   if (inMarkdown.length > 0) {
-    found.push(finding("claude-path", `names ${CLAUDE.configDir} in ${inMarkdown.join(", ")}; the installer can rewrite Markdown`));
+    found.push(finding("claude-path", `names ${CLAUDE.configDir} or ${CLAUDE.instructionsFile} in ${inMarkdown.join(", ")}; the installer can rewrite Markdown`));
   }
   const inCode = skill.files.filter((f) => !f.path.endsWith(".md") && CLAUDE_FOLDER.test(f.text)).map((f) => f.path);
   if (inCode.length > 0) {
@@ -184,8 +199,8 @@ export function agentFindings(agentMd: string): Finding[] {
   if (MODEL_ALIASES.has(String(meta.model))) {
     found.push(finding("model-alias", `model: ${String(meta.model)} is an alias only Claude Code resolves`));
   }
-  if (CLAUDE_FOLDER.test(agentMd)) {
-    found.push(finding("claude-path", `names ${CLAUDE.configDir} in its instructions; the installer can rewrite them`));
+  if (namesClaude(agentMd)) {
+    found.push(finding("claude-path", `names ${CLAUDE.configDir} or ${CLAUDE.instructionsFile} in its instructions; the installer can rewrite them`));
   }
   return found;
 }
@@ -196,8 +211,8 @@ export function ruleFindings(ruleMd: string): Finding[] {
   if (frontmatter(ruleMd).paths !== undefined) {
     found.push(finding("path-scoped", "scoped with paths:, which has no equivalent; it would be left out"));
   }
-  if (CLAUDE_FOLDER.test(ruleMd)) {
-    found.push(finding("claude-path", `names ${CLAUDE.configDir} in its text; the installer can rewrite it`));
+  if (namesClaude(ruleMd)) {
+    found.push(finding("claude-path", `names ${CLAUDE.configDir} or ${CLAUDE.instructionsFile} in its text; the installer can rewrite it`));
   }
   return found;
 }

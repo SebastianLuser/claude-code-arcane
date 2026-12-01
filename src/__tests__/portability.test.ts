@@ -243,6 +243,55 @@ describe("skillFindings", () => {
     expect(found).toEqual([["subagent-call"], []]);
   });
 
+  it("should report a subagent call when a table names an agent that ships in parentheses", () => {
+    // Arrange
+    const gate = skill("", "| TD-ADR (technical-director) | `full` mode only |\n");
+
+    // Act
+    const found = skillFindings(gate, new Set(["technical-director"]));
+
+    // Assert
+    expect(found.map((f) => f.detail)).toEqual(["sends work to the agent technical-director with Claude Code's tool"]);
+  });
+
+  it.each([
+    ["the arguments placeholder", "Review the file in $ARGUMENTS.\n", "argument-placeholder"],
+    ["an injected command", "Recent commits: !`git log --oneline -5`\n", "command-injection"],
+  ])("should report %s as a loss", (_what, text, code) => {
+    // Arrange
+    const templated = skill("", text);
+
+    // Act
+    const found = skillFindings(templated);
+
+    // Assert
+    expect(codes(found)).toEqual([code]);
+    expect(found[0].support).toBe("degraded");
+  });
+
+  it("should not take a positional dollar or a bang before plain text for a template", () => {
+    // Arrange: SQL parameters, money, emphasis and a bang with no closing backtick on its line
+    const prose = skill("", "SELECT * FROM t WHERE id = $1; a $1M deal! `code` stays code.\nType !`\nthen `x`.\n");
+
+    // Act
+    const found = skillFindings(prose);
+
+    // Assert
+    expect(found).toEqual([]);
+  });
+
+  it("should call a skill that names the instructions file rewritable", () => {
+    // Arrange
+    const naming = skill("", "Add the rule to CLAUDE.md.\n");
+    const lookalike = skill("", "Read MY-CLAUDE.md and NOTCLAUDE.md.\n");
+
+    // Act
+    const found = [naming, lookalike].map((s) => codes(skillFindings(s)));
+
+    // Assert
+    expect(found).toEqual([["claude-path"], []]);
+  });
+
   it("should call a Claude path in Markdown rewritable and one in code not working", () => {
     // Arrange
     const withPaths = skill("", "Read .claude/docs/guide.md first.\n", [
@@ -259,7 +308,7 @@ describe("skillFindings", () => {
       {
         code: "claude-path",
         support: "translated",
-        detail: "names .claude in SKILL.md, references/setup.md; the installer can rewrite Markdown",
+        detail: "names .claude or CLAUDE.md in SKILL.md, references/setup.md; the installer can rewrite Markdown",
       },
       {
         code: "claude-path-in-code",
@@ -681,8 +730,10 @@ describe("the shipped content", () => {
   it("should agree with a plain text search on the question tool and on the folder", () => {
     // Arrange: counted with string searches over whole files
     const asking = skillNames.filter((name) => instructionsOf(name).includes("AskUserQuestion"));
+    const namesInstructions = (text: string) =>
+      text.split("CLAUDE.md").slice(0, -1).some((before) => !/[\w.-]$/.test(before));
     const inMarkdown = skillNames.filter((name) =>
-      filesOf(name).some((f) => f.rel.endsWith(".md") && namesFolder(f.text)),
+      filesOf(name).some((f) => f.rel.endsWith(".md") && (namesFolder(f.text) || namesInstructions(f.text))),
     );
     const inCode = skillNames.filter((name) =>
       filesOf(name).some((f) => !f.rel.endsWith(".md") && !f.text.includes("\0") && namesFolder(f.text)),
@@ -707,7 +758,7 @@ describe("the shipped content", () => {
     // Arrange: the declaration read from the frontmatter lines, the use searched in lower case
     const mentions = (text: string, words: string[]) => words.some((word) => text.toLowerCase().includes(word));
     const wording = ["subagent", "sub-agent", "task tool", "agent tool", "task` tool", "agent` tool", "spawn", "agents in parallel", "use agents"];
-    const quotedAgents = [...agentNames].map((agent) => `\`${agent}\``);
+    const quotedAgents = [...agentNames].flatMap((agent) => [`\`${agent}\``, `(${agent})`]);
     const everyMarkdown = (name: string) =>
       [instructionsOf(name), ...filesOf(name).filter((f) => f.rel.endsWith(".md") && !f.rel.endsWith("SKILL.md")).map((f) => f.text)].join("\n");
     const idleQuestion = declaring("AskUserQuestion").filter((name) => !mentions(instructionsOf(name), ["askuserquestion"]));
@@ -734,8 +785,10 @@ describe("the shipped content", () => {
     // Act
     const group = withCode("subagent-call");
 
-    // Assert: two routers with the same table, a gate in the root file, a gate in a reference file
-    expect(group).toEqual(expect.arrayContaining(["job-hunt", "freelance-hunt", "milestone-review", "story-done"]));
+    // Assert: two routers with the same table, a gate in the root file, a gate in a reference file, a gate in parentheses
+    expect(group).toEqual(
+      expect.arrayContaining(["job-hunt", "freelance-hunt", "milestone-review", "story-done", "architecture-decision"]),
+    );
     expect(instructionsOf("freelance-hunt")).not.toMatch(/sub-?agent|` agent/i);
     expect(instructionsOf("story-done")).not.toMatch(/sub-?agent|spawn/i);
   });
@@ -754,6 +807,23 @@ describe("the shipped content", () => {
     expect(group).toEqual(expect.arrayContaining(["playwright-pro", "self-improving-agent"]));
     expect(group).not.toContain("skill-auditor");
     expect(read(skillFile("playwright-pro"))).not.toMatch(/sub-?agent/i);
+  });
+
+  it("should agree with a plain text search on the arguments placeholder and injected commands", () => {
+    // Arrange: substring searches over what the model reads, sub-commands included
+    const placeholder = skillNames.filter((name) => instructionsOf(name).includes("$ARGUMENTS"));
+    const injecting = skillNames.filter((name) =>
+      instructionsOf(name).split("!`").slice(1).some((after) => /^[^`\n]+`/.test(after)),
+    );
+
+    // Act
+    const classified = { placeholder: withCode("argument-placeholder"), injecting: withCode("command-injection") };
+
+    // Assert
+    expect(classified.placeholder).toEqual(placeholder);
+    expect(classified.injecting).toEqual(injecting);
+    expect(placeholder).toEqual(expect.arrayContaining(["changelog", "fix-issue"]));
+    expect(injecting).toEqual(["quality-review", "retrospective", "sprint-plan", "what-next"]);
   });
 
   it("should report every profile with the pieces its definition lists", () => {
@@ -937,6 +1007,17 @@ describe("the portability command", () => {
     expect(output()).toMatch(/^ {2}noted\s+tool-declared \([0-9]+\): .*\bcsp-headers\b/m);
     expect(output()).toContain(`skills: ${count.clean} as they are, ${count.translated} rewritten, ${count.degraded} with a loss`);
     expect(output()).not.toMatch(/subagent-call \([0-9]+\): .*\bcsp-headers\b/);
+  });
+
+  it("should title a profile asked by its old name with the name it has now", async () => {
+    // Arrange
+    const { portabilityCommand } = await import("../commands/portability.js");
+
+    // Act
+    await portabilityCommand(["frontend+frontend-react-vite"]);
+
+    // Assert
+    expect(output()).toContain("=== Portability to Codex CLI: frontend-react-vite ===");
   });
 
   it("should say in the table that a declared tool is not a loss", async () => {
