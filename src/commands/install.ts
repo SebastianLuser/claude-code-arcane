@@ -13,6 +13,11 @@ import {
 } from "../worktree.js";
 import { resolveContentSource, type SourcePreference } from "../content-source.js";
 import { registerInstallation } from "../registry.js";
+import { AGENTS, CODEX } from "../targets/index.js";
+import { installStaged, stageCodex } from "../targets/codex.js";
+import { readManifest, writeManifest } from "../manifest.js";
+import { CODEX_LIMITS, profileReport } from "../portability.js";
+import type { MergedProfile } from "../types.js";
 
 const PACKAGE_NAME = "claude-code-arcane";
 
@@ -22,6 +27,7 @@ interface InstallOpts {
   force?: boolean;
   shareFrom?: string;
   source?: SourcePreference;
+  agent?: string;
 }
 
 /**
@@ -92,6 +98,13 @@ export async function installCommand(
   profileExpr: string | undefined,
   opts: InstallOpts,
 ): Promise<void> {
+  const agentName = opts.agent ?? "claude";
+  const agent = Object.hasOwn(AGENTS, agentName) ? AGENTS[agentName] : undefined;
+  if (!agent) {
+    console.error(chalk.red(`Unknown agent "${opts.agent}": use ${Object.keys(AGENTS).join(" or ")}.`));
+    process.exitCode = 1;
+    return;
+  }
   const source = await resolveContentSource({
     source: opts.source ?? "auto",
     quiet: !profileExpr,
@@ -176,6 +189,11 @@ export async function installCommand(
   );
   console.log(`  Agents: ${merged.agents.length}`);
 
+  if (agent === CODEX) {
+    await installForCodex(root, merged, target, profileExpr, profileNames, opts, source);
+    return;
+  }
+
   const installer = new Installer(merged, {
     target,
     dryRun: opts.dryRun ?? false,
@@ -190,5 +208,49 @@ export async function installCommand(
   if (!opts.dryRun) {
     registerInstallation(target);
     console.log(chalk.green("\n  Installation complete."));
+  }
+}
+
+/** Skills and the docs they name, laid out for Codex CLI; agents, rules and hooks are not written yet. */
+async function installForCodex(
+  root: string,
+  merged: MergedProfile,
+  target: string,
+  profileExpr: string,
+  profileNames: string[],
+  opts: InstallOpts,
+  source: Awaited<ReturnType<typeof resolveContentSource>>,
+): Promise<void> {
+  console.log(`  Agent: ${CODEX.id} (skills in .agents/skills/, docs in ${CODEX.configDir}/docs/)`);
+  const { catalogChars } = profileReport(root, profileNames);
+  if (catalogChars > CODEX_LIMITS.catalogChars) {
+    console.log(
+      chalk.yellow(
+        `  Skill catalog: ${catalogChars} of ${CODEX_LIMITS.catalogChars} characters. ` +
+          "Past that Codex cuts descriptions, then leaves skills out of the list it shows the model.",
+      ),
+    );
+  }
+  console.log(chalk.dim("  Not written for Codex yet: agents, rules, hooks, permissions, status line, output style."));
+
+  const stage = stageCodex(root, merged);
+  try {
+    if (opts.dryRun) {
+      console.log(chalk.yellow(`\n  [dry-run] ${merged.skills.length} skills -> .agents/skills/`));
+      return;
+    }
+    const previous = readManifest(target, CODEX)?.content_hashes ?? null;
+    const hashes = installStaged(stage, target, previous);
+    writeManifest(target, merged, profileExpr, root, {
+      contentHashes: hashes,
+      sourceVersion: await source.getVersion(),
+      sourceType: source.type,
+      agent: CODEX,
+    });
+    console.log(`  [ok] ${Object.keys(hashes.skills).length} skills, ${Object.keys(hashes.docs).length} docs`);
+    registerInstallation(target);
+    console.log(chalk.green("\n  Installation complete."));
+  } finally {
+    fs.rmSync(stage, { recursive: true, force: true });
   }
 }

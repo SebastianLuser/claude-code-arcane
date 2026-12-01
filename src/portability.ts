@@ -64,9 +64,9 @@ export const CODEX_LIMITS = {
 } as const;
 
 /** The folder by name, however the path is spelled; not a longer name that starts like it (`.claude-plugin`, `.claude.json`). */
-const CLAUDE_FOLDER = new RegExp(`(?<![\\w.-])${regexLiteral(CLAUDE.configDir)}(?![\\w-]|\\.\\w)`);
+export const CLAUDE_FOLDER = new RegExp(`(?<![\\w.-])${regexLiteral(CLAUDE.configDir)}(?![\\w-]|\\.\\w)`);
 /** The instructions file by name, which Codex reads as AGENTS.md. */
-const CLAUDE_INSTRUCTIONS = new RegExp(`(?<![\\w.-])${regexLiteral(CLAUDE.instructionsFile)}\\b`);
+export const CLAUDE_INSTRUCTIONS = new RegExp(`(?<![\\w.-])${regexLiteral(CLAUDE.instructionsFile)}\\b`);
 const namesClaude = (text: string) => CLAUDE_FOLDER.test(text) || CLAUDE_INSTRUCTIONS.test(text);
 /** Positional `$1` is left out: the skills use it for SQL parameters and amounts of money. */
 const ARGUMENTS = /\$ARGUMENTS\b/;

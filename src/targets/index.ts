@@ -7,7 +7,7 @@ export interface AgentTarget {
   configDir: string;
   /** Project instructions file the agent reads at the project root. */
   instructionsFile: string;
-  /** Environment variable the agent sets to the project directory when it runs a hook. */
+  /** Environment variable the agent sets to the project directory when it runs a hook; empty when it sets none. */
   projectDirVar: string;
 }
 
@@ -17,6 +17,15 @@ export const CLAUDE: AgentTarget = {
   instructionsFile: "CLAUDE.md",
   projectDirVar: "CLAUDE_PROJECT_DIR",
 };
+
+export const CODEX: AgentTarget = {
+  id: "codex",
+  configDir: ".codex",
+  instructionsFile: "AGENTS.md",
+  projectDirVar: "",
+};
+
+export const AGENTS: Readonly<Record<string, AgentTarget>> = { claude: CLAUDE, codex: CODEX };
 
 /** The agent's config folder inside `base`: a project, a worktree or a home directory. */
 export function configDir(base: string, agent: AgentTarget = CLAUDE): string {

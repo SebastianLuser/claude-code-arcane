@@ -42,6 +42,8 @@ ARCANE_SOURCE=bundled ARCANE_HOME=/tmp/arcane-test node dist/cli.js install back
 
 **Worktrees** (`worktree.ts`): `hooks/` and `docs/` are shared by symlink from the main worktree; `skills/ agents/ rules/` are copied so they can diverge per branch.
 
+**Coding agents** (`targets/`): `install --agent codex` renders the skills for Codex CLI into `.agents/skills/` (Markdown paths rewritten, a note where a skill relies on Claude Code) and the docs into `.codex/docs/`, with its own manifest in `.codex/`. `update` sends that install through the same three-way plan from a staging copy. Agents, rules and hooks for Codex are not written yet.
+
 **Agents** (`agent-entries.ts`): an `agents:` entry in a profile names a whole division (`game`, 32 agents) or a single agent (`game/qa-lead`). The granular form exists so wanting one agent does not drag in 32.
 
 ## Invariants that fail the tests
