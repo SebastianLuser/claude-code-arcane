@@ -18,18 +18,18 @@ interface PortabilityOpts {
 
 /**
  * What the content would lose in Codex CLI: every profile in one table, or the detail of
- * the profiles named. It reads the content source and writes nothing.
+ * the profiles named. It reads the content next to this CLI unless told otherwise, and writes nothing.
  */
 export async function portabilityCommand(profiles: string[], opts: PortabilityOpts = {}): Promise<void> {
-  const source = await resolveContentSource({ source: opts.source ?? "auto", quiet: true });
+  const source = await resolveContentSource({ source: opts.source ?? "bundled", quiet: true });
   const root = await source.getContentRoot();
   const profilesDir = path.join(root, "profiles");
   const asked = profiles.join("+").split("+").filter(Boolean);
 
   // mergeProfiles() skips a name it does not know, and what is left is a report on core.
-  const unknown = asked.filter((name) => !resolveProfile(profilesDir, name));
+  const unknown = asked.filter((name) => !/^[\w-]+$/.test(name) || !resolveProfile(profilesDir, name));
   if (unknown.length > 0) {
-    console.log(chalk.red(`No such profile: ${unknown.join(", ")}.`));
+    console.error(chalk.red(`No such profile: ${unknown.join(", ")}.`));
     process.exitCode = 1;
     return;
   }
@@ -40,7 +40,7 @@ export async function portabilityCommand(profiles: string[], opts: PortabilityOp
       : ["core", ...listProfiles(profilesDir).map((p) => p.name)].map((name) => profileReport(root, [name]));
 
   if (opts.json) {
-    console.log(JSON.stringify(reports, null, 2));
+    console.log(JSON.stringify({ limits: CODEX_LIMITS, reports }, null, 2));
   } else if (asked.length > 0) {
     printDetail(reports[0]);
   } else {
@@ -50,6 +50,9 @@ export async function portabilityCommand(profiles: string[], opts: PortabilityOp
 
 const over = (value: number, limit: number) =>
   value > limit ? chalk.yellow(`${value} > ${limit}`) : `${value}`;
+
+const against = (value: number, limit: number, unit: string) =>
+  value > limit ? chalk.yellow(`${value} of ${limit} ${unit}, over`) : `${value} of ${limit} ${unit}`;
 
 /** total [as they are | rewritten | with a loss | not working] */
 function counted(report: ProfileReport, kind: "skills" | "agents" | "rules"): string {
@@ -101,8 +104,8 @@ function printDetail(report: ProfileReport): void {
     }
     console.log();
   }
-  console.log(`Skill catalog: ${over(report.catalogChars, CODEX_LIMITS.catalogChars)} characters`);
-  console.log(`AGENTS.md block: ${over(report.instructionsBytes, CODEX_LIMITS.instructionsBytes)} bytes`);
+  console.log(`Skill catalog: ${against(report.catalogChars, CODEX_LIMITS.catalogChars, "characters")}`);
+  console.log(`AGENTS.md block: ${against(report.instructionsBytes, CODEX_LIMITS.instructionsBytes, "bytes")}`);
   console.log(
     `To translate: ${report.toTranslate.hooks} hooks, ${report.toTranslate.permissionRules} permission rules`,
   );

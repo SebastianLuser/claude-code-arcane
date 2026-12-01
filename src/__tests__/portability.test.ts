@@ -127,6 +127,64 @@ describe("skillFindings", () => {
     expect(found).toEqual([]);
   });
 
+  it.each([
+    ["the tool in backticks", "Start it with the `Task` tool.\n"],
+    ["the call itself", 'Run Task(subagent_type="Explore") over the folder.\n'],
+    ["the word with a hyphen", "Spawn sub-agents per file for a parallel review.\n"],
+  ])("should report a subagent call when the text has %s", (_spelling, text) => {
+    // Arrange
+    const delegating = skill("", text);
+
+    // Act
+    const found = skillFindings(delegating);
+
+    // Assert
+    expect(codes(found)).toEqual(["subagent-call"]);
+  });
+
+  it("should not report a subagent call when the sentence forbids one", () => {
+    // Arrange
+    const forbidding = skill("", "Handle the request directly. Do NOT spawn sub-agents. Always write the file.\n");
+    const mixed = skill("", "Never start a subagent for the scan. For the review, start a subagent.\n");
+    const contrast = skill("", "Start a subagent, not a team, and wait for the subagent.\n");
+
+    // Act
+    const found = [forbidding, mixed, contrast].map((s) => codes(skillFindings(s)));
+
+    // Assert
+    expect(found).toEqual([[], ["subagent-call"], ["subagent-call"]]);
+  });
+
+  it.each([
+    ["starts a subagent", "---\nname: generate\n---\n\nUse the `Explore` subagent to gather context.\n", "subagent-call"],
+    ["declares the Task tool", "---\nname: generate\nallowed-tools: Read, Task\n---\n\nGenerate.\n", "subagent-call"],
+    ["asks a question", "---\nname: generate\n---\n\nConfirm with AskUserQuestion.\n", "ask-user-question"],
+  ])("should report it when only a nested sub-command %s", (_what, nested, code) => {
+    // Arrange: the root sends the model to read the sub-command, so it is instructions too
+    const routed = skill("", "Read `skills/<sub-command>/SKILL.md` and follow it.\n", [
+      { path: "skills/generate/SKILL.md", text: nested },
+    ]);
+
+    // Act
+    const found = skillFindings(routed);
+
+    // Assert
+    expect(codes(found)).toEqual([code]);
+  });
+
+  it("should not read a reference file as instructions", () => {
+    // Arrange: a spec table that lists the word is not a skill that starts one
+    const documented = skill("", "Do the thing.\n", [
+      { path: "references/frontmatter-spec.md", text: "| context | fork runs the skill in a subagent |\nAskUserQuestion\n" },
+    ]);
+
+    // Act
+    const found = skillFindings(documented);
+
+    // Assert
+    expect(found).toEqual([]);
+  });
+
   it("should report a subagent call when the skill sends work to an agent that ships", () => {
     // Arrange
     const delegating = skill("", "For the schema, consult the `sql-specialist` agent.\n");
@@ -183,7 +241,18 @@ describe("skillFindings", () => {
     expect(codes(found)).toEqual(["claude-path-in-code"]);
   });
 
-  it.each([".claude-plugin/plugin.json", ".claudeignore", "docs.claude.ai", "my.claude"])(
+  it("should find the folder when it ends a sentence", () => {
+    // Arrange
+    const named = skill("", "Everything it writes lives in .claude.\n");
+
+    // Act
+    const found = skillFindings(named);
+
+    // Assert
+    expect(codes(found)).toEqual(["claude-path"]);
+  });
+
+  it.each([".claude-plugin/plugin.json", ".claudeignore", "docs.claude.ai", "my.claude", ".claude.json", ".claude.bak/skills"])(
     "should not take %s for the folder",
     (lookalike) => {
       // Arrange
@@ -414,6 +483,23 @@ describe("profileReport", () => {
     expect(report.instructionsBytes).toBe(Buffer.byteLength("# Style\n\nKeep `.claude/rules/` tidy.\n"));
     expect(report.catalogChars).toBe("plan".length + "Plans work.".length);
   });
+
+  it("should count two rules when a game rule has the name of a universal one", () => {
+    // Arrange
+    fs.writeFileSync(
+      path.join(root, "profiles", "game.yaml"),
+      "name: game\nskills: []\nrules:\n  universal: [style]\n  gamedev: [style]\n",
+    );
+    fs.mkdirSync(path.join(root, "rules", "gamedev"));
+    fs.writeFileSync(path.join(root, "rules", "gamedev", "style.md"), "# Game style\n\nKeep `.claude/rules/` tidy.\n");
+
+    // Act
+    const report = profileReport(root, ["game"]);
+
+    // Assert
+    expect(report.findings.rules["claude-path"]!.map((piece) => piece.name)).toEqual(["style", "gamedev/style"]);
+    expect(levels(report, "rules")).toEqual({ unsupported: 0, degraded: 0, translated: 2, clean: 0 });
+  });
 });
 
 /**
@@ -461,7 +547,17 @@ describe("the shipped content", () => {
 
   /** The folder by name, found with string operations instead of the classifier's pattern. */
   function namesFolder(text: string): boolean {
-    return text.replaceAll(".claude-plugin", "").replaceAll(".claudeignore", "").includes(".claude");
+    const lookalikes = [".claude-plugin", ".claudeignore", ".claude.json", ".claude.bak"];
+    return lookalikes.reduce((rest, name) => rest.replaceAll(name, ""), text).includes(".claude");
+  }
+
+  /** What the model reads as instructions: the root SKILL.md and the sub-commands under `skills/`. */
+  function instructionsOf(name: string): string {
+    const nested = path.join(ROOT, "skills", name, "skills");
+    const subCommands = fs.existsSync(nested)
+      ? fs.readdirSync(nested).map((sub) => path.join(nested, sub, "SKILL.md")).filter((file) => fs.existsSync(file))
+      : [];
+    return [skillFile(name), ...subCommands].map(read).join("\n");
   }
 
   /** Every file under a skill, text or not, as paths with `/`. */
@@ -513,7 +609,7 @@ describe("the shipped content", () => {
 
   it("should agree with a plain text search on the question tool and on the folder", () => {
     // Arrange: counted with string searches over whole files
-    const asking = skillNames.filter((name) => read(skillFile(name)).includes("AskUserQuestion"));
+    const asking = skillNames.filter((name) => instructionsOf(name).includes("AskUserQuestion"));
     const inMarkdown = skillNames.filter((name) =>
       filesOf(name).some((f) => f.rel.endsWith(".md") && namesFolder(f.text)),
     );
@@ -549,6 +645,22 @@ describe("the shipped content", () => {
     expect(declaring.filter((name) => !group.includes(name))).toEqual([]);
     expect(declaring.length).toBeGreaterThan(0);
     expect(group).not.toContain("ai-security");
+  });
+
+  it("should put in the subagent group every skill whose instructions say the word, sub-commands included", () => {
+    // Arrange: a lower-case search for the word, in the root file and in the files it routes to
+    const says = (name: string) => /sub-?agent/.test(instructionsOf(name).toLowerCase());
+    const saying = skillNames.filter(says);
+    const forbidding = ["xlsx-generator"];
+
+    // Act
+    const group = withCode("subagent-call");
+
+    // Assert
+    expect(saying.filter((name) => !group.includes(name))).toEqual(forbidding);
+    expect(group).toEqual(expect.arrayContaining(["playwright-pro", "self-improving-agent"]));
+    expect(group).not.toContain("skill-auditor");
+    expect(read(skillFile("playwright-pro"))).not.toMatch(/sub-?agent/i);
   });
 
   it("should report every profile with the pieces its definition lists", () => {
@@ -608,6 +720,7 @@ describe("the shipped content", () => {
 
 describe("the portability command", () => {
   let logSpy: ReturnType<typeof vi.spyOn>;
+  let errorSpy: ReturnType<typeof vi.spyOn>;
   let home: string;
   let cwd: string;
   let originalHome: string | undefined;
@@ -615,6 +728,7 @@ describe("the portability command", () => {
 
   beforeEach(() => {
     logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+    errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     originalHome = process.env.ARCANE_HOME;
     originalCwd = process.cwd();
     home = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-portability-home-"));
@@ -625,6 +739,7 @@ describe("the portability command", () => {
 
   afterEach(() => {
     logSpy.mockRestore();
+    errorSpy.mockRestore();
     process.chdir(originalCwd);
     process.exitCode = 0;
     if (originalHome === undefined) delete process.env.ARCANE_HOME;
@@ -633,6 +748,7 @@ describe("the portability command", () => {
   });
 
   const output = (): string => logSpy.mock.calls.map((c: unknown[]) => String(c[0])).join("\n");
+  const errors = (): string => errorSpy.mock.calls.map((c: unknown[]) => String(c[0])).join("\n");
   const profileCount = () => 1 + listProfiles(path.join(ROOT, "profiles")).length;
 
   it("should print one row per profile and write nothing when no profile is named", async () => {
@@ -658,7 +774,8 @@ describe("the portability command", () => {
     await portabilityCommand([], { json: true });
 
     // Assert
-    const reports = JSON.parse(output()) as ProfileReport[];
+    const { limits, reports } = JSON.parse(output()) as { limits: typeof CODEX_LIMITS; reports: ProfileReport[] };
+    expect(limits).toEqual(CODEX_LIMITS);
     expect(reports).toHaveLength(profileCount());
     expect(reports[0].profile).toBe("core");
     expect(reports[0].loaded).toEqual(["core"]);
@@ -676,7 +793,30 @@ describe("the portability command", () => {
     expect(output()).toContain("=== Portability to Codex CLI: second-brain ===");
     expect(output()).toMatch(/unsupported\s+skill-hooks \(1\): second-brain/);
     expect(output()).toContain("second-brain: ships its own hooks");
-    expect(output()).toMatch(/^Skill catalog: \d+/m);
+    expect(output()).toMatch(new RegExp(`^Skill catalog: [0-9]+ of ${CODEX_LIMITS.catalogChars} characters`, "m"));
+    expect(output()).toMatch(new RegExp(`^AGENTS.md block: [0-9]+ of ${CODEX_LIMITS.instructionsBytes} bytes$`, "m"));
+  });
+
+  it("should read the content next to the CLI when no source is named", async () => {
+    // Arrange: the suite pins the source; without the pin the command must still stay off the network
+    const { portabilityCommand } = await import("../commands/portability.js");
+    const pinned = process.env.ARCANE_SOURCE;
+    delete process.env.ARCANE_SOURCE;
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("offline"));
+
+    // Act
+    let requests: number;
+    try {
+      await portabilityCommand(["core"]);
+    } finally {
+      requests = fetchSpy.mock.calls.length;
+      process.env.ARCANE_SOURCE = pinned;
+      fetchSpy.mockRestore();
+    }
+
+    // Assert
+    expect(requests).toBe(0);
+    expect(output()).toContain("=== Portability to Codex CLI: core ===");
   });
 
   it("should refuse a profile that does not exist instead of reporting core", async () => {
@@ -684,11 +824,24 @@ describe("the portability command", () => {
     const { portabilityCommand } = await import("../commands/portability.js");
 
     // Act
-    await portabilityCommand(["testing+nope-xyz"]);
+    await portabilityCommand(["testing+nope-xyz"], { json: true });
+
+    // Assert: the refusal stays out of the stream a caller parses
+    expect(errors()).toContain("No such profile: nope-xyz.");
+    expect(output()).toBe("");
+    expect(process.exitCode).toBe(1);
+  });
+
+  it("should refuse a name written as a path instead of reading a file outside the profiles", async () => {
+    // Arrange
+    const { portabilityCommand } = await import("../commands/portability.js");
+
+    // Act
+    await portabilityCommand(["../profiles/core"]);
 
     // Assert
-    expect(output()).toContain("No such profile: nope-xyz.");
-    expect(output()).not.toContain("Portability to Codex CLI");
+    expect(errors()).toContain("No such profile: ../profiles/core.");
+    expect(output()).toBe("");
     expect(process.exitCode).toBe(1);
   });
 });

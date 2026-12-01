@@ -60,14 +60,18 @@ export const CODEX_LIMITS = {
   instructionsBytes: 32 * 1024,
 } as const;
 
-/** The folder by name, however the path is spelled; not a longer name that starts like it. */
-const CLAUDE_FOLDER = new RegExp(`(?<![\\w.-])${regexLiteral(CLAUDE.configDir)}(?![\\w-])`);
+/** The folder by name, however the path is spelled; not a longer name that starts like it (`.claude-plugin`, `.claude.json`). */
+const CLAUDE_FOLDER = new RegExp(`(?<![\\w.-])${regexLiteral(CLAUDE.configDir)}(?![\\w-]|\\.\\w)`);
 /** Model names only Claude Code resolves. */
 const MODEL_ALIASES = new Set(["sonnet", "opus", "haiku", "inherit"]);
 /** The tool by its name, capitalised as Claude Code spells it: "agent tool abuse" is prose. */
-const SUBAGENT_TOOL = /\b(?:Agent|Task) tool\b/;
-const SUBAGENT_WORD = /\bsubagents?\b/i;
+const SUBAGENT_TOOL = /\b(?:Agent|Task)`? tool\b/;
+/** A sentence up to the word, so one that forbids it ("Do NOT spawn sub-agents") can be told apart. */
+const SUBAGENT_SENTENCE = /[^.\n]*?\bsub-?agents?(?:_type)?\b/gi;
+const FORBIDS = /\b(?:not|never|without|don't)\b/i;
 const NAMED_AGENT = /`([a-z0-9-]+)`\s+(?:sub)?agent\b|\bagent\s+`([a-z0-9-]+)`/gi;
+/** A sub-command the root SKILL.md sends the model to read: instructions, like the root. */
+const NESTED_SKILL = /\/SKILL\.md$/;
 
 /** The YAML block at the top of a Markdown file; empty when there is none or it does not parse. */
 export function frontmatter(text: string): Record<string, unknown> {
@@ -98,7 +102,8 @@ export interface SkillSource {
  */
 export function skillFindings(skill: SkillSource, agentNames: ReadonlySet<string> = new Set()): Finding[] {
   const meta = frontmatter(skill.skillMd);
-  const text = body(skill.skillMd);
+  const nested = skill.files.filter((f) => NESTED_SKILL.test(f.path));
+  const text = [skill.skillMd, ...nested.map((f) => f.text)].map(body).join("\n");
   const name = String(meta.name ?? "");
   const description = String(meta.description ?? "").trim();
   const found: Finding[] = [];
@@ -120,13 +125,14 @@ export function skillFindings(skill: SkillSource, agentNames: ReadonlySet<string
   }
 
   // A tool a skill declares counts as one it uses, named in its text or not.
-  const declared = String(meta["allowed-tools"] ?? "");
+  const declared = [meta, ...nested.map((f) => frontmatter(f.text))].map((m) => String(m["allowed-tools"] ?? "")).join("\n");
   const declares = (tool: string) => new RegExp(`\\b${tool}\\b`).test(declared);
+  const startsSubagent = [...text.matchAll(SUBAGENT_SENTENCE)].some((sentence) => !FORBIDS.test(sentence[0]));
   if (declares("AskUserQuestion") || text.includes("AskUserQuestion")) {
     found.push(finding("ask-user-question", "asks through AskUserQuestion, a tool only Claude Code has"));
   }
   const delegates = [...text.matchAll(NAMED_AGENT)].map((m) => m[1] ?? m[2]).filter((agent) => agentNames.has(agent));
-  if (declares("Task") || declares("Agent") || SUBAGENT_TOOL.test(text) || SUBAGENT_WORD.test(text) || delegates.length > 0) {
+  if (declares("Task") || declares("Agent") || SUBAGENT_TOOL.test(text) || startsSubagent || delegates.length > 0) {
     const how = delegates.length > 0 ? `sends work to the agent ${[...new Set(delegates)].join(", ")}` : "starts a subagent";
     found.push(finding("subagent-call", `${how} with Claude Code's tool`));
   }
@@ -306,7 +312,7 @@ export function profileReport(root: string, profileNames: string[]): ProfileRepo
   let instructionsBytes = 0;
   const rules = [
     ...merged.rules.universal.map((rule) => ({ rule, file: path.join(root, "rules", `${rule}.md`) })),
-    ...merged.rules.gamedev.map((rule) => ({ rule, file: path.join(root, "rules", "gamedev", `${rule}.md`) })),
+    ...merged.rules.gamedev.map((rule) => ({ rule: `gamedev/${rule}`, file: path.join(root, "rules", "gamedev", `${rule}.md`) })),
   ];
   for (const { rule, file } of rules) {
     if (!fs.existsSync(file)) continue;

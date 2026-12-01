@@ -74,7 +74,7 @@ program
   .command("portability [profiles...]", { hidden: true })
   .description("What the content would lose in Codex CLI: every profile, or the detail of the ones named.")
   .option("--json", "Print the full report as JSON")
-  .option("--source <source>", "Content source: auto, github, or bundled", "auto")
+  .option("--source <source>", "Content source: bundled, github, or auto", "bundled")
   .action(async (profiles: string[], opts) => {
     await portabilityCommand(profiles, { json: opts.json, source: opts.source });
   });
