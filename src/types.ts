@@ -70,6 +70,8 @@ export interface ArcaneManifest {
   /** The version this install was on before it last changed version. */
   previous_source_version?: string;
   source_type?: "bundled" | "github" | "cache";
+  /** The coding agent this install is for; absent for Claude Code. */
+  agent?: string;
 }
 
 export interface InstallerOptions {

@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { arcaneHome, ensureDir, fileExists, readJsonSync, writeJsonSync } from "./utils.js";
 import { manifestPath } from "./manifest.js";
+import { CODEX } from "./targets/index.js";
 
 const REGISTRY_VERSION = 1 as const;
 
@@ -86,7 +87,9 @@ export function registerInstallation(target: string): void {
  */
 export function pruneRegistry(): RegistryEntry[] {
   const registry = readRegistryFile();
-  const alive = registry.installations.filter((e) => fileExists(manifestPath(e.path)));
+  const alive = registry.installations.filter(
+    (e) => fileExists(manifestPath(e.path)) || fileExists(manifestPath(e.path, CODEX)),
+  );
 
   if (alive.length !== registry.installations.length) {
     writeRegistryFile({ version: REGISTRY_VERSION, installations: alive });
