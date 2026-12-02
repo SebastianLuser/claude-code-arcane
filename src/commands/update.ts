@@ -577,7 +577,7 @@ async function updateCodexTarget(
     const force = opts.force ?? false;
     for (const item of items) {
       const bucket = `${item.type}s` as CodexBucket;
-      if (item.action === "conflict" || item.action === "remove") trashCodex(target, bucket, item.name);
+      if (item.action === "conflict" || item.action === "remove") trashCodex(target, bucket, item.name, item.action === "conflict");
       if (item.action === "update" || item.action === "add" || item.action === "conflict" || (item.action === "skip-customized" && force)) {
         placeCodex(stage, target, bucket, item.name);
       }

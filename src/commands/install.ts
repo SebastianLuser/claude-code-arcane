@@ -14,7 +14,7 @@ import {
 import { resolveContentSource, type SourcePreference } from "../content-source.js";
 import { registerInstallation } from "../registry.js";
 import { AGENTS, CODEX } from "../targets/index.js";
-import { installStaged, stageCodex } from "../targets/codex.js";
+import { installStaged, pathScopedRules, RULES_BLOCK, rulesBlock, stageCodex } from "../targets/codex.js";
 import { readManifest, writeManifest } from "../manifest.js";
 import { CODEX_LIMITS, profileReport } from "../portability.js";
 import type { MergedProfile } from "../types.js";
@@ -221,7 +221,9 @@ async function installForCodex(
   opts: InstallOpts,
   source: Awaited<ReturnType<typeof resolveContentSource>>,
 ): Promise<void> {
-  console.log(`  Agent: ${CODEX.id} (skills in .agents/skills/, docs in ${CODEX.configDir}/docs/)`);
+  console.log(
+    `  Agent: ${CODEX.id} (skills in .agents/skills/, rules in ${CODEX.instructionsFile}, agents and docs in ${CODEX.configDir}/)`,
+  );
   const { catalogChars } = profileReport(root, profileNames);
   if (catalogChars > CODEX_LIMITS.catalogChars) {
     console.log(
@@ -231,7 +233,20 @@ async function installForCodex(
       ),
     );
   }
-  console.log(chalk.dim("  Not written for Codex yet: agents, rules, hooks, permissions, status line, output style."));
+  const blockBytes = Buffer.byteLength(rulesBlock(root, merged) ?? "", "utf-8");
+  if (blockBytes > CODEX_LIMITS.instructionsBytes) {
+    console.log(
+      chalk.yellow(
+        `  Rules: ${blockBytes} of ${CODEX_LIMITS.instructionsBytes} bytes. ` +
+          `Codex reads ${CODEX.instructionsFile} files up to that budget and drops the rest.`,
+      ),
+    );
+  }
+  const scoped = pathScopedRules(root, merged);
+  if (scoped.length > 0) {
+    console.log(chalk.dim(`  Left out, scoped with paths: (Codex has no equivalent): ${scoped.join(", ")}.`));
+  }
+  console.log(chalk.dim("  Not written for Codex yet: hooks, permissions, status line, output style."));
 
   const stage = stageCodex(root, merged);
   try {
@@ -247,7 +262,7 @@ async function installForCodex(
       sourceType: source.type,
       agent: CODEX,
     });
-    console.log(`  [ok] ${Object.keys(hashes.skills).length} skills, ${Object.keys(hashes.docs).length} docs`);
+    console.log(`  [ok] ${Object.keys(hashes.skills).length} skills, ${Object.keys(hashes.agents).length} agent divisions, ${Object.keys(hashes.docs).length} docs${hashes.rules[RULES_BLOCK] ? `, rules in ${RULES_BLOCK}` : ""}`);
     registerInstallation(target);
     console.log(chalk.green("\n  Installation complete."));
   } finally {
