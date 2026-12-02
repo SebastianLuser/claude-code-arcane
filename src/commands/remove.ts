@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import chalk from "chalk";
-import { readManifest } from "../manifest.js";
+import { manifestPath, readManifest } from "../manifest.js";
 import { mergeProfiles, parseProfile, resolveProfile, sameProfile } from "../profiles.js";
 import {
   isGranular,
@@ -9,7 +9,10 @@ import {
   removeAgentEntry,
 } from "../agent-entries.js";
 import { moveToTrash, TRASH_DIR, writeJsonSync } from "../utils.js";
-import { CLAUDE, configDir } from "../targets/index.js";
+import { CLAUDE, CODEX, configDir } from "../targets/index.js";
+import { RULES_BLOCK, shrinkCodex, stageCodex } from "../targets/codex.js";
+import type { ArcaneManifest } from "../types.js";
+import type { ContentHashes } from "../content-hash.js";
 import {
   resolveContentSource,
   resolveContentSourceForVersion,
@@ -32,8 +35,9 @@ export async function removeCommand(
 ): Promise<void> {
   const target = process.cwd();
   const manifest = readManifest(target);
+  const codex = readManifest(target, CODEX);
 
-  if (!manifest) {
+  if (!manifest && !codex) {
     console.error(
       chalk.red(
         "No arcane-manifest.json found. Run `npx claude-code-arcane install` first.",
@@ -46,12 +50,24 @@ export async function removeCommand(
   // profile YAML, so it has to be the YAML of the version that was installed.
   // Resolving the current version instead is how `remove +profile` ended up
   // reporting success while leaving that profile's agent directories on disk.
+  const installed = (manifest ?? codex)!;
   const source = opts.source
     ? await resolveContentSource({ source: opts.source })
     : await resolveContentSourceForVersion(
-        manifest.source_version ?? manifest.arcane_version,
+        installed.source_version ?? installed.arcane_version,
       );
   const root = await source.getContentRoot();
+
+  if (codex) removeFromCodex(root, target, items, codex);
+  if (manifest) removeFromClaude(root, target, items, manifest);
+}
+
+function removeFromClaude(
+  root: string,
+  target: string,
+  items: string[],
+  manifest: ArcaneManifest,
+): void {
 
   const removedSkills: string[] = [];
   const removedAgents: string[] = [];
@@ -96,6 +112,56 @@ export async function removeCommand(
   for (const s of skipped)
     console.log(chalk.dim(`  [skip] ${s}`));
   if (totalRemoved > 0) console.log(chalk.dim(`  Removed files are in ${CLAUDE.configDir}/${TRASH_DIR}/`));
+}
+
+/**
+ * The same removal for a Codex install: render what stays and take out what the
+ * install had beyond it, so docs only a removed skill named go with it.
+ */
+function removeFromCodex(root: string, target: string, items: string[], manifest: ArcaneManifest): void {
+  let command = manifest.profile_command.split("+").filter(Boolean);
+  const core = new Set(coreSkills(root));
+  const installedSkills = new Set(manifest.installed_skills);
+  const dropped = new Set<string>();
+  const skipped: string[] = [];
+  for (const item of items) {
+    const name = item.startsWith("+") ? command.find((p) => sameProfile(p, item.slice(1))) : undefined;
+    if (name && name !== "core") command = command.filter((p) => p !== name);
+    else if (!item.startsWith("+") && !core.has(item) && installedSkills.has(item)) dropped.add(item);
+    else skipped.push(item);
+  }
+  const merged = mergeProfiles(path.join(root, "profiles"), command);
+  const after = { ...merged, skills: merged.skills.filter((s) => installedSkills.has(s) && !dropped.has(s)) };
+  const stage = stageCodex(root, after);
+  try {
+    const before: Partial<ContentHashes> = manifest.content_hashes ?? {};
+    const hashes = shrinkCodex(stage, target, before);
+    const gone = (Object.keys(hashes) as Array<keyof typeof hashes>).flatMap((bucket) =>
+      Object.keys(before[bucket] ?? {})
+        .filter((name) => !(name in hashes[bucket]))
+        .map((name) => `${bucket.slice(0, -1)} ${name}`),
+    );
+    Object.assign(manifest, {
+      profile_command: command.join("+"),
+      profiles: after.loaded,
+      installed_skills: after.skills,
+      installed_rules: [...after.rules.universal, ...after.rules.gamedev],
+      installed_agents: after.agents,
+      total_skills: after.skills.length,
+      total_rules: after.rules.universal.length + after.rules.gamedev.length,
+      content_hashes: hashes,
+    });
+    writeJsonSync(manifestPath(target, CODEX), manifest);
+    console.log(chalk.bold(`\nCodex: removed ${gone.length} items:`));
+    for (const g of gone) console.log(chalk.green(`  [ok] ${g}`));
+    if (before.rules?.[RULES_BLOCK] && hashes.rules[RULES_BLOCK] !== before.rules[RULES_BLOCK]) {
+      console.log(chalk.green(`  [ok] rules in ${RULES_BLOCK} rewritten`));
+    }
+    for (const s of skipped) console.log(chalk.dim(`  [skip] ${s}`));
+    if (gone.length > 0) console.log(chalk.dim(`  Removed files are in ${CODEX.configDir}/${TRASH_DIR}/`));
+  } finally {
+    fs.rmSync(stage, { recursive: true, force: true });
+  }
 }
 
 function removeSkill(
