@@ -20,6 +20,8 @@ When this skill is invoked:
 
 ## Phase 1: UI Style Direction
 
+Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.
+
 Ask the user using `AskUserQuestion`:
 
 **Tab "Style"**: What UI aesthetic fits your visual novel?

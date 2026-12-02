@@ -32,6 +32,8 @@ Read raw notes. Cross-reference with design documents. Fill template with struct
 
 ## Phase 3b: Creative Director Review
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 Review mode: `solo`/`lean` → skip CD-PLAYTEST. `full` → spawn `creative-director` via Task with gate CD-PLAYTEST. Pass report, pillars/core fantasy, hypothesis. Add `## Creative Director Assessment` if CONCERNS/REJECT.
 
 ## Phase 4: Save Report

@@ -135,7 +135,7 @@ It rewrites only: heading lines that match a mapped heading exactly, the `status
 
 A hub or project note that has code declares `repos:` in its frontmatter, and `codebases.md` translates each repo to its local path, how it runs and whether it has a queryable graph. It is the reverse direction of `/second-brain link`: that mode makes a repo read the vault, this makes the vault know where the repo is.
 
-The rule that holds it up is **the vault points, it does not copy**: the architecture lives in the repo and goes stale the day someone merges. And if the repo has a code graph, querying it is the first stop before sending subagents to explore: a survey costs on the order of 100k tokens, a graph query one or two thousand.
+The rule that holds it up is **the vault points, it does not copy**: the architecture lives in the repo and goes stale the day someone merges. And if the repo has a code graph, querying it is the first stop before exploring the code: a survey costs on the order of 100k tokens, a graph query one or two thousand.
 
 ## The hot cache (`hot.md`)
 

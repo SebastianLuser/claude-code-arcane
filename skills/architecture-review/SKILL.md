@@ -49,6 +49,8 @@ Detect: data ownership, integration contract, performance budget, dependency cyc
 
 ## Phase 5: Engine Compatibility
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 - Version consistency across ADRs
 - Post-cutoff API consistency
 - Deprecated API references (from `deprecated-apis.md`)
@@ -69,6 +71,8 @@ Output: Traceability Summary, Coverage Gaps (with suggested ADRs), Cross-ADR Con
 **Verdict**: PASS (all covered, no conflicts) / CONCERNS (gaps but no blockers) / FAIL (critical gaps or blocking conflicts).
 
 ## Phase 8: Write
+
+Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.
 
 AskUserQuestion: write review report + traceability index + TR registry, or report only, or nothing. Update `consistency-failures.md` with conflicts. Update session state.
 

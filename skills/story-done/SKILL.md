@@ -12,6 +12,8 @@ Closes loop between design and implementation. Verifies acceptance criteria, che
 
 ## Phase 1: Find Story
 
+Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.
+
 Resolve review mode: `--review` arg → `production/review-mode.txt` → default `lean`. Story source: arg path → `.arcane/session-state/active.md` → most recent sprint file (IN PROGRESS stories) → AskUserQuestion.
 
 ## Phase 2: Read Story
@@ -19,6 +21,8 @@ Resolve review mode: `--review` arg → `production/review-mode.txt` → default
 Extract: name/ID, TR-IDs, manifest version, ADR refs, acceptance criteria, implementation files, story type, engine notes, DoD, estimate. Also read: `tr-registry.yaml` (current requirement text by TR-ID), referenced GDD section (AC + key rules), referenced ADR (Decision + Consequences), `control-manifest.md` (current manifest version).
 
 ## Phase 3: Verify Acceptance Criteria
+
+Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.
 
 **Auto-verification:** file existence (Glob), test pass (Bash), no hardcoded values/strings (Grep), dependency existence.
 

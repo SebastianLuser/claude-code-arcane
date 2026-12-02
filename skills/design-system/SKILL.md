@@ -33,6 +33,8 @@ Create `design/gdd/[system-name].md` from `.claude/skills/_templates/game-design
 
 ## Section-by-Section Design
 
+Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.
+
 Cycle per section: Context → Questions → Options → Decision → Draft → Approval (AskUserQuestion) → Write (Edit with section heading for uniqueness)
 
 After writing Sections C/D: check registry for value conflicts.

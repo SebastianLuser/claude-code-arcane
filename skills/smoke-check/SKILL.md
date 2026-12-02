@@ -47,6 +47,8 @@ For each story in scope: glob `tests/unit/[system]/` and `tests/integration/[sys
 
 ## Phase 4: Manual Smoke Checks (AskUserQuestion, max 3 batches)
 
+Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.
+
 | Batch | Content | When |
 |-------|---------|------|
 | 1 — Core stability | Launch, new game, menu inputs | Always |

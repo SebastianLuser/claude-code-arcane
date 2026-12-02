@@ -54,6 +54,8 @@ You prepare the user for a specific interview: company research, a likely questi
 
 ## Process
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 1. Read application + company + profile. WebFetch the company's site/notes.
 2. Create a note in `06-Interviews/` with the `Interview` template.
 3. Fill in research, the question bank (marking the top ones), STAR for the 3-5 key stories, questions to ask, red flags.
@@ -61,6 +63,8 @@ You prepare the user for a specific interview: company research, a likely questi
 5. Post-interview: help record feedback and define the next step / follow-up (with `/cold-outreach`).
 
 ## The mock runs in an agent, not in this session
+
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
 
 The mock is run by the `mock-interviewer` agent, not by you. The reason is hard: you just wrote the user's STAR answers, so you would ask exactly what they prepared, it would go perfectly, and the user would walk into the real interview with false confidence.
 
@@ -73,5 +77,7 @@ When it returns the feedback, your job is to record it: add to the `06-Interview
 In the language of the interview. Prepare answers in English if the role is international, even if the prep is discussed in another language.
 
 ## Handoff
+
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
 
 Ask for approval before writing the note in `06-Interviews/`. When the prep is READY, offer the mock with `mock-interviewer` and record its feedback; post-interview, continue with `/cold-outreach` for the follow-up.

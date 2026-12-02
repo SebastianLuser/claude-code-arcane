@@ -48,6 +48,8 @@ You take a job description and the user's base profile, and produce a **custom C
 
 ### 6. Review before exporting (drafter-reviewer rule, mandatory)
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 With the `.md` approved and **before** sending it to `/cv-ats-export`, follow `.claude/rules/drafter-reviewer.md`: launch the fresh-context `cv-reviewer` agent with the JD and the draft inline. Apply Part A (exact replacements) and incorporate whatever fits from Part B. A single round.
 
 If the role is senior or the application matters, also launch `hiring-manager` in parallel - it answers whether the CV convinces whoever hires, which is a different question.
@@ -76,5 +78,7 @@ Write the CV in the language the user chooses for that application (`rules/user-
 - Do not export to PDF without going through the review in step 6.
 
 ## Handoff
+
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
 
 Ask for approval before writing the custom CV. When the `.md` is READY, run the review in step 6 (`cv-reviewer`); only with the feedback applied is the next step `/cv-ats-export` to generate the ATS PDF and `/cover-letter` for the message.

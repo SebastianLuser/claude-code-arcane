@@ -15,7 +15,7 @@ The vault's bridge to code. Hub and project notes declare `repos:` in their fron
 
 ## Before exploring a repo, query its graph
 
-If the repo has a queryable code graph, **that is the first stop, not a subagent exploring**. An architecture survey with subagents costs on the order of 100k tokens and minutes; a graph query costs one or two thousand and is instant.
+If the repo has a queryable code graph, **that is the first stop, not an exploration of the code**. An architecture survey of the code costs on the order of 100k tokens and minutes; a graph query costs one or two thousand and is instant.
 
 ```bash
 graphify query "what connects X to Y" --budget 2000

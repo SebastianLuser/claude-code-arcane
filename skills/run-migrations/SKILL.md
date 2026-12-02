@@ -54,6 +54,8 @@ go install -tags 'postgres' github.com/golang-migrate/migrate/v4/cmd/migrate@v4.
 
 ## Notes
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 - Always create both up and down migrations
 - Down migration should perfectly reverse the up migration
 - Use `IF EXISTS` / `IF NOT EXISTS` to make migrations idempotent
@@ -62,6 +64,8 @@ go install -tags 'postgres' github.com/golang-migrate/migrate/v4/cmd/migrate@v4.
 - For zero-downtime patterns (expand-contract, online DDL, backfills) use `/data-migrations`
 
 ## Recommended Next
+
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
 
 - `/data-migrations` for schema design and zero-downtime strategy
 - `sql-specialist` agent (if installed) for PG-specific migration patterns

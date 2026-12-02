@@ -7,6 +7,7 @@ import { listProfiles, mergeProfiles } from "../profiles.js";
 import { listSkills } from "../skills-catalog.js";
 import {
   CODEX_LIMITS,
+  FALLBACK,
   SUPPORT_OF,
   agentFindings,
   frontmatter,
@@ -81,6 +82,34 @@ describe("skillFindings", () => {
 
     // Act
     const found = skillFindings(asking);
+
+    // Assert
+    expect(codes(found)).toEqual(["ask-user-question", "subagent-call"]);
+  });
+
+  it("should report no loss for a section that says what to do without the tool", () => {
+    // Arrange
+    const handled = skill(
+      "allowed-tools: AskUserQuestion, Task\n",
+      `## Confirm\n\n${FALLBACK.ask}\n\nConfirm with AskUserQuestion.\n\n## Review\n\n${FALLBACK.subagent}\n\nStart a subagent to review.\n`,
+    );
+
+    // Act
+    const found = skillFindings(handled);
+
+    // Assert
+    expect(found).toEqual([]);
+  });
+
+  it("should report the section that has no fallback even when another section has one", () => {
+    // Arrange
+    const half = skill(
+      "allowed-tools: AskUserQuestion, Task\n",
+      `## Confirm\n\n${FALLBACK.ask} ${FALLBACK.subagent}\n\nConfirm with AskUserQuestion.\n\n## Write\n\nAskUserQuestion for approval, then start a subagent.\n`,
+    );
+
+    // Act
+    const found = skillFindings(half);
 
     // Assert
     expect(codes(found)).toEqual(["ask-user-question", "subagent-call"]);
@@ -635,6 +664,25 @@ describe("the shipped content", () => {
     skillNames.map((name) => [name, skillFindings(readSkill(path.join(ROOT, "skills", name)), agentNames)]),
   );
   const withCode = (code: string) => skillNames.filter((name) => skillsFound.get(name)!.some((f) => f.code === code));
+  /** The same skills with every fallback sentence taken out: what the classifier still has to detect. */
+  const strip = (text: string) => text.replaceAll(FALLBACK.ask, "").replaceAll(FALLBACK.subagent, "");
+  const foundBare = new Map(
+    skillNames.map((name) => {
+      const skill = readSkill(path.join(ROOT, "skills", name));
+      const bare = { skillMd: strip(skill.skillMd), files: skill.files.map((f) => ({ ...f, text: strip(f.text) })) };
+      return [name, skillFindings(bare, agentNames)];
+    }),
+  );
+  const withCodeBare = (code: string) => skillNames.filter((name) => foundBare.get(name)!.some((f) => f.code === code));
+  /** `text` without the sections that hold `sentence`, cut at each line that starts a heading. */
+  const outsideFallback = (text: string, sentence: string) => {
+    const sections: string[][] = [[]];
+    for (const line of text.split("\n")) {
+      if (/^#+ /.test(line)) sections.push([]);
+      sections[sections.length - 1].push(line);
+    }
+    return sections.filter((lines) => !lines.join("\n").includes(sentence)).map((lines) => lines.join("\n")).join("\n");
+  };
   const skillFile = (name: string) => path.join(ROOT, "skills", name, "SKILL.md");
   const read = (file: string) => fs.readFileSync(file, "utf-8");
   const agentFiles = (fs.readdirSync(path.join(ROOT, "agents"), { recursive: true }) as string[])
@@ -728,8 +776,11 @@ describe("the shipped content", () => {
   });
 
   it("should agree with a plain text search on the question tool and on the folder", () => {
-    // Arrange: counted with string searches over whole files
-    const asking = skillNames.filter((name) => instructionsOf(name).includes("AskUserQuestion"));
+    // Arrange: counted with string searches over whole files; a section that says what to do without the tool is no loss
+    const naming = skillNames.filter((name) => instructionsOf(name).includes("AskUserQuestion"));
+    const asking = skillNames.filter((name) =>
+      instructionFiles(name).some((file) => outsideFallback(file.text, FALLBACK.ask).includes("AskUserQuestion")),
+    );
     const namesInstructions = (text: string) =>
       text.split("CLAUDE.md").slice(0, -1).some((before) => !/[\w.-]$/.test(before));
     const inMarkdown = skillNames.filter((name) =>
@@ -748,9 +799,10 @@ describe("the shipped content", () => {
 
     // Assert
     expect(classified.asking).toEqual(asking);
+    expect(withCodeBare("ask-user-question")).toEqual(naming);
     expect(classified.inMarkdown).toEqual(inMarkdown);
     expect(classified.inCode).toEqual(inCode);
-    expect(asking.length).toBeGreaterThan(0);
+    expect(naming.length).toBeGreaterThan(0);
     expect(inMarkdown.length).toBeGreaterThan(0);
   });
 
@@ -768,7 +820,7 @@ describe("the shipped content", () => {
 
     // Act
     const noted = withCode("tool-declared");
-    const group = withCode("subagent-call");
+    const group = withCodeBare("subagent-call");
 
     // Assert
     expect(noted).toEqual(skillNames.filter((name) => idleQuestion.includes(name) || idleSubagent.includes(name)));
@@ -782,25 +834,34 @@ describe("the shipped content", () => {
   });
 
   it("should put in the subagent group the skills that only name the agent, wherever they name it", () => {
-    // Act
-    const group = withCode("subagent-call");
+    // Act: on the text without its fallback sentences, which is what the patterns have to catch
+    const group = withCodeBare("subagent-call");
 
     // Assert: two routers with the same table, a gate in the root file, a gate in a reference file, a gate in parentheses
     expect(group).toEqual(
       expect.arrayContaining(["job-hunt", "freelance-hunt", "milestone-review", "story-done", "architecture-decision"]),
     );
-    expect(instructionsOf("freelance-hunt")).not.toMatch(/sub-?agent|` agent/i);
-    expect(instructionsOf("story-done")).not.toMatch(/sub-?agent|spawn/i);
+    expect(strip(instructionsOf("freelance-hunt"))).not.toMatch(/sub-?agent|` agent/i);
+    expect(strip(instructionsOf("story-done"))).not.toMatch(/sub-?agent|spawn/i);
+  });
+
+  it("should ship no skill that asks or delegates without saying what to do where the tool is missing", () => {
+    // Act
+    const unhandled = [...withCode("ask-user-question"), ...withCode("subagent-call")];
+
+    // Assert: add FALLBACK.ask or FALLBACK.subagent under the heading of the section that uses the tool
+    expect(unhandled).toEqual([]);
+    expect(withCodeBare("subagent-call").length).toBeGreaterThan(30);
   });
 
   it("should put in the subagent group every skill whose instructions say the word, sub-commands included", () => {
     // Arrange: a lower-case search for the word, in the root file and in the files it routes to
-    const says = (name: string) => /sub-?agent/.test(instructionsOf(name).toLowerCase());
+    const says = (name: string) => /sub-?agent/.test(strip(instructionsOf(name)).toLowerCase());
     const saying = skillNames.filter(says);
     const forbidding = ["xlsx-generator"];
 
     // Act
-    const group = withCode("subagent-call");
+    const group = withCodeBare("subagent-call");
 
     // Assert
     expect(saying.filter((name) => !group.includes(name))).toEqual(forbidding);

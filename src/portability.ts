@@ -86,6 +86,20 @@ const SPAWNS = /\bspawn\w*\b|\bagents? in parallel\b|\buse agents\b/i;
 /** A sub-command the root SKILL.md sends the model to read: instructions, like the root. */
 const NESTED_SKILL = /\/SKILL\.md$/;
 
+/** The sentence a section of a skill carries when it also says what to do without the tool; such a section loses nothing. */
+export const FALLBACK = {
+  ask: "Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.",
+  subagent: "If you cannot start subagents, do these steps yourself, taking each agent's role in turn.",
+} as const;
+
+/** `text` without the sections (split at Markdown headings) that carry `sentence`. */
+export function withoutFallback(text: string, sentence: string): string {
+  return text
+    .split(/^(?=#{1,6} )/m)
+    .filter((section) => !section.includes(sentence))
+    .join("");
+}
+
 /** The YAML block at the top of a Markdown file; empty when there is none or it does not parse. */
 export function frontmatter(text: string): Record<string, unknown> {
   const block = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
@@ -141,22 +155,30 @@ export function skillFindings(skill: SkillSource, agentNames: ReadonlySet<string
   // A declared subagent tool is still evidence: with it, an agent named in a reference file counts as use too.
   const declared = [meta, ...nested.map((f) => frontmatter(f.text))].map((m) => String(m["allowed-tools"] ?? "")).join("\n");
   const declares = (tool: string) => new RegExp(`\\b${tool}\\b`).test(declared);
-  const withReferences = [text, ...skill.files.filter((f) => f.path.endsWith(".md")).map((f) => f.text)].join("\n");
+  const references = skill.files.filter((f) => f.path.endsWith(".md")).map((f) => f.text);
+  const instructions = [skill.skillMd, ...nested.map((f) => f.text)].map(body);
+  const lacking = (sentence: string) => (texts: string[]) => texts.map((t) => withoutFallback(t, sentence)).join("\n");
   const unused: string[] = [];
-  if (text.includes("AskUserQuestion")) {
+  if (lacking(FALLBACK.ask)(instructions).includes("AskUserQuestion")) {
     found.push(finding("ask-user-question", "asks through AskUserQuestion, a tool only Claude Code has"));
-  } else if (declares("AskUserQuestion")) {
+  } else if (declares("AskUserQuestion") && !text.includes("AskUserQuestion")) {
     unused.push("AskUserQuestion");
   }
   const declaresSubagents = declares("Task") || declares("Agent");
-  const startsSubagent = [...text.matchAll(SUBAGENT_SENTENCE)].some((sentence) => !FORBIDS.test(sentence[0]));
-  const delegates = [...(declaresSubagents ? withReferences : text).matchAll(QUOTED_NAME)]
-    .map((m) => m[1] ?? m[2])
-    .filter((agent) => agentNames.has(agent));
-  if (SUBAGENT_TOOL.test(text) || startsSubagent || delegates.length > 0 || (declaresSubagents && SPAWNS.test(text))) {
-    const how = delegates.length > 0 ? `sends work to the agent ${[...new Set(delegates)].join(", ")}` : "starts a subagent";
+  const delegation = (only: string, withRefs: string) => {
+    const startsSubagent = [...only.matchAll(SUBAGENT_SENTENCE)].some((sentence) => !FORBIDS.test(sentence[0]));
+    const delegates = [...(declaresSubagents ? withRefs : only).matchAll(QUOTED_NAME)]
+      .map((m) => m[1] ?? m[2])
+      .filter((agent) => agentNames.has(agent));
+    const uses = SUBAGENT_TOOL.test(only) || startsSubagent || delegates.length > 0 || (declaresSubagents && SPAWNS.test(only));
+    return { uses, delegates };
+  };
+  const strip = lacking(FALLBACK.subagent);
+  const unhandled = delegation(strip(instructions), strip([...instructions, ...references]));
+  if (unhandled.uses) {
+    const how = unhandled.delegates.length > 0 ? `sends work to the agent ${[...new Set(unhandled.delegates)].join(", ")}` : "starts a subagent";
     found.push(finding("subagent-call", `${how} with Claude Code's tool`));
-  } else {
+  } else if (!delegation(text, [text, ...references].join("\n")).uses) {
     unused.push(...["Task", "Agent"].filter(declares));
   }
   if (unused.length > 0) {

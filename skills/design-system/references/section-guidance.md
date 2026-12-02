@@ -2,6 +2,8 @@
 
 ## Section Guidance
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 | Section | Goal | Mandatory Agent |
 |---------|------|----------------|
 | **A: Overview** | One-paragraph description. Framing/ADR-ref/Fantasy multi-tab question | — |
@@ -16,6 +18,8 @@
 | UI Requirements | Flag for `/ux-design` if real content | `ux-designer` if complex |
 
 ## Agent Routing
+
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
 
 | System Category | Primary | Supporting |
 |----------------|---------|------------|

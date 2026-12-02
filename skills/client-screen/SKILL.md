@@ -37,6 +37,8 @@ If there is a gap, quantify it: "asks for ~60h of work, offers 300 USD = 5 USD/h
 
 ### 3. Launch the `client-screener` agent
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 Fresh context, adversarial by design: it starts from the hypothesis that the job is a problem and looks for the evidence. Pass it the full post and the client data inline. It returns a risk level, evidence, budget gap, what to ask and JSS risk.
 
 It exists as an agent because the user's bias points the other way: they need work, the post sounds good, and they want it to happen. Someone has to push against it, and it cannot be the one who already got excited reading the posting.

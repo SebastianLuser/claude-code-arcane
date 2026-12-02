@@ -17,6 +17,8 @@ Output: `production/qa/qa-plan-[sprint-slug]-[date].md`
 
 ## Phase 1: Parse Scope
 
+Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.
+
 - **`sprint`** — read latest file in `production/sprints/`, extract story paths (prefer `sprint-status.yaml` if exists)
 - **`feature: [name]`** — glob `production/epics/*/story-*.md`, filter by system name
 - **`story: [path]`** — single file
@@ -63,6 +65,8 @@ Show plan (or summary if very long). "May I write to `production/qa/qa-plan-[spr
 After writing: share with team before sprint, run `/smoke-check sprint` after implementation, create test files at listed paths before marking done.
 
 ## Protocol
+
+Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.
 
 - Never write without asking
 - Classify conservatively: ambiguous Logic/Integration → Integration (needs both test types)

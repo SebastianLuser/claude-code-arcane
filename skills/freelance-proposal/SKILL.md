@@ -88,6 +88,8 @@ Show the breakdown to the user **before** writing it into the proposal. The clie
 
 ## Process
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 1. Read the post, the screen and the profile. Verify that the screen exists.
 2. Calculate the bid (Part 2) and show the breakdown. If it comes out below the floor, warn and stop to decide.
 3. Draft the proposal (Part 1). Then cut everything generic without mercy.
@@ -108,5 +110,7 @@ In the language of the post. If the post is in English, the proposal goes in Eng
 - No em dashes in the proposal text or in the notes.
 
 ## Handoff
+
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
 
 Ask for approval before writing the proposal into the note. Proposal READY when it passed review and the bid is above the floor. The next step is to send it by hand and run `/job-outcome` to record the submission and the Connects spent; if the client replies, `discovery-call` to rehearse and then `/contract-and-proposal-writer` for the SOW.

@@ -13,6 +13,8 @@ Read target file(s) in full. Read CLAUDE.md for project coding standards.
 
 ## Phase 2: Resolve which specialists exist
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 **Do not invent specialist names.** List what is actually installed:
 
 !`ls .claude/agents/*/ 2>/dev/null | sed 's/\.md$//' | tr '\n' ' ' || echo "NO-AGENTS-INSTALLED"`
@@ -62,6 +64,8 @@ paths, null/empty handling, thread safety, resource cleanup.
 
 ## Phase 7: Specialist Reviews (Parallel)
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 Only if Phase 2 found installed agents. **At most 3 in parallel** — beyond that
 the wall-clock cost outweighs the extra coverage.
 
@@ -76,6 +80,8 @@ Give each one the file list and the specific question. Do **not** ask an agent
 to "review this" — ask what you actually need decided.
 
 ### Testability review
+
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
 
 When `qa-engineer` is installed, ask it: are test hooks exposed, do test cases
 map to code paths, are acceptance criteria testable, are new edge cases and

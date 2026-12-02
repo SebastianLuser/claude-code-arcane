@@ -31,6 +31,8 @@ Parse `$ARGUMENTS` to determine:
 
 ### 2. Explore the Codebase
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 Use the `Explore` subagent to gather context:
 
 - Read `playwright.config.ts` for `testDir`, `baseURL`, `projects`

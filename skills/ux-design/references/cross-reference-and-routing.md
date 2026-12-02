@@ -11,6 +11,8 @@ Before marking ready:
 
 ## Agent Routing
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 | Topic | Coordinate with |
 |-------|----------------|
 | Visual aesthetics | `art-director` |
