@@ -37,8 +37,6 @@ export function rewritePaths(text: string): string {
 
 /** What the model does in Codex where a skill relies on something only Claude Code has. */
 export const CODEX_NOTES: Partial<Record<FindingCode, string>> = {
-  "subagent-call": "Where it starts a subagent or hands work to a named agent, do that step yourself in this conversation.",
-  "ask-user-question": "Where it says AskUserQuestion, ask in the chat: give the options as a numbered list and wait for the answer.",
   "argument-placeholder": "`$ARGUMENTS` is the text the user wrote after the skill's name; if there is none, ask for it.",
   "command-injection": "A line written !`command` is not run for you: run the command yourself and use its output.",
 };
