@@ -30,11 +30,15 @@ Dependency-safe: Foundation → Core → Feature → Presentation. Within layer:
 
 ## 4. Define Each Epic
 
+Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.
+
 Map system to architecture module. Check ADR coverage vs TR registry: traced requirements (have Accepted ADR) vs untraced (no ADR → warn). Present per epic: layer, GDD, module, governing ADRs, engine risk (highest among ADRs), requirements covered/total, untraced TR-IDs.
 
 Untraced requirements → warn: "epic can be created but stories for these will be Blocked until ADRs exist." AskUserQuestion: create / skip / pause for ADRs.
 
 ### 4b. Producer Gate (full mode only)
+
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
 
 Solo/lean → skip. Full → spawn `producer` gate PR-EPIC with all epics + scope + ADR counts + milestone timeline + capacity. UNREALISTIC → revise boundaries. CONCERNS → surface.
 

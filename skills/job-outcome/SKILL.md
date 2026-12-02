@@ -15,6 +15,8 @@ Company/posting given: `$ARGUMENTS`
 
 ## Steps
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 1. **Locate the note.** Search `03-Applications/` for the note whose name or `company` frontmatter matches (case-insensitive) `$ARGUMENTS`. If no argument was passed or it is ambiguous, list the applications with an open status (`interested`, `applied`, `interviewing`, `offer`) and ask which one.
 
 2. **Collect what happened.** Ask the user and classify:

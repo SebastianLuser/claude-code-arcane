@@ -17,6 +17,8 @@ Resolve: `--review` arg → `production/review-mode.txt` → default `lean`.
 
 ## Arguments
 
+Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.
+
 | Scope | Behavior |
 |-------|----------|
 | Specific path | Validate single story |
@@ -45,6 +47,8 @@ Resolve: `--review` arg → `production/review-mode.txt` → default `lean`.
 > → Read references/output-format.md for single/multiple/sprint output format
 
 ## Phase 8: Director Gate
+
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
 
 Solo/lean → skip. Full → spawn `qa-director` gate QL-STORY-READY with story title, ACs, dependency status, verdict. ADEQUATE → cleared. GAPS/INADEQUATE → surface to user.
 

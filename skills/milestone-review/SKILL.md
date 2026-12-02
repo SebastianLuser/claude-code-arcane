@@ -34,6 +34,8 @@ Report sections:
 
 ## Phase 3b: Producer Risk Assessment
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 Review mode: `solo`/`lean` → skip PR-MILESTONE. `full` → spawn `producer` via Task with gate PR-MILESTONE. Pass: milestone name/date, completion %, blocked stories, velocity, cut candidates. Producer verdict (ON TRACK / AT RISK / OFF TRACK) informs recommendation — do not GO against OFF TRACK without user acknowledgement.
 
 ## Phase 4: Save Review

@@ -26,6 +26,8 @@ Scan in parallel: Unity (`ProjectSettings/ProjectVersion.txt`), Unreal (`*.uproj
 
 ## Step 3: Adaptive questions
 
+Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.
+
 Multi-tab AskUserQuestion:
 - **"Project" tab:** Start new / Work on existing / Explore Arcane / Ask about tools
 - **"Type" tab:** Game / Web app / API-backend / Mobile app / Internal tool / Other
@@ -50,6 +52,8 @@ Several of these skills ship with other profiles and may not be installed: befor
 Create `.arcane/session-state/active.md`: project name, division, stage, user role, next action, stack detected, existing artifacts, recommended flow (3 commands).
 
 ## Step 6: First action
+
+Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.
 
 AskUserQuestion: primary recommendation (Recommended), secondary option, "See all skills", "Just exploring — bye".
 

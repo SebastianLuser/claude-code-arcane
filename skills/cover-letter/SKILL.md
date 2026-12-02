@@ -43,6 +43,8 @@ You write **concise, confident and custom** cover letters and application messag
 
 ## Process
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 1. Read the JD + research. Identify the 2 must-haves where you shine the most.
 2. Choose the format by channel.
 3. Draft. Then **cut ruthlessly** everything generic.

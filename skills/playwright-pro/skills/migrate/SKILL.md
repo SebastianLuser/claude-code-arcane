@@ -23,12 +23,16 @@ Interactive migration from Cypress or Selenium to Playwright with file-by-file c
 
 ### 1. Detect Source Framework
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 Use `Explore` subagent to scan:
 - `cypress/` directory or `cypress.config.ts` → Cypress
 - `selenium`, `webdriver` in `package.json` deps → Selenium
 - `.py` test files with `selenium` imports → Selenium (Python)
 
 ### 2. Assess Migration Scope
+
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
 
 Count files and categorize:
 

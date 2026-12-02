@@ -15,6 +15,8 @@ Set up a production-ready Playwright testing environment. Detect the framework, 
 
 ### 1. Analyze the Project
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 Use the `Explore` subagent to scan the project:
 
 - Check `package.json` for framework (React, Next.js, Vue, Angular, Svelte)

@@ -26,6 +26,8 @@ The user specifies what to audit. Optional argument: `$ARGUMENTS` (e.g., "GDD", 
 
 ## Phase 2 — Gather Context
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 1. Read the target document(s) in full
 2. Read related documents (specs, GDD, project README)
 3. Read previous audits if they exist (so already-resolved findings are not repeated)
@@ -44,6 +46,9 @@ Save the audit in the appropriate location in the project (next to the GDD or in
 > → Read references/output-template.md for full report template and finding format
 
 ## Rules
+
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 - Always in the user's language
 - CONCISE — each finding fits in 5 lines at most
 - Be specific: cite section names, exact values

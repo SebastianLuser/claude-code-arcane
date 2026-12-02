@@ -28,6 +28,9 @@ When this skill is invoked:
 Objective: establish the game concept and story foundation.
 
 ### Orchestration:
+
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 1. **Spawn `vn-narrative-director`** — interactive story brainstorming
    - Input: user's concept hint or blank slate
    - Output: `design/narrative/story-outline.md`
@@ -51,6 +54,9 @@ Objective: establish the game concept and story foundation.
 Objective: complete all design documents before production begins.
 
 ### Orchestration:
+
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 1. **Spawn sequentially:**
    - `/vn-gdd` → full game design document
    - `/vn-ui-design all` → complete UI specification
@@ -114,6 +120,9 @@ Objective: generate and approve all visual and audio assets.
 Objective: write all Ren'Py scripts and wire everything together.
 
 ### Orchestration:
+
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 1. **Setup (if not done):**
    - `/vn-renpy-setup [project-name]`
 
@@ -144,6 +153,9 @@ Objective: write all Ren'Py scripts and wire everything together.
 Objective: test, fix, and polish the complete visual novel.
 
 ### Orchestration:
+
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 1. **Full test suite:**
    - `/vn-testing full`
 
