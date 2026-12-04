@@ -4,6 +4,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { CODEX } from "./index.js";
 import { copyDirSync, moveToTrash, trashPath } from "../utils.js";
+import { writeHookList } from "../hook-commands.js";
 import {
   agentFiles,
   CLAUDE_FOLDER,
@@ -29,7 +30,7 @@ import type { MergedProfile } from "../types.js";
  * Where each hashed bucket lives in a project, relative to its root. Rules have one
  * item, `AGENTS.md`: the marked block of that file at the root.
  */
-export const CODEX_HOME = { skills: ".agents", docs: CODEX.configDir, agents: CODEX.configDir, rules: "." } as const;
+export const CODEX_HOME = { skills: ".agents", docs: CODEX.configDir, agents: CODEX.configDir, hooks: CODEX.configDir, rules: "." } as const;
 export type CodexBucket = keyof typeof CODEX_HOME;
 
 /** The one item of the rules bucket. */
@@ -97,6 +98,13 @@ export function renderCodex(root: string, merged: MergedProfile, out: string): v
     fs.copyFileSync(path.join(root, "docs", doc), dst);
     if (doc.endsWith(".md")) rewriteFile(dst);
   }
+  for (const file of CODEX_HOOK_FILES) {
+    const src = path.join(root, "hooks", file);
+    if (!fs.existsSync(src)) continue;
+    const dst = path.join(out, CODEX_HOME.hooks, "hooks", file);
+    fs.mkdirSync(path.dirname(dst), { recursive: true });
+    fs.copyFileSync(src, dst);
+  }
   const block = rulesBlock(root, merged);
   if (block) fs.writeFileSync(path.join(out, RULES_BLOCK), `${block}\n`, "utf-8");
   // A profile may list a division and one of its agents: the file is still one agent.
@@ -107,6 +115,71 @@ export function renderCodex(root: string, merged: MergedProfile, out: string): v
     fs.mkdirSync(path.dirname(dst), { recursive: true });
     fs.writeFileSync(dst, toml, "utf-8");
   }
+}
+
+/** The hook files Codex runs: the guard and what it imports. Arcane's Bash hooks are Claude Code's only. */
+export const CODEX_HOOK_FILES = ["arcane-hook.mjs", "guard.mjs", "session-watch.mjs"] as const;
+
+const HOOK_SCRIPT = `${CODEX.configDir}/hooks/arcane-hook.mjs`;
+
+/**
+ * The guard as a Codex hook. Codex names every shell tool `Bash` and edits files with
+ * `apply_patch`; it runs hooks with `sh -lc`, or `cmd /C` on Windows, in the session's
+ * directory, and sets no variable naming the project.
+ */
+export const CODEX_GUARD = {
+  matcher: "Bash|apply_patch",
+  hooks: [
+    {
+      type: "command",
+      command: `node "$(git rev-parse --show-toplevel 2>/dev/null || pwd)/${HOOK_SCRIPT}" pre-tool --codex`,
+      // shortcut: cmd has no command substitution, so on Windows the guard is found only when Codex starts at the project root; elsewhere it fails open.
+      commandWindows: `node ${HOOK_SCRIPT} pre-tool --codex`,
+      timeout: 15,
+    },
+  ],
+};
+
+type HooksFile = { description?: string; hooks?: Record<string, Array<{ matcher?: string; hooks?: Array<{ command?: unknown; commandWindows?: unknown }> }>> };
+
+const isOurs = (entry: { command?: unknown; commandWindows?: unknown }) =>
+  [entry.command, entry.commandWindows].some((c) => typeof c === "string" && c.includes(HOOK_SCRIPT));
+
+/** A hooks.json content with Arcane's entries taken out, and the guard put back when `wire`. The user's own hooks stay. */
+export function withCodexGuard(file: HooksFile, wire: boolean): HooksFile {
+  const hooks = { ...(file.hooks ?? {}) };
+  for (const [event, groups] of Object.entries(hooks)) {
+    if (!Array.isArray(groups)) continue;
+    const kept = groups
+      .map((g) => ({ ...g, hooks: (g.hooks ?? []).filter((e) => !isOurs(e)) }))
+      .filter((g, i) => g.hooks.length > 0 || (groups[i].hooks ?? []).length === 0);
+    if (kept.length > 0) hooks[event] = kept;
+    else delete hooks[event];
+  }
+  if (wire) hooks.PreToolUse = [...(hooks.PreToolUse ?? []), structuredClone(CODEX_GUARD)];
+  return { ...file, hooks };
+}
+
+/**
+ * Wire the guard into `.codex/hooks.json` and write the hook list beside it. A
+ * hooks.json that does not parse is left as it is: false, the guard is not wired.
+ */
+export function wireCodexHooks(target: string, ids: readonly string[]): boolean {
+  const dir = path.join(target, CODEX.configDir);
+  const file = path.join(dir, "hooks.json");
+  let current: HooksFile = {};
+  if (fs.existsSync(file)) {
+    try {
+      current = JSON.parse(fs.readFileSync(file, "utf-8")) as HooksFile;
+    } catch {
+      return false;
+    }
+  }
+  fs.mkdirSync(dir, { recursive: true });
+  const next = `${JSON.stringify(withCodexGuard(current, true), null, 2)}\n`;
+  if (!fs.existsSync(file) || fs.readFileSync(file, "utf-8") !== next) fs.writeFileSync(file, next, "utf-8");
+  writeHookList(dir, ids);
+  return true;
 }
 
 /** The rules a profile brings that Codex cannot scope: they have no `paths:` equivalent. */
@@ -193,6 +266,7 @@ export function codexHashes(base: string): ContentHashes {
     skills: computeContentHashes(path.join(base, CODEX_HOME.skills)).skills,
     docs: computeContentHashes(path.join(base, CODEX_HOME.docs)).docs,
     agents: computeContentHashes(path.join(base, CODEX_HOME.agents)).agents,
+    hooks: computeContentHashes(path.join(base, CODEX_HOME.hooks)).hooks,
     rules: block === null ? {} : { [RULES_BLOCK]: createHash("sha256").update(block).digest("hex") },
   };
 }
@@ -244,7 +318,7 @@ export function placeCodex(stage: string, target: string, bucket: CodexBucket, n
   const src = path.join(stage, CODEX_HOME[bucket], relOf(bucket, name));
   const dst = path.join(target, CODEX_HOME[bucket], relOf(bucket, name));
   fs.rmSync(dst, { recursive: true, force: true });
-  if (bucket === "docs") {
+  if (bucket === "docs" || bucket === "hooks") {
     fs.mkdirSync(path.dirname(dst), { recursive: true });
     fs.copyFileSync(src, dst);
   } else {
