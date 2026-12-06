@@ -34,9 +34,13 @@ Write `production/sprint-status.yaml` — machine-readable source of truth for s
 
 ## Phase 4: Producer Feasibility Gate
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 Solo/lean → skip. Full → spawn `producer` gate PR-SPRINT with proposed stories, capacity, carryover, milestone constraints. UNREALISTIC → revise story selection. CONCERNS → surface to user. Then ask write approval → `production/sprints/sprint-[N].md`.
 
 ## Phase 5: QA Plan Gate
+
+Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.
 
 Glob for `production/qa/qa-plan-sprint-[N].md`. Found → note in output. Not found → surface explicitly: sprint without QA plan means undefined test requirements. AskUserQuestion: run `/qa-plan sprint` now (recommended) or skip (with warning block added to sprint plan doc).
 

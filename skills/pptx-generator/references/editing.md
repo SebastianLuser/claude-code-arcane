@@ -2,6 +2,8 @@
 
 ## Template-Based Workflow
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 When using an existing presentation as a template:
 
 1. **Copy and analyze**:
@@ -72,6 +74,8 @@ Slide order is in `ppt/presentation.xml` -> `<p:sldIdLst>`.
 **Add**: Copy the source slide's XML file, its `.rels` file, and update `Content_Types.xml` and `presentation.xml`. Never manually copy slide files without updating all references — this causes broken notes references and missing relationship IDs.
 
 ## Editing Content
+
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
 
 **Subagents:** If available, use them here (after completing step 4). Each slide is a separate XML file, so subagents can edit in parallel. In your prompt to subagents, include:
 - The slide file path(s) to edit

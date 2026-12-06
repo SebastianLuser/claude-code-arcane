@@ -75,6 +75,8 @@ Classify **every slide** as exactly one of the [5 page types](references/slide-t
 
 ### Step 5: Generate Slide JS Files
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 Create one JS file per slide in `slides/` directory. Each file must export a synchronous `createSlide(pres, theme)` function. Follow the [Slide Output Format](#slide-output-format) and the type-specific guidance in [slide-types.md](references/slide-types.md). Generate up to 5 slides concurrently using subagents if available.
 
 **Tell each subagent:**

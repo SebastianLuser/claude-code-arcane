@@ -5,6 +5,7 @@ import { agentSourcePath, parseAgentEntry } from "./agent-entries.js";
 import { mergeProfiles } from "./profiles.js";
 import { CLAUDE, regexLiteral } from "./targets/index.js";
 import { isBuildArtifact } from "./utils.js";
+import type { MergedProfile } from "./types.js";
 
 /**
  * What happens to content written for Claude Code when another agent reads it.
@@ -64,9 +65,9 @@ export const CODEX_LIMITS = {
 } as const;
 
 /** The folder by name, however the path is spelled; not a longer name that starts like it (`.claude-plugin`, `.claude.json`). */
-const CLAUDE_FOLDER = new RegExp(`(?<![\\w.-])${regexLiteral(CLAUDE.configDir)}(?![\\w-]|\\.\\w)`);
+export const CLAUDE_FOLDER = new RegExp(`(?<![\\w.-])${regexLiteral(CLAUDE.configDir)}(?![\\w-]|\\.\\w)`);
 /** The instructions file by name, which Codex reads as AGENTS.md. */
-const CLAUDE_INSTRUCTIONS = new RegExp(`(?<![\\w.-])${regexLiteral(CLAUDE.instructionsFile)}\\b`);
+export const CLAUDE_INSTRUCTIONS = new RegExp(`(?<![\\w.-])${regexLiteral(CLAUDE.instructionsFile)}\\b`);
 const namesClaude = (text: string) => CLAUDE_FOLDER.test(text) || CLAUDE_INSTRUCTIONS.test(text);
 /** Positional `$1` is left out: the skills use it for SQL parameters and amounts of money. */
 const ARGUMENTS = /\$ARGUMENTS\b/;
@@ -86,6 +87,20 @@ const SPAWNS = /\bspawn\w*\b|\bagents? in parallel\b|\buse agents\b/i;
 /** A sub-command the root SKILL.md sends the model to read: instructions, like the root. */
 const NESTED_SKILL = /\/SKILL\.md$/;
 
+/** The sentence a section of a skill carries when it also says what to do without the tool; such a section loses nothing. */
+export const FALLBACK = {
+  ask: "Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.",
+  subagent: "If you cannot start subagents, do these steps yourself, taking each agent's role in turn.",
+} as const;
+
+/** `text` without the sections (split at Markdown headings) that carry `sentence`. */
+export function withoutFallback(text: string, sentence: string): string {
+  return text
+    .split(/^(?=#{1,6} )/m)
+    .filter((section) => !section.includes(sentence))
+    .join("");
+}
+
 /** The YAML block at the top of a Markdown file; empty when there is none or it does not parse. */
 export function frontmatter(text: string): Record<string, unknown> {
   const block = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
@@ -98,7 +113,8 @@ export function frontmatter(text: string): Record<string, unknown> {
   }
 }
 
-function body(text: string): string {
+/** A Markdown file without its frontmatter. */
+export function markdownBody(text: string): string {
   return text.replace(/^---\r?\n[\s\S]*?\r?\n---/, "");
 }
 
@@ -116,7 +132,7 @@ export interface SkillSource {
 export function skillFindings(skill: SkillSource, agentNames: ReadonlySet<string> = new Set()): Finding[] {
   const meta = frontmatter(skill.skillMd);
   const nested = skill.files.filter((f) => NESTED_SKILL.test(f.path));
-  const text = [skill.skillMd, ...nested.map((f) => f.text)].map(body).join("\n");
+  const text = [skill.skillMd, ...nested.map((f) => f.text)].map(markdownBody).join("\n");
   const name = String(meta.name ?? "");
   const description = String(meta.description ?? "").trim();
   const found: Finding[] = [];
@@ -141,22 +157,30 @@ export function skillFindings(skill: SkillSource, agentNames: ReadonlySet<string
   // A declared subagent tool is still evidence: with it, an agent named in a reference file counts as use too.
   const declared = [meta, ...nested.map((f) => frontmatter(f.text))].map((m) => String(m["allowed-tools"] ?? "")).join("\n");
   const declares = (tool: string) => new RegExp(`\\b${tool}\\b`).test(declared);
-  const withReferences = [text, ...skill.files.filter((f) => f.path.endsWith(".md")).map((f) => f.text)].join("\n");
+  const references = skill.files.filter((f) => f.path.endsWith(".md")).map((f) => f.text);
+  const instructions = [skill.skillMd, ...nested.map((f) => f.text)].map(markdownBody);
+  const lacking = (sentence: string) => (texts: string[]) => texts.map((t) => withoutFallback(t, sentence)).join("\n");
   const unused: string[] = [];
-  if (text.includes("AskUserQuestion")) {
+  if (lacking(FALLBACK.ask)(instructions).includes("AskUserQuestion")) {
     found.push(finding("ask-user-question", "asks through AskUserQuestion, a tool only Claude Code has"));
-  } else if (declares("AskUserQuestion")) {
+  } else if (declares("AskUserQuestion") && !text.includes("AskUserQuestion")) {
     unused.push("AskUserQuestion");
   }
   const declaresSubagents = declares("Task") || declares("Agent");
-  const startsSubagent = [...text.matchAll(SUBAGENT_SENTENCE)].some((sentence) => !FORBIDS.test(sentence[0]));
-  const delegates = [...(declaresSubagents ? withReferences : text).matchAll(QUOTED_NAME)]
-    .map((m) => m[1] ?? m[2])
-    .filter((agent) => agentNames.has(agent));
-  if (SUBAGENT_TOOL.test(text) || startsSubagent || delegates.length > 0 || (declaresSubagents && SPAWNS.test(text))) {
-    const how = delegates.length > 0 ? `sends work to the agent ${[...new Set(delegates)].join(", ")}` : "starts a subagent";
+  const delegation = (only: string, withRefs: string) => {
+    const startsSubagent = [...only.matchAll(SUBAGENT_SENTENCE)].some((sentence) => !FORBIDS.test(sentence[0]));
+    const delegates = [...(declaresSubagents ? withRefs : only).matchAll(QUOTED_NAME)]
+      .map((m) => m[1] ?? m[2])
+      .filter((agent) => agentNames.has(agent));
+    const uses = SUBAGENT_TOOL.test(only) || startsSubagent || delegates.length > 0 || (declaresSubagents && SPAWNS.test(only));
+    return { uses, delegates };
+  };
+  const strip = lacking(FALLBACK.subagent);
+  const unhandled = delegation(strip(instructions), strip([...instructions, ...references]));
+  if (unhandled.uses) {
+    const how = unhandled.delegates.length > 0 ? `sends work to the agent ${[...new Set(unhandled.delegates)].join(", ")}` : "starts a subagent";
     found.push(finding("subagent-call", `${how} with Claude Code's tool`));
-  } else {
+  } else if (!delegation(text, [text, ...references].join("\n")).uses) {
     unused.push(...["Task", "Agent"].filter(declares));
   }
   if (unused.length > 0) {
@@ -298,7 +322,7 @@ export function shippedAgents(root: string): Set<string> {
 }
 
 /** The agent files an `agents:` entry of a profile brings, by `division/name`. */
-function agentFiles(root: string, entry: string): Array<{ name: string; file: string }> {
+export function agentFiles(root: string, entry: string): Array<{ name: string; file: string }> {
   const source = agentSourcePath(root, entry);
   if (!source) return [];
   const { division, agent } = parseAgentEntry(entry);
@@ -310,6 +334,14 @@ function agentFiles(root: string, entry: string): Array<{ name: string; file: st
       name: `${division}/${rel.split(path.sep).join("/").replace(/\.md$/, "")}`,
       file: path.join(source, rel),
     }));
+}
+
+/** The rule files a merged profile brings that exist in `root`; gamedev ones named `gamedev/<rule>`. */
+export function ruleFiles(root: string, merged: MergedProfile): Array<{ rule: string; file: string }> {
+  return [
+    ...merged.rules.universal.map((rule) => ({ rule, file: path.join(root, "rules", `${rule}.md`) })),
+    ...merged.rules.gamedev.map((rule) => ({ rule: `gamedev/${rule}`, file: path.join(root, "rules", "gamedev", `${rule}.md`) })),
+  ].filter(({ file }) => fs.existsSync(file));
 }
 
 /** What a set of profiles would lose in Codex CLI, read from the content in `root`. */
@@ -342,12 +374,7 @@ export function profileReport(root: string, profileNames: string[]): ProfileRepo
   let alwaysOnRules = 0;
   let pathScopedRules = 0;
   let instructionsBytes = 0;
-  const rules = [
-    ...merged.rules.universal.map((rule) => ({ rule, file: path.join(root, "rules", `${rule}.md`) })),
-    ...merged.rules.gamedev.map((rule) => ({ rule: `gamedev/${rule}`, file: path.join(root, "rules", "gamedev", `${rule}.md`) })),
-  ];
-  for (const { rule, file } of rules) {
-    if (!fs.existsSync(file)) continue;
+  for (const { rule, file } of ruleFiles(root, merged)) {
     const text = fs.readFileSync(file, "utf-8");
     const found = ruleFindings(text);
     record("rules", rule, found);

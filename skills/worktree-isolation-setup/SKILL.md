@@ -70,6 +70,8 @@ Also check `.gitignore`: identify whether `.env.worktree` and `*.worktree.yml` a
 
 ## Step 3 — Confirm with the user
 
+Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.
+
 Use `AskUserQuestion` (multiSelect: true) listing the proposed changes. Group by file. Example options:
 
 - `docker-compose.processing.yml: parameterize ports + container_name (5 changes)`

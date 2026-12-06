@@ -37,6 +37,7 @@ program
     "Share hooks/docs from an existing Arcane installation (e.g., main worktree)",
   )
   .option("--source <source>", "Content source: auto, github, or bundled", "auto")
+  .option("--agent <agent>", "Coding agent to install for: claude or codex", "claude")
   .action(async (profile: string | undefined, opts) => {
     await installCommand(profile, opts);
   });

@@ -11,6 +11,8 @@ allowed-tools: Read, Glob, Grep, Write, WebSearch, Task, AskUserQuestion
 
 ## Setup
 
+Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.
+
 1. Parse argument for genre/theme hint (`roguelike`, `space survival`, `open`). Resolve review mode: `--review` flag → `production/review-mode.txt` → default `lean`.
 2. Check existing work: `design/gdd/game-concept.md` (resume), `design/gdd/game-pillars.md` (build on).
 3. Run phases **interactively** — collaborative exploration, not silent generation. Use `AskUserQuestion` at key decision points.
@@ -18,6 +20,8 @@ allowed-tools: Read, Glob, Grep, Write, WebSearch, Task, AskUserQuestion
 Studio principles: withhold judgment, encourage unusual ideas, "yes and...", constraints as creative fuel, time-box phases.
 
 ### Phase 1: Creative Discovery
+
+Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.
 
 **Emotional anchors** (plain text, not constrained): moment in a game that moved/thrilled you, fantasy never quite found.
 
@@ -31,6 +35,8 @@ Studio principles: withhold judgment, encourage unusual ideas, "yes and...", con
 Synthesize into **Creative Brief** (3-5 sentences: emotional goals, taste, constraints). Read back and confirm.
 
 ### Phase 2: Concept Generation
+
+Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.
 
 Generate **3 concepts** using ideation techniques:
 
@@ -46,6 +52,8 @@ Present all three → `AskUserQuestion` plain list (NO tabs): pick one, combine,
 
 ### Phase 3: Core Loop Design
 
+Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.
+
 For chosen concept, structured questioning:
 
 | Loop | Focus |
@@ -58,6 +66,8 @@ For chosen concept, structured questioning:
 **Player motivation (SDT):** autonomy (meaningful choice), competence (skill growth), relatedness (connection).
 
 ### Phase 4: Pillars and Boundaries
+
+Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.
 
 Define **3-5 pillars**: name + one-sentence definition + design test ("If debating X vs Y, this pillar says choose __"). Pillars should create tension with each other.
 
@@ -73,11 +83,15 @@ Using Bartle taxonomy + Quantic Foundry: primary player type, secondary appeal, 
 
 ### Phase 6: Scope and Feasibility
 
+Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.
+
 - **Platform**: AskUserQuestion (PC / Mobile / Console / Web / Multiple)
 - **Engine**: AskUserQuestion (Unity / Unreal / No preference → once decided, `/scaffold-unity` for Unity or `/ue-project-context` for Unreal). Don't second-guess if they pick one.
 - **Art pipeline, content scope, MVP definition, biggest risks, scope tiers**
 
 ## Document Generation
+
+Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.
 
 Generate the game concept with the template at `.claude/skills/_templates/game-concept.md` when it is installed (game profiles ship it); otherwise structure the document with the outputs of Phases 1-6, in that order. Include Visual Identity Anchor section. Scope consistency rule: Estimated Scope must match full-vision timeline.
 

@@ -13,6 +13,8 @@ const dispatcher = (await import(pathToFileURL(path.join(HOOKS, "arcane-hook.mjs
   commitProblem(command: string, cwd: string): Promise<string | null>;
   skillWarning(payload: object): string | null;
   worktreeExit(payload: object, project: string | undefined, cwd: string): { decision: string; reason: string } | null;
+  patchFiles(patch: string): string[];
+  codexCalls(payload: object, platform?: string): Array<{ tool_name: string; tool_input: Record<string, string> }>;
 };
 
 let project: string;
@@ -265,5 +267,91 @@ describe("the hook list", () => {
 
   it("without it only the guard is on", () => {
     expect([...dispatcher.enabledHooks(hooksDir(), null)]).toEqual(["guard.sh"]);
+  });
+});
+
+describe("Codex", () => {
+  /** The hooks laid out as a Codex install has them, run the way .codex/hooks.json runs them. */
+  function codexHook(payload: object, cwd = project, extraEnv: Record<string, string> = {}) {
+    fs.mkdirSync(path.join(project, ".codex", "hooks"), { recursive: true });
+    for (const file of ["arcane-hook.mjs", "guard.mjs", "session-watch.mjs"]) {
+      fs.copyFileSync(path.join(HOOKS, file), path.join(project, ".codex", "hooks", file));
+    }
+    const env: Record<string, string | undefined> = { ...process.env, ...extraEnv };
+    if (!extraEnv.CLAUDE_PROJECT_DIR) delete env.CLAUDE_PROJECT_DIR;
+    const result = spawnSync(process.execPath, [path.join(project, ".codex", "hooks", "arcane-hook.mjs"), "pre-tool", "--codex"], {
+      input: JSON.stringify({ cwd, ...payload }),
+      cwd,
+      encoding: "utf-8",
+      env,
+    });
+    const out = result.stdout.trim();
+    return out ? JSON.parse(out).hookSpecificOutput : null;
+  }
+  const patch = (...lines: string[]) => ({ tool_name: "apply_patch", tool_input: { command: ["*** Begin Patch", ...lines, "*** End Patch"].join("\n") } });
+
+  it("reads every file a patch adds, updates, deletes or moves to", () => {
+    expect(dispatcher.patchFiles("*** Begin Patch\r\n*** Add File: a.ts\r\n+x\r\n*** Update File: b.ts\r\n*** Move to: c.ts\r\n*** Delete File: d.ts\r\n*** End Patch"))
+      .toEqual(["a.ts", "b.ts", "c.ts", "d.ts"]);
+  });
+
+  it("reads a Windows shell command both as bash and as PowerShell, and elsewhere as bash", () => {
+    const call = { tool_name: "Bash", tool_input: { command: "ls" } };
+    expect(dispatcher.codexCalls(call, "win32").map((c) => c.tool_name)).toEqual(["Bash", "PowerShell"]);
+    expect(dispatcher.codexCalls(call, "linux").map((c) => c.tool_name)).toEqual(["Bash"]);
+  });
+
+  it("denies a patch when any file in it is denied, even after one that only asks", () => {
+    fs.writeFileSync(path.join(project, "package.json"), "{}");
+    const decision = codexHook(patch("*** Update File: package.json", "@@", "-{}", "+{}", "*** Add File: .env", "+SECRET=1"));
+    expect(decision.permissionDecision).toBe("deny");
+    expect(decision.permissionDecisionReason).toContain(".env");
+    expect(decision.permissionDecisionReason).not.toContain("ask the user");
+  });
+
+  it("turns an ask into a deny that tells the model to go to the user, since Codex cannot ask", () => {
+    fs.writeFileSync(path.join(project, "package.json"), "{}");
+    const decision = codexHook(patch("*** Update File: package.json", "@@", "-{}", "+{}"));
+    expect(decision.permissionDecision).toBe("deny");
+    expect(decision.permissionDecisionReason).toContain("ask the user");
+  });
+
+  it("lets an ordinary patch and command through in silence", () => {
+    expect(codexHook(patch("*** Add File: src/ok.ts", "+x"))).toBeNull();
+    expect(codexHook(bash("ls -la"))).toBeNull();
+  });
+
+  it("denies a force push from a subdirectory of the project", () => {
+    fs.mkdirSync(path.join(project, ".git"));
+    fs.mkdirSync(path.join(project, "sub"));
+    expect(codexHook(bash("git push --force origin main"), path.join(project, "sub")).permissionDecision).toBe("deny");
+  });
+
+  it("reads the hook list beside its hooks, not a Claude Code project's", () => {
+    fs.mkdirSync(path.join(project, ".codex"), { recursive: true });
+    fs.writeFileSync(path.join(project, ".codex", "arcane-hooks.json"), JSON.stringify({ hooks: ["guard.sh", "validate-commit.sh"] }));
+    list("guard.sh");
+    const decision = codexHook(bash('git commit -m ""'), project, { CLAUDE_PROJECT_DIR: project });
+    expect(decision.permissionDecisionReason).toContain("empty commit message");
+  });
+
+  it("runs the 3D export check from the skill in .agents", () => {
+    fs.mkdirSync(path.join(project, ".codex"), { recursive: true });
+    fs.writeFileSync(path.join(project, ".codex", "arcane-hooks.json"), JSON.stringify({ hooks: ["guard.sh", "validate-commit.sh"] }));
+    const scripts = path.join(project, ".agents", "skills", "blender-export", "scripts");
+    fs.mkdirSync(scripts, { recursive: true });
+    fs.writeFileSync(path.join(scripts, "validate_gltf.py"), "import sys\nprint('bad mesh')\nsys.exit(1)\n");
+    spawnSync("git", ["init", "-q"], { cwd: project });
+    fs.writeFileSync(path.join(project, "model.glb"), "x");
+    spawnSync("git", ["add", "model.glb"], { cwd: project });
+    const decision = codexHook(bash('git commit -m "model"'));
+    expect(decision.permissionDecisionReason).toContain("staged 3D exports fail validation");
+  });
+
+  it("logs no edit, which would write into .claude", () => {
+    fs.mkdirSync(path.join(project, ".codex"), { recursive: true });
+    fs.writeFileSync(path.join(project, ".codex", "arcane-hooks.json"), JSON.stringify({ hooks: ["guard.sh", "session-watch.sh post-tool"] }));
+    codexHook(patch("*** Add File: src/ok.ts", "+x"));
+    expect(fs.existsSync(path.join(project, ".claude", "session-state"))).toBe(false);
   });
 });

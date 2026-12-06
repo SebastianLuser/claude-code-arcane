@@ -1,17 +1,17 @@
 import path from "node:path";
 import type { ArcaneManifest, MergedProfile } from "./types.js";
-import { fileExists, readJsonSync, writeJsonSync, getPackageVersion } from "./utils.js";
+import { ensureDir, fileExists, readJsonSync, writeJsonSync, getPackageVersion } from "./utils.js";
 import type { ContentHashes } from "./content-hash.js";
-import { configDir } from "./targets/index.js";
+import { CLAUDE, configDir, type AgentTarget } from "./targets/index.js";
 
 const MANIFEST_FILE = "arcane-manifest.json";
 
-export function manifestPath(target: string): string {
-  return path.join(configDir(target), MANIFEST_FILE);
+export function manifestPath(target: string, agent: AgentTarget = CLAUDE): string {
+  return path.join(configDir(target, agent), MANIFEST_FILE);
 }
 
-export function readManifest(target: string): ArcaneManifest | null {
-  const p = manifestPath(target);
+export function readManifest(target: string, agent: AgentTarget = CLAUDE): ArcaneManifest | null {
+  const p = manifestPath(target, agent);
   if (!fileExists(p)) return null;
   return readJsonSync<ArcaneManifest>(p);
 }
@@ -26,6 +26,7 @@ export interface WriteManifestOptions {
     main_worktree: string;
     shared_dirs: string[];
   };
+  agent?: AgentTarget;
 }
 
 export function writeManifest(
@@ -75,15 +76,20 @@ export function writeManifest(
   if (opts.sourceType) {
     manifest.source_type = opts.sourceType;
   }
-  writeJsonSync(manifestPath(target), manifest);
+  if (opts.agent && opts.agent !== CLAUDE) {
+    manifest.agent = opts.agent.id;
+  }
+  ensureDir(configDir(target, opts.agent));
+  writeJsonSync(manifestPath(target, opts.agent), manifest);
 }
 
 export function updateManifestFields(
   target: string,
   updates: Partial<ArcaneManifest>,
+  agent: AgentTarget = CLAUDE,
 ): void {
-  const manifest = readManifest(target);
+  const manifest = readManifest(target, agent);
   if (!manifest) return;
   Object.assign(manifest, updates);
-  writeJsonSync(manifestPath(target), manifest);
+  writeJsonSync(manifestPath(target, agent), manifest);
 }

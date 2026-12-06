@@ -84,6 +84,8 @@ For each file:
 
 ### 5. For Project-Wide Review
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 If reviewing an entire test suite:
 - Spawn sub-agents per file for parallel review (up to 5 concurrent)
 - Or use `/batch` for very large suites

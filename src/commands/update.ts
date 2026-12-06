@@ -30,7 +30,8 @@ import {
 } from "../content-source.js";
 import { registerInstallation, pruneRegistry } from "../registry.js";
 import { selfUpdateNpm, cliInvocation } from "../self-update.js";
-import { CLAUDE, configDir } from "../targets/index.js";
+import { CLAUDE, CODEX, configDir, type AgentTarget } from "../targets/index.js";
+import { codexHashes, placeCodex, stageCodex, trashCodex, wireCodexHooks, type CodexBucket } from "../targets/codex.js";
 
 interface UpdateOpts {
   quiet?: boolean;
@@ -139,7 +140,7 @@ async function runUpdate(opts: UpdateOpts): Promise<void> {
 
   // 2. Seed the registry with the current repo (covers pre-registry installs).
   const cwd = process.cwd();
-  if (fs.existsSync(manifestPath(cwd))) {
+  if (fs.existsSync(manifestPath(cwd)) || fs.existsSync(manifestPath(cwd, CODEX))) {
     registerInstallation(cwd);
   }
 
@@ -219,10 +220,44 @@ async function versionSource(version: string, quiet?: boolean): Promise<ContentS
 }
 
 /**
- * Update a single Arcane installation directory. Returns a structured result;
- * also logs human-readable progress unless `quiet`.
+ * Update a single Arcane installation directory: its Claude Code install, its Codex
+ * install, or both. Returns a structured result; also logs progress unless `quiet`.
  */
 export async function updateTarget(
+  target: string,
+  opts: UpdateOpts,
+  sharedSource?: ContentSource,
+): Promise<UpdateResult> {
+  const codex = readManifest(target, CODEX);
+  if (!codex) return updateClaudeTarget(target, opts, sharedSource);
+  const forClaude = fs.existsSync(manifestPath(target)) ? await updateClaudeTarget(target, opts, sharedSource) : null;
+  const forCodex = await updateCodexTarget(target, codex, opts, sharedSource);
+  if (!forClaude) return forCodex;
+  const idle: UpdateStatus[] = ["up-to-date", "no-changes", "no-previous"];
+  return {
+    ...forClaude,
+    status: idle.includes(forClaude.status) ? forCodex.status : forClaude.status,
+    updated: forClaude.updated + forCodex.updated,
+    skipped: forClaude.skipped + forCodex.skipped,
+    removed: forClaude.removed + forCodex.removed,
+  };
+}
+
+/** The content this run reads for one installation; null when `--to previous` has nothing recorded. */
+async function sourceFor(
+  manifest: ArcaneManifest,
+  opts: UpdateOpts,
+  sharedSource?: ContentSource,
+): Promise<ContentSource | null> {
+  if (sharedSource) return sharedSource;
+  if (opts.to !== undefined) {
+    const version = opts.to === PREVIOUS ? manifest.previous_source_version : opts.to;
+    return version ? versionSource(version, opts.quiet) : null;
+  }
+  return resolveContentSource({ source: opts.source ?? "auto", quiet: opts.quiet });
+}
+
+async function updateClaudeTarget(
   target: string,
   opts: UpdateOpts,
   sharedSource?: ContentSource,
@@ -253,21 +288,13 @@ export async function updateTarget(
   // so updating 13 installations spent 13 of the 60 an unauthenticated hour allows - and a
   // dry-run followed by the real thing spent 26. The limit is not the bug; asking 13 times
   // for an answer that cannot differ between targets is.
-  let contentSource = sharedSource;
-  if (!contentSource && opts.to !== undefined) {
-    const version = opts.to === PREVIOUS ? manifest.previous_source_version : opts.to;
-    if (!version) {
-      if (!opts.quiet) {
-        console.log(chalk.yellow("No earlier version is recorded for this installation; left as it is."));
-      }
-      return { target, status: "no-previous", updated: 0, skipped: 0, removed: 0 };
+  const contentSource = await sourceFor(manifest, opts, sharedSource);
+  if (!contentSource) {
+    if (!opts.quiet) {
+      console.log(chalk.yellow("No earlier version is recorded for this installation; left as it is."));
     }
-    contentSource = await versionSource(version, opts.quiet);
+    return { target, status: "no-previous", updated: 0, skipped: 0, removed: 0 };
   }
-  contentSource ??= await resolveContentSource({
-    source: opts.source ?? "auto",
-    quiet: opts.quiet,
-  });
   const root = await contentSource.getContentRoot();
   const currentVersion = await contentSource.getVersion();
   const installedVersion = manifest.source_version ?? manifest.arcane_version;
@@ -506,6 +533,78 @@ export async function updateTarget(
     skipped: skipped.length,
     removed: removed.length,
   };
+}
+
+/** The Codex install: skills, docs, agents, hook files and the rules block, through the same three-way plan. */
+async function updateCodexTarget(
+  target: string,
+  manifest: ArcaneManifest,
+  opts: UpdateOpts,
+  sharedSource?: ContentSource,
+): Promise<UpdateResult> {
+  const say = (line: string) => {
+    if (!opts.quiet) console.log(line);
+  };
+  const contentSource = await sourceFor(manifest, opts, sharedSource);
+  if (!contentSource) {
+    say(chalk.yellow("Codex: no earlier version is recorded for this installation; left as it is."));
+    return { target, status: "no-previous", updated: 0, skipped: 0, removed: 0 };
+  }
+  const root = await contentSource.getContentRoot();
+  const currentVersion = await contentSource.getVersion();
+  const installedVersion = manifest.source_version ?? manifest.arcane_version;
+  const versions = { fromVersion: installedVersion, toVersion: currentVersion };
+  if (installedVersion === currentVersion && !opts.force) {
+    say(chalk.green(`Codex: already up to date (v${currentVersion}).`));
+    return { target, status: "up-to-date", ...versions, updated: 0, skipped: 0, removed: 0 };
+  }
+
+  const merged = mergeProfiles(path.join(root, "profiles"), manifest.profile_command.split("+").filter(Boolean));
+  const stage = stageCodex(root, merged);
+  try {
+    const items = computeUpdatePlan(
+      manifest.content_hashes ?? null,
+      codexHashes(target),
+      codexHashes(stage),
+      makeOwnershipCheck(manifest),
+    );
+    say(chalk.bold(`\nCodex: ${installedVersion} -> ${currentVersion}`));
+    if (!opts.quiet) printUpdateSummary(items, opts.dryRun ?? false, CODEX);
+    const count = (...actions: UpdateAction[]) => items.filter((i) => actions.includes(i.action)).length;
+    const counts = { updated: count("update", "add", "conflict"), skipped: count("skip-customized", "skip-unchanged"), removed: count("remove") };
+    if (opts.dryRun) return { target, status: "dry-run", ...versions, ...counts };
+
+    const force = opts.force ?? false;
+    for (const item of items) {
+      const bucket = `${item.type}s` as CodexBucket;
+      if (item.action === "conflict" || item.action === "remove") trashCodex(target, bucket, item.name, item.action === "conflict");
+      if (item.action === "update" || item.action === "add" || item.action === "conflict" || (item.action === "skip-customized" && force)) {
+        placeCodex(stage, target, bucket, item.name);
+      }
+    }
+    if (!wireCodexHooks(target, merged.hooks)) {
+      say(chalk.yellow(`Codex: ${CODEX.configDir}/hooks.json does not parse; the guard is not wired.`));
+    }
+    const previous = installedVersion === currentVersion ? {} : { previous_source_version: installedVersion };
+    updateManifestFields(
+      target,
+      {
+        arcane_version: currentVersion,
+        source_version: currentVersion,
+        ...previous,
+        updated_at: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
+        content_hashes: hashesToRecord(codexHashes(target), manifest.content_hashes ?? null, items, force),
+        installed_skills: merged.skills,
+        profiles: merged.loaded,
+        total_skills: merged.skills.length,
+      },
+      CODEX,
+    );
+    say(chalk.green(`Codex: updated to v${currentVersion}.`));
+    return { target, status: counts.updated + counts.removed > 0 ? "updated" : "no-changes", ...versions, ...counts };
+  } finally {
+    fs.rmSync(stage, { recursive: true, force: true });
+  }
 }
 
 function printGeneralSummary(results: UpdateResult[], isDryRun: boolean): void {
@@ -787,7 +886,7 @@ function resolveAction(
   return "conflict";
 }
 
-function printUpdateSummary(items: UpdateItem[], isDryRun: boolean): void {
+function printUpdateSummary(items: UpdateItem[], isDryRun: boolean, agent: AgentTarget = CLAUDE): void {
   const prefix = isDryRun ? chalk.yellow("[dry-run] ") : "";
 
   const updates = items.filter((i) => i.action === "update");
@@ -812,7 +911,7 @@ function printUpdateSummary(items: UpdateItem[], isDryRun: boolean): void {
   }
 
   if (removed.length > 0) {
-    console.log(`\n${prefix}${chalk.cyan("Will remove")} ${chalk.dim(`(moved to ${CLAUDE.configDir}/${TRASH_DIR}/)`)}:`);
+    console.log(`\n${prefix}${chalk.cyan("Will remove")} ${chalk.dim(`(moved to ${agent.configDir}/${TRASH_DIR}/)`)}:`);
     for (const item of removed) {
       console.log(`  ${chalk.red("-")} ${item.type}: ${item.name}`);
     }
@@ -827,7 +926,7 @@ function printUpdateSummary(items: UpdateItem[], isDryRun: boolean): void {
 
   if (conflicts.length > 0) {
     console.log(
-      `\n${prefix}${chalk.yellow("Conflicts (will update)")} ${chalk.dim(`(old copy to ${CLAUDE.configDir}/${TRASH_DIR}/)`)}:`,
+      `\n${prefix}${chalk.yellow("Conflicts (will update)")} ${chalk.dim(`(old copy to ${agent.configDir}/${TRASH_DIR}/)`)}:`,
     );
     for (const item of conflicts) {
       console.log(`  ${chalk.yellow("!")} ${item.type}: ${item.name}`);

@@ -85,6 +85,8 @@ The pattern matters more than the case: if it happens in almost all of them, the
 
 ## Process
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 1. **Collect and count.** Apply the volume guard and say which band we are in.
 2. **Compute the five metrics.** Show them in the chat with the explicit sample, before interpreting anything.
 3. **Launch `pipeline-strategist`** (fresh context, read-only) if there are 10+ resolved proposals. It returns the leak point, hypotheses with how to test them, ONE recommended change and what not to touch. With less volume, skip it: the agent will reject it anyway.

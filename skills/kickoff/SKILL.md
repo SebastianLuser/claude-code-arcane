@@ -25,6 +25,8 @@ Do NOT run when:
 
 ## Step 1: Present the work modes
 
+Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.
+
 Use AskUserQuestion with these options:
 
 **Question:** "How do you want to approach this task?"
@@ -137,6 +139,8 @@ This is the most complete flow. It has 2 phases: first we set the session goal, 
 ```
 
 ## Step 2C: Goal-driven (if they chose goal only)
+
+Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.
 
 1. Ask the user with AskUserQuestion:
    - **"What is the goal of this session?"** (free text)

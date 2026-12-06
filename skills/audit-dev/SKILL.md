@@ -18,6 +18,8 @@ Identify languages/frameworks/package manager. Read the root configs. Map the fo
 
 ## Phase 2 — Analysis per dimension (agents in parallel)
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 | Dimension | Severity | What to look for |
 |-----------|-----------|------------|
 | Architecture | CRITICAL | Stack conventions, separation of concerns, circular deps, clear entry point, consistent patterns, hardcoded config, error handling |
@@ -33,6 +35,8 @@ Identify languages/frameworks/package manager. Read the root configs. Map the fo
 Save as `AUDIT.md` at the root. Sections: date/stack/overall status (**HEALTHY** if every scorecard dimension is OK, **NEEDS ATTENTION** if any is WARN, **CRITICAL** if any is CRIT), executive summary (3-5 sentences), scorecard (dimension/status OK-WARN-CRIT/note table), critical findings, important findings, observations, what is done well, recommended action plan, per-dimension details with evidence (paths, lines).
 
 ## Rules
+
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
 
 - Write the report in the user's language. Cite file paths and lines
 - A concrete solution per problem

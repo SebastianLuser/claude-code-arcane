@@ -35,6 +35,8 @@ Ask to write to `prototypes/[concept-name]/REPORT.md`.
 
 ## Phase 6: Creative Director Review
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 Review mode: `solo`/`lean` → skip CD-PLAYTEST. `full` → spawn `creative-director` via Task with gate CD-PLAYTEST. Pass report, design question, pillars/core fantasy. CD verdict overrides prototyper recommendation — update REPORT.md if different.
 
 ## Phase 7: Summary and Next Steps

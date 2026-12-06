@@ -15,6 +15,8 @@ Argument: `$ARGUMENTS` (empty = aggregate mode; URL or note = targeted mode)
 
 ## Before the plan: is the gap real or a presentation gap?
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 This skill assumes the answer is to study. Sometimes it is not: if the experience is in the master profile but does not reach the CV, the study plan sends the user to spend months learning what they already know.
 
 In **aggregate mode with 10+ resolved applications**, first launch the `career-strategist` agent (fresh context, read-only). It diagnoses the full funnel and separates real gaps from presentation gaps. If the leak point is not the technical stage, say so before the heatmap: the study plan is not the lever and it is better to go to `/cv-tailor` or `/interview-prep`.
@@ -63,4 +65,4 @@ With fewer than 10 resolved, skip it: there is not enough volume for a funnel an
 
 ## Handoff
 
-Report COMPLETE in `07-Resources/`. Resume the pipeline with `/job-apply` on the open postings, or `/job-scrape` for a new run targeting the gaps that are already closing. If `career-strategist` placed the leak outside the technical stage, the next step is that one (`/cv-tailor`, `/interview-prep` or `/job-search`), not the study plan.
+Report COMPLETE in `07-Resources/`. Resume the pipeline with `/job-apply` on the open postings, or `/job-scrape` for a new run targeting the gaps that are already closing. If the funnel diagnosis placed the leak outside the technical stage, the next step is that one (`/cv-tailor`, `/interview-prep` or `/job-search`), not the study plan.

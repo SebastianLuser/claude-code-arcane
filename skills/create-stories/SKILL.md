@@ -42,6 +42,8 @@ For each GDD AC: group related criteria → each group = one story. Order: found
 
 ### 4b. QA Lead Gate (full mode only)
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 Solo/lean → skip. Full → spawn `qa-director` gate QL-STORY-READY with story list + ACs + types + TR-IDs. Revise until ADEQUATE. Then `qa-director` produces test case specs per story:
 
 - **Logic/Integration:** Given/When/Then + edge cases per AC
@@ -50,6 +52,8 @@ Solo/lean → skip. Full → spawn `qa-director` gate QL-STORY-READY with story 
 Specs embed into each story's `## QA Test Cases` section.
 
 ## 5. Present Stories for Review
+
+Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.
 
 Show full story list (title, type, ADR, TR-IDs covered, test required) before writing. AskUserQuestion: write all / review first.
 
@@ -61,9 +65,13 @@ Also update EPIC.md with populated stories table.
 
 ### 4b. Producer Epic Gate (full mode only)
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 Solo/lean → skip. Full → spawn `delivery-manager` gate PR-EPIC before writing.
 
 ## 7. After Writing
+
+Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.
 
 AskUserQuestion with context-aware next steps: start implementing (`/story-readiness`), create stories for next epic, plan sprint, or stop.
 

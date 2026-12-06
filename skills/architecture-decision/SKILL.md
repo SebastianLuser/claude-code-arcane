@@ -31,6 +31,8 @@ allowed-tools: Read, Glob, Grep, Write, Task, AskUserQuestion
 
 ## Phase 2: Collaborative Design
 
+Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.
+
 Derive assumptions from context, then confirm/adjust via AskUserQuestion:
 - Problem statement, 2-3 alternatives, GDD linkage, dependencies, Status=Proposed
 - After confirmation, separate AskUserQuestion for any schema/data design questions
@@ -42,6 +44,8 @@ Use template from `templates/adr.md`. Fill all sections from gathered context.
 
 ### Reviews (before saving)
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 | Review | When |
 |--------|------|
 | Engine Specialist | Always (if engine configured) — validate idiomatic approach, deprecated APIs |
@@ -52,6 +56,8 @@ Use template from `templates/adr.md`. Fill all sections from gathered context.
 Before write approval, scan GDDs for naming inconsistencies with ADR interfaces. Surface as warning block if found, offer to update GDD in same pass.
 
 ## Phase 4: Write
+
+Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.
 
 AskUserQuestion for write approval. Write to `docs/architecture/adr-[NNNN]-[slug].md`.
 
@@ -68,6 +74,9 @@ List remaining priority ADRs as options. Include "Start writing GDDs" if all pre
 Update blocked stories to Ready if this ADR unblocks them.
 
 ## Protocol
+
+Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.
+
 - Derive assumptions first, confirm via AskUserQuestion (not open-ended questions)
 - Never generate ADR until user confirms assumptions
 - Registry entries are append-only (supersede old, add new)

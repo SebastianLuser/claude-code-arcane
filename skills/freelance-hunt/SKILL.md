@@ -90,6 +90,8 @@ Based on the state of the workspace, recommend the next skill (see routing).
 
 ## The profile's 4 agents
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 The profile installs `agents/freelance/`. They exist because some readings only work with fresh context, and they are read-only: they return analysis, and the main session writes the files.
 
 | Agent | Answers | Launched by |
@@ -102,6 +104,8 @@ The profile installs `agents/freelance/`. They exist because some readings only 
 `client-screener` and `proposal-reviewer` run **in parallel** when both are used: they are independent questions.
 
 ## Standard workflow for an opportunity
+
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
 
 1. `/freelance-scan` → scored postings, deduplicated against earlier runs.
 2. `/client-screen` → client risk. **If the verdict is do not apply, the discard is recorded and it ends here.** That is the step that saves money.

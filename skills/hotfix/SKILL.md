@@ -33,6 +33,8 @@ Minimal change only — NO refactoring, cleanup, or features alongside. Run targ
 
 ## Phase 5: Collect Approvals (Parallel)
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 Spawn via Task, **only the ones installed in `.claude/agents/`** (check first: an uninstalled name falls back to a general-purpose agent that reads broadly and returns nothing useful):
 
 | Agent | Question to ask it |
@@ -44,6 +46,8 @@ Spawn via Task, **only the ones installed in `.claude/agents/`** (check first: a
 Every agent that ran must APPROVE before proceeding. If none is installed, do the three checks inline and record that in the hotfix record instead of claiming approvals that never happened.
 
 ## Phase 5b: QA Re-Entry Gate
+
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
 
 Spawn `qa-director` (or `qa-engineer` if that is what is installed) with hotfix description, affected system, regression results, caller list (grep). If neither is installed, pick the verdict yourself from the regression results and say so in the hotfix record.
 
@@ -62,6 +66,9 @@ Do not skip this gate.
 Update original bug file: fixed in (branch/commit), date, status "Fixed — Pending Verification". Output deployment summary: severity, root cause, fix, QA gate result, approvals, rollback plan. Merge to BOTH release branch AND development branch.
 
 ### Rules
+
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 - MINIMUM change — no cleanup or refactoring
 - Rollback plan documented before deployment
 - Merge to both release AND dev branches

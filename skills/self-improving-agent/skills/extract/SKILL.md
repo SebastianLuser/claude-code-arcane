@@ -60,6 +60,8 @@ Rules for naming:
 
 ### Step 4: Create the skill files
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 **Start one `general-purpose` subagent** for the actual file generation. Its prompt is `reference/skill-extractor.md` from this skill's directory, verbatim, followed by the pattern and the skill name from the steps above.
 
 The agent creates:

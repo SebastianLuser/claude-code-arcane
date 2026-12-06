@@ -12,6 +12,8 @@ agent: ux-lead
 
 ## Modes
 
+Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.
+
 | Argument | Mode | Output |
 |----------|------|--------|
 | `hud` | HUD design | `design/ux/hud.md` |
@@ -55,6 +57,9 @@ For each section: Context → Questions → Options → Decision → Draft → A
 3. Note cross-linked specs that should reference this one
 
 ## Protocol
+
+Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.
+
 - Question → Options → Decision → Draft → Approval for every section
 - AskUserQuestion at every decision point
 - Incremental writing — each section written immediately after approval

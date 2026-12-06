@@ -80,6 +80,8 @@ In note bodies (the same notes whose frontmatter it rewrites, `00-Dashboard.md` 
 
 ## Routing
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 | Situation | Skill |
 |-----------|-------|
 | No workspace | `/job-hunt setup` |
@@ -107,6 +109,8 @@ In note bodies (the same notes whose frontmatter it rewrites, `00-Dashboard.md` 
 | Diagnose why the search stalls | `career-strategist` agent (via `/job-upskill`) |
 
 ## The profile's 4 agents
+
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
 
 The profile installs `agents/career/`. The agents exist for one reason only: **some reads only work with fresh context**. You cannot review a CV you just wrote, or interview someone whose prepared answers you read. They are read-only: they return analysis, and the main session writes the files.
 

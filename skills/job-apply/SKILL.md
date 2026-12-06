@@ -57,6 +57,8 @@ Use the **cover-letter** skill according to the application channel (ATS form â†
 
 ## Step 7 - Reviewer (drafter-reviewer rule, mandatory)
 
+If you cannot start subagents, do these steps yourself, taking each agent's role in turn.
+
 Follow `.claude/rules/drafter-reviewer.md`: launch the fresh-context **`cv-reviewer`** agent with the JD + drafts inline and the profile used. Apply Part A (exact replacements) and take in what is relevant from Part B. A single round. Never stuff keywords: gaps are acknowledged in the cover, not padded into the CV. Normalize em dashes in the suggested text.
 
 **Second lens if the role is senior or the application matters:** launch `hiring-manager` **in parallel** with `cv-reviewer` (not chained). It answers whether the CV convinces the person who hires, which is a different question from whether it passes the filter. Its 3 questions go to the note's `## Notes`: they are direct material for `/interview-prep`.
