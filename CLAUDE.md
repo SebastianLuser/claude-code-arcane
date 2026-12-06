@@ -42,6 +42,8 @@ ARCANE_SOURCE=bundled ARCANE_HOME=/tmp/arcane-test node dist/cli.js install back
 
 **Worktrees** (`worktree.ts`): `hooks/` and `docs/` are shared by symlink from the main worktree; `skills/ agents/ rules/` are copied so they can diverge per branch.
 
+**Coding agents** (`targets/`): `install --agent codex` renders the skills for Codex CLI into `.agents/skills/` (Markdown paths rewritten, a note where a skill relies on Claude Code), the docs into `.codex/docs/`, the agents as TOML roles into `.codex/agents/<division>/`, and the always-on rules into a block of `AGENTS.md` between `<!-- arcane:start -->` and `<!-- arcane:end -->` (rules scoped with `paths:` are left out), with its own manifest in `.codex/`. That block is the rules bucket's one item, `AGENTS.md`. `update` sends that install through the same three-way plan from a staging copy; `remove`, `doctor` and `clean` handle it too (`clean` moves the files to `.codex/.arcane-trash/`, takes the block out of `AGENTS.md` and the guard out of `hooks.json`). Hooks: only the guard, as `.codex/hooks/*.mjs` (a hashed bucket) wired into `.codex/hooks.json` next to the user's own entries; `arcane-hook.mjs pre-tool --codex` reads each `apply_patch` file as an Edit and answers `deny` where Claude Code would ask, because Codex has no ask. Codex runs project hooks only after the user trusts them in `/hooks`.
+
 **Agents** (`agent-entries.ts`): an `agents:` entry in a profile names a whole division (`game`, 32 agents) or a single agent (`game/qa-lead`). The granular form exists so wanting one agent does not drag in 32.
 
 ## Invariants that fail the tests

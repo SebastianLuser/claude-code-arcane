@@ -12,7 +12,7 @@ Remove the entire Arcane installation from the current project. This deletes all
 
 ## Steps
 
-1. Check `.claude/arcane-manifest.json` exists
+1. Check `.claude/arcane-manifest.json` exists, and `.codex/arcane-manifest.json` (an install for Codex CLI)
 2. If not, report "No Arcane installation found" and stop
 3. Read the manifest and show what will be removed:
 
@@ -27,7 +27,7 @@ This will remove:
 ```
 
 4. **Ask for confirmation**: "Are you sure? This cannot be undone. (yes/no)"
-5. If confirmed:
+5. If confirmed, run `npx claude-code-arcane clean --force` from the project root. It removes both installs; for Codex it moves the skills, docs, agents and hooks to `.codex/.arcane-trash/`, takes the Arcane block out of `AGENTS.md` and the guard out of `.codex/hooks.json`. Only if `npx` is not available, delete the Claude Code install by hand:
    - Delete `.claude/skills/` directory
    - Delete `.claude/rules/` directory
    - Delete `.claude/agents/` directory
