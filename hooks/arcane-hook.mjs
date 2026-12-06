@@ -64,11 +64,11 @@ function checkoutRoot(start) {
  * What validate-commit.sh checked: an empty commit message, and staged 3D exports
  * when the blender profile ships its validator. --no-verify is the guard's.
  */
-export async function commitProblem(command, cwd) {
+export async function commitProblem(command, cwd, skillsDir = path.join(".claude", "skills")) {
   if (!command.includes("git commit")) return null;
   if (command.includes('-m ""')) return "empty commit message not allowed";
 
-  const validator = path.join(cwd, ".claude", "skills", "blender-export", "scripts", "validate_gltf.py");
+  const validator = path.join(cwd, skillsDir, "blender-export", "scripts", "validate_gltf.py");
   if (!fs.existsSync(validator)) return null;
   const staged = spawnSync("git", ["diff", "--cached", "--name-only", "--diff-filter=ACM"], { cwd, encoding: "utf-8" });
   const files = (staged.stdout ?? "").split(/\r?\n/).filter((f) => /\.(glb|gltf)$/i.test(f));
@@ -87,20 +87,55 @@ export async function commitProblem(command, cwd) {
     + "\nFix it in Blender and re-export (see /blender-export), or unstage the file";
 }
 
-async function preTool(payload, enabled, project) {
+/** The files an apply_patch patch adds, updates, deletes or moves to. */
+export function patchFiles(patch) {
+  const files = [];
+  for (const line of String(patch ?? "").split(/\r?\n/)) {
+    const found = /^\*\*\* (?:(?:Add|Update|Delete) File|Move to): (.+)$/.exec(line);
+    if (found) files.push(found[1].trim());
+  }
+  return files;
+}
+
+/**
+ * A Codex PreToolUse payload as the tool calls the guard knows. Codex names every shell
+ * `Bash`; on Windows it may be PowerShell or a bash, so the command is read both ways.
+ * It edits files with one `apply_patch` call whose patch can touch several files: each
+ * becomes an Edit of that file.
+ */
+export function codexCalls(payload, platform = process.platform) {
+  const tool = payload.tool_name ?? "";
+  if (tool === "apply_patch") {
+    return patchFiles(payload.tool_input?.command).map((file) => ({ ...payload, tool_name: "Edit", tool_input: { file_path: file } }));
+  }
+  if (tool === "Bash" && platform === "win32") return [payload, { ...payload, tool_name: "PowerShell" }];
+  return [payload];
+}
+
+async function preTool(payload, enabled, project, host = "claude") {
   const { decide } = await import("./guard.mjs");
-  let [decision, reason] = decide(payload);
+  const codex = host === "codex";
+  let [decision, reason] = ["", ""];
+  for (const call of codex ? codexCalls(payload) : [payload]) {
+    const [d, r] = decide(call);
+    if (d && decision !== "deny" && (d === "deny" || !decision)) [decision, reason] = [d, r];
+  }
   let source = "Arcane guard";
   // Unless the guard already denies: the commit checks used to be their own hook, and
   // their block beat the guard's ask, so approving an ask never skipped them.
   if (decision !== "deny" && enabled.has("validate-commit.sh") && SHELL_TOOLS.has(payload.tool_name ?? "")) {
     let problem = null;
     try {
-      problem = await commitProblem(payload.tool_input?.command ?? "", payload.cwd || process.cwd());
+      const skills = codex ? path.join(".agents", "skills") : undefined;
+      problem = await commitProblem(payload.tool_input?.command ?? "", payload.cwd || process.cwd(), skills);
     } catch {
       // A check that breaks must not drop the guard's answer.
     }
     if (problem) [decision, reason, source] = ["deny", problem, "Arcane commit check"];
+  }
+  // Codex has no ask: a hook that answers it is ignored, so what needs the user is blocked.
+  if (codex && decision === "ask") {
+    [decision, reason] = ["deny", `${reason}; Codex cannot ask from a hook, so ask the user to run or approve it`];
   }
   // An edit the guard lets through is logged now, before the tool runs: see recordEdit().
   const watched = enabled.has("session-watch.sh post-tool") || enabled.has("session-watch.sh stop");
@@ -245,8 +280,10 @@ async function main() {
   } catch {
     return;
   }
+  const host = process.argv[3] === "--codex" ? "codex" : "claude";
   const project = process.env.CLAUDE_PROJECT_DIR || payload.cwd || process.cwd();
-  await handler(payload, enabledHooks(), project);
+  // A Codex install has one list, beside its hooks: a Claude Code project's list is not its own.
+  await handler(payload, host === "codex" ? enabledHooks(HERE, null) : enabledHooks(), project, host);
 }
 
 // By name, not path: in a worktree hooks/ is a symlink, and Node reports the real path.

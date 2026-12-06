@@ -139,12 +139,18 @@ export const TRASH_DIR = ".arcane-trash";
 
 /** Move `<from>/<rel>` into `<claudeDir>`'s trash; an earlier copy there is kept and the new one gets a dated name. */
 export function moveToTrash(claudeDir: string, rel: string, from: string = claudeDir): string {
+  const dst = trashPath(claudeDir, rel);
+  fs.renameSync(path.join(from, rel), dst);
+  return dst;
+}
+
+/** A free path for `rel` in `<claudeDir>`'s trash, its folder created. */
+export function trashPath(claudeDir: string, rel: string): string {
   let dst = path.join(claudeDir, TRASH_DIR, rel);
   if (fs.existsSync(dst)) {
     dst = `${dst}.${new Date().toISOString().replace(/[-:]/g, "").replace(/\..*$/, "")}`;
     for (let n = 2; fs.existsSync(dst); n++) dst = dst.replace(/(-\d+)?$/, `-${n}`);
   }
   fs.mkdirSync(path.dirname(dst), { recursive: true });
-  fs.renameSync(path.join(from, rel), dst);
   return dst;
 }

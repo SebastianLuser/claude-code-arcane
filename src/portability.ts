@@ -5,6 +5,7 @@ import { agentSourcePath, parseAgentEntry } from "./agent-entries.js";
 import { mergeProfiles } from "./profiles.js";
 import { CLAUDE, regexLiteral } from "./targets/index.js";
 import { isBuildArtifact } from "./utils.js";
+import type { MergedProfile } from "./types.js";
 
 /**
  * What happens to content written for Claude Code when another agent reads it.
@@ -112,7 +113,8 @@ export function frontmatter(text: string): Record<string, unknown> {
   }
 }
 
-function body(text: string): string {
+/** A Markdown file without its frontmatter. */
+export function markdownBody(text: string): string {
   return text.replace(/^---\r?\n[\s\S]*?\r?\n---/, "");
 }
 
@@ -130,7 +132,7 @@ export interface SkillSource {
 export function skillFindings(skill: SkillSource, agentNames: ReadonlySet<string> = new Set()): Finding[] {
   const meta = frontmatter(skill.skillMd);
   const nested = skill.files.filter((f) => NESTED_SKILL.test(f.path));
-  const text = [skill.skillMd, ...nested.map((f) => f.text)].map(body).join("\n");
+  const text = [skill.skillMd, ...nested.map((f) => f.text)].map(markdownBody).join("\n");
   const name = String(meta.name ?? "");
   const description = String(meta.description ?? "").trim();
   const found: Finding[] = [];
@@ -156,7 +158,7 @@ export function skillFindings(skill: SkillSource, agentNames: ReadonlySet<string
   const declared = [meta, ...nested.map((f) => frontmatter(f.text))].map((m) => String(m["allowed-tools"] ?? "")).join("\n");
   const declares = (tool: string) => new RegExp(`\\b${tool}\\b`).test(declared);
   const references = skill.files.filter((f) => f.path.endsWith(".md")).map((f) => f.text);
-  const instructions = [skill.skillMd, ...nested.map((f) => f.text)].map(body);
+  const instructions = [skill.skillMd, ...nested.map((f) => f.text)].map(markdownBody);
   const lacking = (sentence: string) => (texts: string[]) => texts.map((t) => withoutFallback(t, sentence)).join("\n");
   const unused: string[] = [];
   if (lacking(FALLBACK.ask)(instructions).includes("AskUserQuestion")) {
@@ -320,7 +322,7 @@ export function shippedAgents(root: string): Set<string> {
 }
 
 /** The agent files an `agents:` entry of a profile brings, by `division/name`. */
-function agentFiles(root: string, entry: string): Array<{ name: string; file: string }> {
+export function agentFiles(root: string, entry: string): Array<{ name: string; file: string }> {
   const source = agentSourcePath(root, entry);
   if (!source) return [];
   const { division, agent } = parseAgentEntry(entry);
@@ -332,6 +334,14 @@ function agentFiles(root: string, entry: string): Array<{ name: string; file: st
       name: `${division}/${rel.split(path.sep).join("/").replace(/\.md$/, "")}`,
       file: path.join(source, rel),
     }));
+}
+
+/** The rule files a merged profile brings that exist in `root`; gamedev ones named `gamedev/<rule>`. */
+export function ruleFiles(root: string, merged: MergedProfile): Array<{ rule: string; file: string }> {
+  return [
+    ...merged.rules.universal.map((rule) => ({ rule, file: path.join(root, "rules", `${rule}.md`) })),
+    ...merged.rules.gamedev.map((rule) => ({ rule: `gamedev/${rule}`, file: path.join(root, "rules", "gamedev", `${rule}.md`) })),
+  ].filter(({ file }) => fs.existsSync(file));
 }
 
 /** What a set of profiles would lose in Codex CLI, read from the content in `root`. */
@@ -364,12 +374,7 @@ export function profileReport(root: string, profileNames: string[]): ProfileRepo
   let alwaysOnRules = 0;
   let pathScopedRules = 0;
   let instructionsBytes = 0;
-  const rules = [
-    ...merged.rules.universal.map((rule) => ({ rule, file: path.join(root, "rules", `${rule}.md`) })),
-    ...merged.rules.gamedev.map((rule) => ({ rule: `gamedev/${rule}`, file: path.join(root, "rules", "gamedev", `${rule}.md`) })),
-  ];
-  for (const { rule, file } of rules) {
-    if (!fs.existsSync(file)) continue;
+  for (const { rule, file } of ruleFiles(root, merged)) {
     const text = fs.readFileSync(file, "utf-8");
     const found = ruleFindings(text);
     record("rules", rule, found);

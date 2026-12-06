@@ -31,7 +31,7 @@ import {
 import { registerInstallation, pruneRegistry } from "../registry.js";
 import { selfUpdateNpm, cliInvocation } from "../self-update.js";
 import { CLAUDE, CODEX, configDir, type AgentTarget } from "../targets/index.js";
-import { codexHashes, placeCodex, stageCodex, trashCodex, type CodexBucket } from "../targets/codex.js";
+import { codexHashes, placeCodex, stageCodex, trashCodex, wireCodexHooks, type CodexBucket } from "../targets/codex.js";
 
 interface UpdateOpts {
   quiet?: boolean;
@@ -535,7 +535,7 @@ async function updateClaudeTarget(
   };
 }
 
-/** The Codex install: skills in .agents/skills/ and docs in .codex/docs/, through the same three-way plan. */
+/** The Codex install: skills, docs, agents, hook files and the rules block, through the same three-way plan. */
 async function updateCodexTarget(
   target: string,
   manifest: ArcaneManifest,
@@ -577,10 +577,13 @@ async function updateCodexTarget(
     const force = opts.force ?? false;
     for (const item of items) {
       const bucket = `${item.type}s` as CodexBucket;
-      if (item.action === "conflict" || item.action === "remove") trashCodex(target, bucket, item.name);
+      if (item.action === "conflict" || item.action === "remove") trashCodex(target, bucket, item.name, item.action === "conflict");
       if (item.action === "update" || item.action === "add" || item.action === "conflict" || (item.action === "skip-customized" && force)) {
         placeCodex(stage, target, bucket, item.name);
       }
+    }
+    if (!wireCodexHooks(target, merged.hooks)) {
+      say(chalk.yellow(`Codex: ${CODEX.configDir}/hooks.json does not parse; the guard is not wired.`));
     }
     const previous = installedVersion === currentVersion ? {} : { previous_source_version: installedVersion };
     updateManifestFields(
