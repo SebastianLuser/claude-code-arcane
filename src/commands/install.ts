@@ -14,7 +14,7 @@ import {
 import { resolveContentSource, type SourcePreference } from "../content-source.js";
 import { registerInstallation } from "../registry.js";
 import { AGENTS, CODEX } from "../targets/index.js";
-import { installStaged, pathScopedRules, RULES_BLOCK, rulesBlock, stageCodex } from "../targets/codex.js";
+import { installStaged, pathScopedRules, RULES_BLOCK, rulesBlock, stageCodex, wireCodexHooks } from "../targets/codex.js";
 import { readManifest, writeManifest } from "../manifest.js";
 import { CODEX_LIMITS, profileReport } from "../portability.js";
 import type { MergedProfile } from "../types.js";
@@ -211,7 +211,7 @@ export async function installCommand(
   }
 }
 
-/** Skills and the docs they name, laid out for Codex CLI; agents, rules and hooks are not written yet. */
+/** The profile laid out for Codex CLI: skills, docs, agents, the rules block and the guard. */
 async function installForCodex(
   root: string,
   merged: MergedProfile,
@@ -246,7 +246,7 @@ async function installForCodex(
   if (scoped.length > 0) {
     console.log(chalk.dim(`  Left out, scoped with paths: (Codex has no equivalent): ${scoped.join(", ")}.`));
   }
-  console.log(chalk.dim("  Not written for Codex yet: hooks, permissions, status line, output style."));
+  console.log(chalk.dim("  Not written for Codex yet: session hooks (session watch, compaction, session log), permissions, status line, output style."));
 
   const stage = stageCodex(root, merged);
   try {
@@ -262,6 +262,11 @@ async function installForCodex(
       sourceType: source.type,
       agent: CODEX,
     });
+    if (wireCodexHooks(target, merged.hooks)) {
+      console.log(`  [ok] guard in ${CODEX.configDir}/hooks.json: Codex runs it once you trust it in /hooks; it can block, not ask`);
+    } else {
+      console.log(chalk.yellow(`  ${CODEX.configDir}/hooks.json does not parse; the guard is not wired.`));
+    }
     console.log(`  [ok] ${Object.keys(hashes.skills).length} skills, ${Object.keys(hashes.agents).length} agent divisions, ${Object.keys(hashes.docs).length} docs${hashes.rules[RULES_BLOCK] ? `, rules in ${RULES_BLOCK}` : ""}`);
     registerInstallation(target);
     console.log(chalk.green("\n  Installation complete."));

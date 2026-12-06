@@ -10,7 +10,7 @@ import {
 } from "../agent-entries.js";
 import { moveToTrash, TRASH_DIR, writeJsonSync } from "../utils.js";
 import { CLAUDE, CODEX, configDir } from "../targets/index.js";
-import { RULES_BLOCK, shrinkCodex, stageCodex } from "../targets/codex.js";
+import { RULES_BLOCK, shrinkCodex, stageCodex, wireCodexHooks } from "../targets/codex.js";
 import type { ArcaneManifest } from "../types.js";
 import type { ContentHashes } from "../content-hash.js";
 import {
@@ -152,6 +152,7 @@ function removeFromCodex(root: string, target: string, items: string[], manifest
       content_hashes: hashes,
     });
     writeJsonSync(manifestPath(target, CODEX), manifest);
+    wireCodexHooks(target, after.hooks);
     console.log(chalk.bold(`\nCodex: removed ${gone.length} items:`));
     for (const g of gone) console.log(chalk.green(`  [ok] ${g}`));
     if (before.rules?.[RULES_BLOCK] && hashes.rules[RULES_BLOCK] !== before.rules[RULES_BLOCK]) {
