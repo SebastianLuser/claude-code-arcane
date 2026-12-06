@@ -4,7 +4,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { CODEX } from "./index.js";
 import { copyDirSync, moveToTrash, trashPath } from "../utils.js";
-import { writeHookList } from "../hook-commands.js";
+import { HOOK_LIST_FILE, writeHookList } from "../hook-commands.js";
 import {
   agentFiles,
   CLAUDE_FOLDER,
@@ -180,6 +180,43 @@ export function wireCodexHooks(target: string, ids: readonly string[]): boolean 
   if (!fs.existsSync(file) || fs.readFileSync(file, "utf-8") !== next) fs.writeFileSync(file, next, "utf-8");
   writeHookList(dir, ids);
   return true;
+}
+
+/** Remove `dir` and every folder under it that holds no file. */
+function pruneEmpty(dir: string): void {
+  if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) return;
+  for (const name of fs.readdirSync(dir)) pruneEmpty(path.join(dir, name));
+  if (fs.readdirSync(dir).length === 0) fs.rmdirSync(dir);
+}
+
+/**
+ * Take a Codex install out of the project: what `previous` lists goes to the trash, the
+ * AGENTS.md block with it, and the guard leaves hooks.json. False when hooks.json does not
+ * parse: it is left as it is, guard included.
+ */
+export function cleanCodex(target: string, previous: Partial<ContentHashes>): boolean {
+  for (const bucket of Object.keys(CODEX_HOME) as CodexBucket[]) {
+    for (const name of Object.keys(previous[bucket] ?? {})) trashCodex(target, bucket, name);
+  }
+  const dir = path.join(target, CODEX.configDir);
+  fs.rmSync(path.join(dir, HOOK_LIST_FILE), { force: true });
+  let unwired = true;
+  const file = path.join(dir, "hooks.json");
+  if (fs.existsSync(file)) {
+    try {
+      const next = withCodexGuard(JSON.parse(fs.readFileSync(file, "utf-8")) as HooksFile, false);
+      const onlyHooks = Object.keys(next).every((k) => k === "hooks");
+      if (onlyHooks && Object.keys(next.hooks ?? {}).length === 0) fs.rmSync(file);
+      else fs.writeFileSync(file, `${JSON.stringify(next, null, 2)}\n`, "utf-8");
+    } catch {
+      unwired = false;
+    }
+  }
+  for (const bucket of ["skills", "docs", "agents", "hooks"] as const) {
+    pruneEmpty(path.join(target, CODEX_HOME[bucket], bucket));
+  }
+  pruneEmpty(path.join(target, CODEX_HOME.skills));
+  return unwired;
 }
 
 /** The rules a profile brings that Codex cannot scope: they have no `paths:` equivalent. */

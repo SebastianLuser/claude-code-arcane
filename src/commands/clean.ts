@@ -1,7 +1,10 @@
+import fs from "node:fs";
 import chalk from "chalk";
 import { clean } from "../installer.js";
-import { readManifest } from "../manifest.js";
-import { CLAUDE } from "../targets/index.js";
+import { manifestPath, readManifest } from "../manifest.js";
+import { CLAUDE, CODEX } from "../targets/index.js";
+import { cleanCodex, RULES_BLOCK } from "../targets/codex.js";
+import { TRASH_DIR } from "../utils.js";
 
 interface CleanOpts {
   force?: boolean;
@@ -10,21 +13,28 @@ interface CleanOpts {
 export async function cleanCommand(opts: CleanOpts): Promise<void> {
   const target = process.cwd();
   const manifest = readManifest(target);
+  const codex = readManifest(target, CODEX);
 
-  if (!manifest) {
+  if (!manifest && !codex) {
     console.log(chalk.yellow("No Arcane installation found."));
     return;
   }
 
   console.log(chalk.bold("\nThis will remove:"));
-  console.log(`  - ${manifest.total_skills} skills in ${CLAUDE.configDir}/skills/`);
-  console.log(`  - ${manifest.total_rules} rules in ${CLAUDE.configDir}/rules/`);
-  console.log(
-    `  - ${manifest.installed_agents?.length ?? 0} agent dirs in ${CLAUDE.configDir}/agents/`,
-  );
-  console.log("  - hooks/ directory");
-  console.log("  - settings.json");
-  console.log("  - arcane-manifest.json");
+  if (manifest) {
+    console.log(`  - ${manifest.total_skills} skills in ${CLAUDE.configDir}/skills/`);
+    console.log(`  - ${manifest.total_rules} rules in ${CLAUDE.configDir}/rules/`);
+    console.log(
+      `  - ${manifest.installed_agents?.length ?? 0} agent dirs in ${CLAUDE.configDir}/agents/`,
+    );
+    console.log("  - hooks/ directory");
+    console.log("  - settings.json");
+    console.log("  - arcane-manifest.json");
+  }
+  if (codex) {
+    console.log(`  - Codex: ${codex.total_skills} skills in .agents/skills/, the Arcane block of ${RULES_BLOCK}, agents, docs and hooks in ${CODEX.configDir}/`);
+    console.log(`  - Codex: the guard in ${CODEX.configDir}/hooks.json and ${CODEX.configDir}/arcane-manifest.json`);
+  }
 
   if (!opts.force) {
     console.log(
@@ -33,7 +43,15 @@ export async function cleanCommand(opts: CleanOpts): Promise<void> {
     return;
   }
 
-  clean(target);
+  if (codex) {
+    const unwired = cleanCodex(target, codex.content_hashes ?? {});
+    fs.rmSync(manifestPath(target, CODEX), { force: true });
+    console.log(`\n  [ok] Removed Arcane for Codex; the files are in ${CODEX.configDir}/${TRASH_DIR}/`);
+    if (!unwired) {
+      console.log(chalk.yellow(`  [warn] ${CODEX.configDir}/hooks.json does not parse: take Arcane's guard out of it by hand`));
+    }
+  }
+  if (manifest) clean(target);
   console.log(
     chalk.green("\n  Run `npx claude-code-arcane install` to reinstall.\n"),
   );

@@ -840,3 +840,113 @@ describe("the guard for Codex", () => {
     expect(hooksJson().hooks.PreToolUse).toEqual([CODEX_GUARD]);
   });
 });
+
+describe("clean for Codex", () => {
+  let target: string;
+  let logSpy: ReturnType<typeof vi.spyOn>;
+  let cwdSpy: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    target = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-codex-clean-"));
+    logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+    cwdSpy = vi.spyOn(process, "cwd").mockReturnValue(target);
+  });
+
+  afterEach(() => {
+    logSpy.mockRestore();
+    cwdSpy.mockRestore();
+    fs.rmSync(target, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+  });
+
+  const at = (...parts: string[]) => path.join(target, ...parts);
+  const output = () => logSpy.mock.calls.map((c: unknown[]) => String(c[0])).join("\n");
+
+  async function install(profile: string): Promise<void> {
+    const { installCommand } = await import("../commands/install.js");
+    await installCommand(profile, { target, agent: "codex", source: "bundled" });
+  }
+
+  async function clean(force = true): Promise<void> {
+    const { cleanCommand } = await import("../commands/clean.js");
+    await cleanCommand({ force });
+  }
+
+  it("should take out everything the install wrote and keep the user's files, hooks and AGENTS.md text", async () => {
+    // Arrange
+    fs.mkdirSync(at(".codex"), { recursive: true });
+    fs.mkdirSync(at(".agents", "skills", "mine"), { recursive: true });
+    fs.writeFileSync(at(".agents", "skills", "mine", "SKILL.md"), "my skill\n");
+    fs.writeFileSync(at("AGENTS.md"), "# My notes\n");
+    const mine = { matcher: "Bash", hooks: [{ type: "command", command: "my-check" }] };
+    fs.writeFileSync(at(".codex", "hooks.json"), JSON.stringify({ hooks: { PreToolUse: [mine] } }));
+    await install("core");
+    const installed = codexManifest(target).installed_skills;
+
+    // Act
+    await clean();
+
+    // Assert
+    expect(fs.readdirSync(at(".agents", "skills"))).toEqual(["mine"]);
+    expect(fs.readFileSync(at("AGENTS.md"), "utf-8")).toBe("# My notes\n");
+    expect(JSON.parse(fs.readFileSync(at(".codex", "hooks.json"), "utf-8")).hooks).toEqual({ PreToolUse: [mine] });
+    expect(fs.readdirSync(at(".codex")).sort()).toEqual([".arcane-trash", "hooks.json"]);
+    expect(fs.existsSync(at(".codex", ".arcane-trash", "skills", installed[0], "SKILL.md"))).toBe(true);
+    expect(fs.existsSync(at(".claude"))).toBe(false);
+  });
+
+  it("should delete hooks.json, AGENTS.md and .agents when only Arcane wrote them", async () => {
+    // Arrange
+    await install("core");
+
+    // Act
+    await clean();
+
+    // Assert
+    expect(fs.existsSync(at(".codex", "hooks.json"))).toBe(false);
+    expect(fs.existsSync(at("AGENTS.md"))).toBe(false);
+    expect(fs.existsSync(at(".agents"))).toBe(false);
+    expect(fs.readdirSync(at(".codex"))).toEqual([".arcane-trash"]);
+  });
+
+  it("should touch nothing without --force", async () => {
+    // Arrange
+    await install("core");
+    const before = filesUnder(target).sort();
+
+    // Act
+    await clean(false);
+
+    // Assert
+    expect(filesUnder(target).sort()).toEqual(before);
+    expect(output()).toContain("Codex:");
+  });
+
+  it("should leave a hooks.json that does not parse and say the guard is still in it", async () => {
+    // Arrange
+    await install("core");
+    fs.writeFileSync(at(".codex", "hooks.json"), "{ not json");
+
+    // Act
+    await clean();
+
+    // Assert
+    expect(fs.readFileSync(at(".codex", "hooks.json"), "utf-8")).toBe("{ not json");
+    expect(fs.existsSync(at(".codex", "arcane-manifest.json"))).toBe(false);
+    expect(output()).toContain("by hand");
+  });
+
+  it("should clean a Claude Code install and a Codex install in the same project", async () => {
+    // Arrange
+    await install("core");
+    const { installCommand } = await import("../commands/install.js");
+    await installCommand("core", { target, source: "bundled" });
+
+    // Act
+    await clean();
+
+    // Assert
+    expect(fs.existsSync(at(".claude"))).toBe(false);
+    expect(fs.existsSync(at(".codex", "arcane-manifest.json"))).toBe(false);
+    expect(fs.existsSync(at(".agents"))).toBe(false);
+  });
+});
