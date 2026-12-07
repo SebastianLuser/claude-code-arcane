@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" width="1200" height="460" role="img" aria-labelledby="title desc">
+  <title id="title">How Arcane installs</title>
+  <desc id="desc">Profiles are merged with core and deduplicated, then install writes them into .claude/ for Claude Code or into .agents/, .codex/ and AGENTS.md for Codex CLI.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#120d2b"/>
+      <stop offset="1" stop-color="#0f1c3a"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#c98bf2"/>
+    </marker>
+    <marker id="arrow-claude" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#d97757"/>
+    </marker>
+    <marker id="arrow-codex" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#10a37f"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="460" rx="24" fill="url(#bg)"/>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="48" y="56" font-size="14" letter-spacing="3" font-weight="700" fill="#c9b8f5">HOW IT WORKS</text>
+
+    <!-- 1. profiles -->
+    <text x="48" y="100" font-size="15" font-weight="700" fill="#f6d9a8">1 · Pick profiles</text>
+    <g font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="15">
+      <g transform="translate(48 118)">
+        <rect width="250" height="52" rx="10" fill="#ffffff" fill-opacity="0.06" stroke="#f0a46b" stroke-opacity="0.7" stroke-dasharray="5 4"/>
+        <text x="18" y="24" fill="#fff4e0">core.yaml</text>
+        <text x="18" y="42" font-size="12" fill="#a99cd4" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">always loaded first</text>
+      </g>
+      <g transform="translate(48 182)">
+        <rect width="250" height="52" rx="10" fill="#ffffff" fill-opacity="0.06" stroke="#c98bf2" stroke-opacity="0.7"/>
+        <text x="18" y="24" fill="#fff4e0">backend-typescript</text>
+        <text x="18" y="42" font-size="12" fill="#a99cd4" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">skills · rules · agents · hooks</text>
+      </g>
+      <g transform="translate(48 246)">
+        <rect width="250" height="52" rx="10" fill="#ffffff" fill-opacity="0.06" stroke="#c98bf2" stroke-opacity="0.7"/>
+        <text x="18" y="24" fill="#fff4e0">agile</text>
+        <text x="18" y="42" font-size="12" fill="#a99cd4" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">combined with +</text>
+      </g>
+      <g transform="translate(48 310)">
+        <rect width="250" height="52" rx="10" fill="#ffffff" fill-opacity="0.03" stroke="#c98bf2" stroke-opacity="0.35"/>
+        <text x="18" y="24" fill="#a99cd4">… 43 profiles</text>
+        <text x="18" y="42" font-size="12" fill="#7f74a8" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">or let the picker detect your stack</text>
+      </g>
+    </g>
+
+    <!-- 2. merge -->
+    <path d="M300 240 L392 240" stroke="#c98bf2" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="408" y="100" font-size="15" font-weight="700" fill="#f6d9a8">2 · Merge</text>
+    <g transform="translate(408 168)">
+      <rect width="250" height="144" rx="14" fill="#c98bf2" fill-opacity="0.12" stroke="#c98bf2"/>
+      <text x="125" y="44" text-anchor="middle" font-size="19" font-weight="700" fill="#fff4e0">merge + dedupe</text>
+      <text x="125" y="74" text-anchor="middle" font-size="13" fill="#d9cff5">one copy of every skill,</text>
+      <text x="125" y="94" text-anchor="middle" font-size="13" fill="#d9cff5">rule and agent, however many</text>
+      <text x="125" y="114" text-anchor="middle" font-size="13" fill="#d9cff5">profiles bring it</text>
+    </g>
+
+    <!-- 3. install -->
+    <path d="M660 240 L740 240" stroke="#c98bf2" stroke-width="2"/>
+    <path d="M740 240 L740 150 L790 150" fill="none" stroke="#d97757" stroke-width="2" marker-end="url(#arrow-claude)"/>
+    <path d="M740 240 L740 330 L790 330" fill="none" stroke="#10a37f" stroke-width="2" marker-end="url(#arrow-codex)"/>
+    <text x="682" y="232" font-size="12" font-weight="600" fill="#a99cd4">install</text>
+    <text x="800" y="100" font-size="15" font-weight="700" fill="#f6d9a8">3 · Install for your agent</text>
+
+    <g transform="translate(800 112)">
+      <rect width="352" height="128" rx="14" fill="#d97757" fill-opacity="0.12" stroke="#d97757"/>
+      <rect x="18" y="16" width="106" height="26" rx="6" fill="#d97757"/>
+      <text x="71" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Claude Code</text>
+      <text x="136" y="34" font-size="12" fill="#e8c2b4" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">default</text>
+      <g font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="13" fill="#fff4e0">
+        <text x="18" y="66">.claude/skills  rules  agents</text>
+        <text x="18" y="88">.claude/hooks  docs</text>
+        <text x="18" y="110">.claude/settings.json</text>
+      </g>
+    </g>
+
+    <g transform="translate(800 268)">
+      <rect width="352" height="128" rx="14" fill="#10a37f" fill-opacity="0.12" stroke="#10a37f"/>
+      <rect x="18" y="16" width="96" height="26" rx="6" fill="#10a37f"/>
+      <text x="66" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Codex CLI</text>
+      <text x="126" y="34" font-size="12" fill="#a8e0cf" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">--agent codex</text>
+      <g font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="13" fill="#fff4e0">
+        <text x="18" y="66">.agents/skills</text>
+        <text x="18" y="88">.codex/agents  docs  hooks</text>
+        <text x="18" y="110">AGENTS.md  (rules block)</text>
+      </g>
+    </g>
+
+    <text x="48" y="420" font-size="13" fill="#a99cd4">A manifest records what was installed, so update keeps your edits and remove takes out only what Arcane added.</text>
+  </g>
+</svg>

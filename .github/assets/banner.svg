@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-labelledby="title desc">
+  <title id="title">Claude Code Arcane</title>
+  <desc id="desc">454 skills, 115 agents, 13 hooks and 39 rules, installed by profile for Claude Code and Codex CLI.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#120d2b"/>
+      <stop offset="0.55" stop-color="#231a4f"/>
+      <stop offset="1" stop-color="#0f1c3a"/>
+    </linearGradient>
+    <linearGradient id="ink" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f6d9a8"/>
+      <stop offset="0.5" stop-color="#f0a46b"/>
+      <stop offset="1" stop-color="#c98bf2"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#b98cff" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#b98cff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="stars" width="120" height="120" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="18" r="1" fill="#fff" opacity="0.5"/>
+      <circle cx="70" cy="44" r="0.8" fill="#fff" opacity="0.35"/>
+      <circle cx="98" cy="96" r="1.2" fill="#fff" opacity="0.4"/>
+      <circle cx="36" cy="88" r="0.7" fill="#fff" opacity="0.3"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="340" rx="24" fill="url(#bg)"/>
+  <rect width="1200" height="340" rx="24" fill="url(#stars)"/>
+
+  <!-- rune circle -->
+  <g transform="translate(1010 170)">
+    <circle r="150" fill="url(#glow)"/>
+    <circle r="112" fill="none" stroke="#c98bf2" stroke-opacity="0.55" stroke-width="2"/>
+    <circle r="96" fill="none" stroke="#f0a46b" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="4 7"/>
+    <circle r="58" fill="none" stroke="#c98bf2" stroke-opacity="0.5" stroke-width="1.5"/>
+    <polygon points="0,-96 83,48 -83,48" fill="none" stroke="#f6d9a8" stroke-opacity="0.6" stroke-width="1.5"/>
+    <polygon points="0,96 83,-48 -83,-48" fill="none" stroke="#f6d9a8" stroke-opacity="0.6" stroke-width="1.5"/>
+    <g fill="#f6d9a8">
+      <circle cx="0" cy="-112" r="5"/>
+      <circle cx="97" cy="56" r="5"/>
+      <circle cx="-97" cy="56" r="5"/>
+      <circle cx="97" cy="-56" r="3.5" fill="#c98bf2"/>
+      <circle cx="-97" cy="-56" r="3.5" fill="#c98bf2"/>
+      <circle cx="0" cy="112" r="3.5" fill="#c98bf2"/>
+    </g>
+    <path d="M0 -26 L7 -7 L26 0 L7 7 L0 26 L-7 7 L-26 0 L-7 -7 Z" fill="#fff4e0"/>
+  </g>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="64" y="74" font-size="15" letter-spacing="4" fill="#c9b8f5" font-weight="600">NPX CLAUDE-CODE-ARCANE</text>
+    <text x="62" y="140" font-size="62" font-weight="800" fill="url(#ink)">Claude Code Arcane</text>
+    <text x="64" y="182" font-size="22" fill="#e6e0f7">Skills, agents, hooks and rules for your coding agent,</text>
+    <text x="64" y="212" font-size="22" fill="#e6e0f7">installed by profile. Only what your stack needs.</text>
+
+    <g font-size="17" font-weight="700">
+      <g transform="translate(64 244)">
+        <rect width="132" height="40" rx="20" fill="#ffffff" fill-opacity="0.08" stroke="#f0a46b" stroke-opacity="0.6"/>
+        <text x="66" y="26" text-anchor="middle" fill="#f6d9a8">454 skills</text>
+      </g>
+      <g transform="translate(208 244)">
+        <rect width="136" height="40" rx="20" fill="#ffffff" fill-opacity="0.08" stroke="#f0a46b" stroke-opacity="0.6"/>
+        <text x="68" y="26" text-anchor="middle" fill="#f6d9a8">115 agents</text>
+      </g>
+      <g transform="translate(356 244)">
+        <rect width="124" height="40" rx="20" fill="#ffffff" fill-opacity="0.08" stroke="#f0a46b" stroke-opacity="0.6"/>
+        <text x="62" y="26" text-anchor="middle" fill="#f6d9a8">13 hooks</text>
+      </g>
+      <g transform="translate(492 244)">
+        <rect width="116" height="40" rx="20" fill="#ffffff" fill-opacity="0.08" stroke="#f0a46b" stroke-opacity="0.6"/>
+        <text x="58" y="26" text-anchor="middle" fill="#f6d9a8">39 rules</text>
+      </g>
+    </g>
+
+    <g font-size="15" font-weight="600">
+      <text x="640" y="269" fill="#a99cd4">for</text>
+      <g transform="translate(672 248)">
+        <rect width="120" height="32" rx="8" fill="#d97757"/>
+        <text x="60" y="21" text-anchor="middle" fill="#fff">Claude Code</text>
+      </g>
+      <g transform="translate(802 248)">
+        <rect width="112" height="32" rx="8" fill="#10a37f"/>
+        <text x="56" y="21" text-anchor="middle" fill="#fff">Codex CLI</text>
+      </g>
+    </g>
+  </g>
+</svg>

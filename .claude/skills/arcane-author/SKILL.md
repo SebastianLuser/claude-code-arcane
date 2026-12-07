@@ -51,7 +51,7 @@ The tests are the rules; this list only says where they are. Read the ones the c
 | `src/hook-commands.ts` | `HOOK_IDS`, the only hook ids a profile may list |
 | `skills-selftest/catalog.yaml` | Catalog entry shape; copy a sibling's |
 | `docs/SKILLS-CATALOG.md` | Where a skill's row goes and the counts above it |
-| `README.md` | Headline and tree counts, the "Available Profiles" table |
+| `README.md` | Headline and tree counts, the "Profiles" table (inside `<details>`) |
 | `docs/USER-GUIDE.md` | Skill counts and the profile category table |
 
 ## Create a skill
@@ -67,7 +67,7 @@ The tests are the rules; this list only says where they are. Read the ones the c
 
 1. Write `profiles/<name>.yaml` with `name` equal to the filename, a `description` without `|`, a `category` from `CATEGORY_ORDER`, and only the keys the profile uses: `skills`, `rules`, `agents`, `hooks`, `workflows`. A backend, frontend, mobile, gamedev or platform profile takes `workflows: [code-flow]` unless `workflows.test.ts` lists it as non-code.
 2. Every skill, agent and hook it lists must exist: skills in `skills/`, agents as a division or `division/agent` under `agents/`, hooks in `HOOK_IDS`. An agent also brings what it needs: open each agent's file, and the skills in its `skills:` and the agents its body names must be installed by this profile or by core, or `agents-integrity` fails. Add them to the profile and say which you added and why; if the user ruled one out, propose another agent instead.
-3. Add its row to the "Available Profiles" table in `README.md`, with the number of its own `skills:` entries.
+3. Add its row to the "Profiles" table in `README.md` (inside its `<details>` block, under the right category), with the number of its own `skills:` entries.
 4. If it uses a category that `docs/USER-GUIDE.md` does not list yet, add it to the category table there.
 
 ## Verify
