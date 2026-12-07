@@ -1,3 +1,21 @@
+# [4.0.0](https://github.com/SebastianLuser/claude-code-arcane/compare/v3.7.0...v4.0.0) (2026-12-07)
+
+
+* Merge pull request [#100](https://github.com/SebastianLuser/claude-code-arcane/issues/100) from SebastianLuser/refactor/agent-neutral-skills ([824675f](https://github.com/SebastianLuser/claude-code-arcane/commit/824675f818d427ee954b605997094795a3f5f59c))
+
+
+### Features
+
+* **codex:** clean a Codex install ([e623d05](https://github.com/SebastianLuser/claude-code-arcane/commit/e623d051617f295e4ea94b9f556233777220961d))
+* **codex:** install and update skills for Codex CLI ([3c801a9](https://github.com/SebastianLuser/claude-code-arcane/commit/3c801a96d5b4a77f75f77979f703b146c9889edf))
+* **codex:** wire the guard into Codex hooks ([776df78](https://github.com/SebastianLuser/claude-code-arcane/commit/776df787a686c5c2eecb1d634be279b51a025dbb))
+* **codex:** write rules into AGENTS.md and agents as TOML roles ([87b56ea](https://github.com/SebastianLuser/claude-code-arcane/commit/87b56ea4e1721a85729b7521c2215f3681d44543))
+
+
+### BREAKING CHANGES
+
+* Arcane installs for Codex CLI too (`install --agent codex`): skills, rules in AGENTS.md, agents as TOML roles and the guard hook. Claude Code installs are unchanged.
+
 # [3.7.0](https://github.com/SebastianLuser/claude-code-arcane/compare/v3.6.0...v3.7.0) (2026-11-30)
 
 
