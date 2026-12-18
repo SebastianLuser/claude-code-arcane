@@ -123,8 +123,8 @@ After a gate resolves, record the verdict in the status header of the relevant d
 ```
 
 For phase gates, record it in:
-- Software: `docs/architecture/architecture.md` or `.arcane/session-state/active.md`
-- Gamedev: `docs/architecture/architecture.md` or `.arcane/session-state/active.md`
+- Software: `docs/architecture/architecture.md` or `.skill-issue/session-state/active.md`
+- Gamedev: `docs/architecture/architecture.md` or `.skill-issue/session-state/active.md`
 
 ---
 

@@ -2,7 +2,7 @@
 name: remember
 description: "Explicitly save important knowledge to auto-memory with timestamp and context. Use when a discovery is too important to rely on auto-capture."
 argument-hint: ""
-category: "arcane"
+category: "skill-issue"
 user-invocable: false
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 ---

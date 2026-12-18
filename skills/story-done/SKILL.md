@@ -14,7 +14,7 @@ Closes loop between design and implementation. Verifies acceptance criteria, che
 
 Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.
 
-Resolve review mode: `--review` arg → `production/review-mode.txt` → default `lean`. Story source: arg path → `.arcane/session-state/active.md` → most recent sprint file (IN PROGRESS stories) → AskUserQuestion.
+Resolve review mode: `--review` arg → `production/review-mode.txt` → default `lean`. Story source: arg path → `.skill-issue/session-state/active.md` → most recent sprint file (IN PROGRESS stories) → AskUserQuestion.
 
 ## Phase 2: Read Story
 
@@ -61,7 +61,7 @@ BLOCKED → do not proceed, list fixes, offer help.
 
 ## Phase 7: Update Story
 
-Ask approval → edit story: `Status: Complete` + `## Completion Notes` (date, criteria, deviations, test evidence, code review status). Advisory deviations → offer to log in `docs/tech-debt-register.md`. Update `production/sprint-status.yaml` if exists. Append to `.arcane/session-state/active.md`.
+Ask approval → edit story: `Status: Complete` + `## Completion Notes` (date, criteria, deviations, test evidence, code review status). Advisory deviations → offer to log in `docs/tech-debt-register.md`. Update `production/sprint-status.yaml` if exists. Append to `.skill-issue/session-state/active.md`.
 
 ## Phase 8: Surface Next Story
 

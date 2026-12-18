@@ -54,7 +54,7 @@ requires it anyway because `src/skills-catalog.ts` and the profiles use it for
 grouping. It is harmless. If `src/` ever stops using it, move it under
 `metadata:` instead of leaving it loose.
 
-Standard categories: `arcane`, `backend`, `frontend`, `ai`, `devops`,
+Standard categories: `skill-issue`, `backend`, `frontend`, `ai`, `devops`,
 `security`, `testing`, `gamedev`, `agile`, `business`, `marketing-content`,
 `marketing-growth`, `marketing-seo`, `marketing-strategy`, `finance`,
 `regulatory`, `git`, `clevel-advisors`, `clevel-operations`, `observability`,

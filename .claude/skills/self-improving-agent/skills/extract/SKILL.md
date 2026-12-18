@@ -2,7 +2,7 @@
 name: extract
 description: "Turn a proven pattern or debugging solution into a standalone reusable skill with SKILL.md, reference docs, and examples."
 argument-hint: ""
-category: "arcane"
+category: "skill-issue"
 user-invocable: false
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 ---

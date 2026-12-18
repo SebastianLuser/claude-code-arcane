@@ -17,11 +17,11 @@ skills:
   - scope-check
   - reverse-document
   - tech-debt
-  - arcane-status
-  - arcane-list
-  - arcane-add
-  - arcane-remove
-  - arcane-clean
+  - skill-issue-status
+  - skill-issue-list
+  - skill-issue-add
+  - skill-issue-remove
+  - skill-issue-clean
 
 rules:
   universal:
@@ -33,7 +33,7 @@ rules:
     []
 
 output_styles:
-  - arcane
+  - skill-issue
 
 agents:
   # Every project gets core, and QA agents only help where testing is installed.

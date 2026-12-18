@@ -311,7 +311,7 @@ For long documents (ADRs, PRDs, GDDs, RFCs), write section by section as each on
    - Review with the user
    - Iterate until approval
    - Write THAT section to the file
-   - Update .arcane/session-state/active.md
+   - Update .skill-issue/session-state/active.md
    - That section's conversation can be compacted — the decision is already on disk
 
 3. If the session crashes mid-document:

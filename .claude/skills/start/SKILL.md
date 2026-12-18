@@ -12,7 +12,7 @@ Entry point for new sessions. Detects context, asks key questions, routes to the
 
 ## Step 1: Detect context
 
-Scan in parallel: Unity (`ProjectSettings/ProjectVersion.txt`), Unreal (`*.uproject`), Web/Node (`package.json`), Go (`go.mod`), Python (`pyproject.toml`/`requirements.txt`), Flutter (`pubspec.yaml`), Rust (`Cargo.toml`), docs (`README.md`, `CLAUDE.md`, `design/`, `docs/`), session state (`.arcane/session-state/active.md`).
+Scan in parallel: Unity (`ProjectSettings/ProjectVersion.txt`), Unreal (`*.uproject`), Web/Node (`package.json`), Go (`go.mod`), Python (`pyproject.toml`/`requirements.txt`), Flutter (`pubspec.yaml`), Rust (`Cargo.toml`), docs (`README.md`, `CLAUDE.md`, `design/`, `docs/`), session state (`.skill-issue/session-state/active.md`).
 
 ## Step 2: Determine the stage
 
@@ -35,7 +35,7 @@ Multi-tab AskUserQuestion:
 
 ## Step 4: Route to division
 
-Several of these skills ship with other profiles and may not be installed: before recommending one, check that `.claude/skills/<name>/` exists, and if it is missing offer `/arcane-add <name>` instead of running it.
+Several of these skills ship with other profiles and may not be installed: before recommending one, check that `.claude/skills/<name>/` exists, and if it is missing offer `/skill-issue-add <name>` instead of running it.
 
 | Type | Role | Division | Key skills |
 |------|-----|----------|-------------|
@@ -49,7 +49,7 @@ Several of these skills ship with other profiles and may not be installed: befor
 
 ## Step 5: Set session state
 
-Create `.arcane/session-state/active.md`: project name, division, stage, user role, next action, stack detected, existing artifacts, recommended flow (3 commands).
+Create `.skill-issue/session-state/active.md`: project name, division, stage, user role, next action, stack detected, existing artifacts, recommended flow (3 commands).
 
 ## Step 6: First action
 

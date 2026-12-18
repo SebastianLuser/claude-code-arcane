@@ -51,7 +51,7 @@ If you cannot start subagents, do these steps yourself, taking each agent's role
 
 Spawn `qa-director` (or `qa-engineer` if that is what is installed) with hotfix description, affected system, regression results, caller list (grep). If neither is installed, pick the verdict yourself from the regression results and say so in the hotfix record.
 
-Skills below that ship with other profiles may not be installed: check `.claude/skills/<name>/` first, and if it is missing offer `/arcane-add <name>` instead of running it.
+Skills below that ship with other profiles may not be installed: check `.claude/skills/<name>/` first, and if it is missing offer `/skill-issue-add <name>` instead of running it.
 
 | QA Verdict | Action |
 |------------|--------|
