@@ -112,7 +112,7 @@ describe("Installer advanced scenarios", () => {
       logs.some(
         (l) =>
           l.includes("[dry-run]") &&
-          l.includes("arcane-manifest.json"),
+          l.includes("skill-issue-manifest.json"),
       ),
     ).toBe(true);
   });

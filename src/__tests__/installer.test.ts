@@ -42,7 +42,7 @@ describe("Installer", () => {
     expect(fs.existsSync(path.join(claudeDir, "rules"))).toBe(true);
     expect(fs.existsSync(path.join(claudeDir, "agents"))).toBe(true);
     expect(fs.existsSync(path.join(claudeDir, "settings.json"))).toBe(true);
-    expect(fs.existsSync(path.join(claudeDir, "arcane-manifest.json"))).toBe(true);
+    expect(fs.existsSync(path.join(claudeDir, "skill-issue-manifest.json"))).toBe(true);
     expect(logs.length).toBeGreaterThan(0);
   });
 
@@ -111,7 +111,7 @@ describe("Installer", () => {
     });
     const logs = installer.run("testing");
 
-    expect(fs.existsSync(path.join(tmpDir, ".claude", "arcane-manifest.json"))).toBe(false);
+    expect(fs.existsSync(path.join(tmpDir, ".claude", "skill-issue-manifest.json"))).toBe(false);
     expect(logs.some((l) => l.includes("[dry-run]"))).toBe(true);
   });
 });
@@ -151,7 +151,7 @@ describe("Installer over an existing .claude/", () => {
     const manifest = readManifest(tmpDir)!;
     const shipped = manifest.installed_skills[0];
     fs.writeFileSync(
-      path.join(tmpDir, ".claude", "arcane-manifest.json"),
+      path.join(tmpDir, ".claude", "skill-issue-manifest.json"),
       JSON.stringify({ ...manifest, installed_skills: [...manifest.installed_skills, "retired-skill"] }),
     );
     fs.mkdirSync(path.join(tmpDir, ".claude", "skills", "retired-skill"));

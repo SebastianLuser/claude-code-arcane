@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
+import { envVar } from "./names.js";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { getPackageRoot, getPackageVersion } from "./utils.js";
@@ -254,7 +255,7 @@ export interface ResolveOptions {
 export async function resolveContentSource(
   opts: ResolveOptions = {},
 ): Promise<ContentSource> {
-  const envSource = process.env.ARCANE_SOURCE as SourcePreference | undefined;
+  const envSource = envVar("SOURCE") as SourcePreference | undefined;
   const preference = envSource ?? opts.source ?? "auto";
   const log = opts.quiet ? () => {} : console.log;
 

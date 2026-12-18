@@ -39,13 +39,13 @@ function install(tmpDir: string, profile: string): void {
 
 function readManifest(tmpDir: string): ArcaneManifest {
   return JSON.parse(
-    fs.readFileSync(path.join(tmpDir, ".claude", "arcane-manifest.json"), "utf-8"),
+    fs.readFileSync(path.join(tmpDir, ".claude", "skill-issue-manifest.json"), "utf-8"),
   );
 }
 
 function writeManifest(tmpDir: string, manifest: ArcaneManifest): void {
   fs.writeFileSync(
-    path.join(tmpDir, ".claude", "arcane-manifest.json"),
+    path.join(tmpDir, ".claude", "skill-issue-manifest.json"),
     JSON.stringify(manifest, null, 2) + "\n",
   );
 }
@@ -155,7 +155,7 @@ describe("update never deletes what Arcane did not install", () => {
 
     // Assert
     expect(fs.existsSync(retired)).toBe(false);
-    const trashed = path.join(tmpDir, ".claude", ".arcane-trash", "skills", "_templates", "sound-bible.md");
+    const trashed = path.join(tmpDir, ".claude", ".skill-issue-trash", "skills", "_templates", "sound-bible.md");
     expect(fs.readFileSync(trashed, "utf-8")).toBe("# Sound Bible\n");
   });
 
@@ -191,7 +191,7 @@ describe("update quarantines what it does remove", () => {
     }
   });
 
-  it("should move a dropped skill to .arcane-trash instead of deleting it", async () => {
+  it("should move a dropped skill to .skill-issue-trash instead of deleting it", async () => {
     // Arrange: a skill Arcane installed (it is in content_hashes) that the source no
     // longer ships - the legitimate removal case. Claiming it in the manifest is what
     // separates it from the hand-written one above.
@@ -212,7 +212,7 @@ describe("update quarantines what it does remove", () => {
     expect(fs.existsSync(path.join(tmpDir, ".claude", "skills", "dropped-skill"))).toBe(false);
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".claude", ".arcane-trash", "skills", "dropped-skill", "SKILL.md"),
+        path.join(tmpDir, ".claude", ".skill-issue-trash", "skills", "dropped-skill", "SKILL.md"),
       ),
     ).toBe(true);
   });
@@ -242,7 +242,7 @@ describe("update quarantines what it does remove", () => {
     expect(fs.existsSync(path.join(tmpDir, ".claude", "skills", `${name}.bak`))).toBe(false);
     expect(
       fs.readFileSync(
-        path.join(tmpDir, ".claude", ".arcane-trash", "skills", name, "SKILL.md"),
+        path.join(tmpDir, ".claude", ".skill-issue-trash", "skills", name, "SKILL.md"),
         "utf-8",
       ),
     ).toBe("# edited locally\n");
@@ -366,7 +366,7 @@ describe("update prunes a division that went granular", () => {
     return quality;
   }
 
-  it("should move the agents no profile asks for any more to .arcane-trash", async () => {
+  it("should move the agents no profile asks for any more to .skill-issue-trash", async () => {
     const quality = installedAsWholeDivision();
 
     const { updateTarget } = await import("../commands/update.js");
@@ -374,7 +374,7 @@ describe("update prunes a division that went granular", () => {
 
     expect(fs.readdirSync(quality).sort()).toEqual(["qa-director.md", "qa-engineer.md"]);
     expect(
-      fs.existsSync(path.join(tmpDir, ".claude", ".arcane-trash", "agents", "quality", "security-architect.md")),
+      fs.existsSync(path.join(tmpDir, ".claude", ".skill-issue-trash", "agents", "quality", "security-architect.md")),
     ).toBe(true);
   });
 
@@ -391,7 +391,7 @@ describe("update prunes a division that went granular", () => {
       fs.readFileSync(path.join(REPO_ROOT, "agents", "quality", "qa-director.md"), "utf-8"),
     );
     expect(fs.existsSync(`${agent}.bak`)).toBe(false);
-    const trashed = path.join(tmpDir, ".claude", ".arcane-trash", "agents", "quality", "qa-director.md");
+    const trashed = path.join(tmpDir, ".claude", ".skill-issue-trash", "agents", "quality", "qa-director.md");
     expect(fs.readFileSync(trashed, "utf-8")).toBe("# an older copy\n");
   });
 

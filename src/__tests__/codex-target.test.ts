@@ -33,11 +33,11 @@ function filesUnder(dir: string): string[] {
 }
 
 function codexManifest(target: string): ArcaneManifest {
-  return JSON.parse(fs.readFileSync(path.join(target, ".codex", "arcane-manifest.json"), "utf-8"));
+  return JSON.parse(fs.readFileSync(path.join(target, ".codex", "skill-issue-manifest.json"), "utf-8"));
 }
 
 function writeCodexManifest(target: string, manifest: ArcaneManifest): void {
-  fs.writeFileSync(path.join(target, ".codex", "arcane-manifest.json"), JSON.stringify(manifest, null, 2));
+  fs.writeFileSync(path.join(target, ".codex", "skill-issue-manifest.json"), JSON.stringify(manifest, null, 2));
 }
 
 function stampOldVersion(target: string, changes: Partial<ArcaneManifest> = {}): void {
@@ -261,7 +261,7 @@ describe("install --agent codex", () => {
     await install("core");
 
     // Assert
-    const trashed = path.join(target, ".codex", ".arcane-trash", "skills", "commit", "SKILL.md");
+    const trashed = path.join(target, ".codex", ".skill-issue-trash", "skills", "commit", "SKILL.md");
     expect(fs.readFileSync(trashed, "utf-8")).toContain("description: mine");
     expect(fs.readFileSync(path.join(mine, "SKILL.md"), "utf-8")).not.toContain("description: mine");
   });
@@ -278,7 +278,7 @@ describe("install --agent codex", () => {
 
     // Assert
     expect(fs.existsSync(path.join(target, SKILLS, agileOnly))).toBe(false);
-    expect(fs.existsSync(path.join(target, ".codex", ".arcane-trash", "skills", agileOnly, "SKILL.md"))).toBe(true);
+    expect(fs.existsSync(path.join(target, ".codex", ".skill-issue-trash", "skills", agileOnly, "SKILL.md"))).toBe(true);
   });
 
   it("should keep a Codex-only install in the registry", async () => {
@@ -388,7 +388,7 @@ describe("update of a Codex install", () => {
 
     // Assert
     expect(fs.existsSync(gone)).toBe(false);
-    expect(fs.existsSync(path.join(target, ".codex", ".arcane-trash", "skills", "retired-skill", "SKILL.md"))).toBe(true);
+    expect(fs.existsSync(path.join(target, ".codex", ".skill-issue-trash", "skills", "retired-skill", "SKILL.md"))).toBe(true);
     expect(codexManifest(target).content_hashes?.skills).not.toHaveProperty("retired-skill");
   });
 
@@ -397,7 +397,7 @@ describe("update of a Codex install", () => {
     const { installCommand } = await import("../commands/install.js");
     await installCommand("core", { target, source: "bundled" });
     fs.appendFileSync(path.join(target, ".claude", "skills", "commit", "SKILL.md"), "\nclaude edit\n");
-    const claudeManifest = path.join(target, ".claude", "arcane-manifest.json");
+    const claudeManifest = path.join(target, ".claude", "skill-issue-manifest.json");
     fs.writeFileSync(claudeManifest, JSON.stringify({ ...JSON.parse(fs.readFileSync(claudeManifest, "utf-8")), source_version: "0.0.1" }));
     fs.writeFileSync(skillMd("commit"), "---\nname: commit\ndescription: old\n---\n");
     const manifest = codexManifest(target);
@@ -627,7 +627,7 @@ describe("rules and agents for Codex", () => {
     await update();
 
     // Assert
-    const trashed = fs.readFileSync(path.join(target, ".codex", ".arcane-trash", "rules", RULES_BLOCK), "utf-8");
+    const trashed = fs.readFileSync(path.join(target, ".codex", ".skill-issue-trash", "rules", RULES_BLOCK), "utf-8");
     expect(trashed).toBe(`${edited}\n`);
     expect(agentsMd()).toMatch(new RegExp(`^# Top\\n\\n${BLOCK_START}[\\s\\S]*# Verification Rule[\\s\\S]*${BLOCK_END}\\n\\n## After\\n$`));
   });
@@ -648,7 +648,7 @@ describe("rules and agents for Codex", () => {
 
     // Assert
     expect(fs.existsSync(gone)).toBe(false);
-    expect(fs.existsSync(path.join(target, ".codex", ".arcane-trash", "agents", "retired", "old.toml"))).toBe(true);
+    expect(fs.existsSync(path.join(target, ".codex", ".skill-issue-trash", "agents", "retired", "old.toml"))).toBe(true);
   });
 
   it("should remove a profile's skills and agents from a Codex install and record what stays", async () => {
@@ -661,7 +661,7 @@ describe("rules and agents for Codex", () => {
     // Assert
     expect(fs.existsSync(path.join(target, SKILLS, "financial-analyst"))).toBe(false);
     expect(fs.existsSync(path.join(target, ".codex", "agents", "business"))).toBe(false);
-    expect(fs.existsSync(path.join(target, ".codex", ".arcane-trash", "agents", "business", "financial-analyst.toml"))).toBe(true);
+    expect(fs.existsSync(path.join(target, ".codex", ".skill-issue-trash", "agents", "business", "financial-analyst.toml"))).toBe(true);
     const manifest = codexManifest(target);
     expect(manifest.profile_command).toBe("");
     expect(manifest.installed_skills).not.toContain("financial-analyst");
@@ -783,11 +783,11 @@ describe("the guard for Codex", () => {
 
     // Assert
     expect(hooksJson().hooks.PreToolUse).toEqual([CODEX_GUARD]);
-    for (const file of ["arcane-hook.mjs", "guard.mjs", "session-watch.mjs"]) {
+    for (const file of ["skill-issue-hook.mjs", "arcane-hook.mjs", "guard.mjs", "session-watch.mjs"]) {
       expect(fs.readFileSync(path.join(target, ".codex", "hooks", file))).toEqual(fs.readFileSync(path.join(REPO_ROOT, "hooks", file)));
     }
-    expect(Object.keys(codexManifest(target).content_hashes!.hooks).sort()).toEqual(["arcane-hook.mjs", "guard.mjs", "session-watch.mjs"]);
-    expect(JSON.parse(fs.readFileSync(path.join(target, ".codex", "arcane-hooks.json"), "utf-8")).hooks).toContain("guard.sh");
+    expect(Object.keys(codexManifest(target).content_hashes!.hooks).sort()).toEqual(["arcane-hook.mjs", "guard.mjs", "session-watch.mjs", "skill-issue-hook.mjs"]);
+    expect(JSON.parse(fs.readFileSync(path.join(target, ".codex", "skill-issue-hooks.json"), "utf-8")).hooks).toContain("guard.sh");
     expect(fs.existsSync(path.join(target, ".codex", "hooks", "guard.sh"))).toBe(false);
     expect(output()).toContain("/hooks");
   });
@@ -889,8 +889,8 @@ describe("clean for Codex", () => {
     expect(fs.readdirSync(at(".agents", "skills"))).toEqual(["mine"]);
     expect(fs.readFileSync(at("AGENTS.md"), "utf-8")).toBe("# My notes\n");
     expect(JSON.parse(fs.readFileSync(at(".codex", "hooks.json"), "utf-8")).hooks).toEqual({ PreToolUse: [mine] });
-    expect(fs.readdirSync(at(".codex")).sort()).toEqual([".arcane-trash", "hooks.json"]);
-    expect(fs.existsSync(at(".codex", ".arcane-trash", "skills", installed[0], "SKILL.md"))).toBe(true);
+    expect(fs.readdirSync(at(".codex")).sort()).toEqual([".skill-issue-trash", "hooks.json"]);
+    expect(fs.existsSync(at(".codex", ".skill-issue-trash", "skills", installed[0], "SKILL.md"))).toBe(true);
     expect(fs.existsSync(at(".claude"))).toBe(false);
   });
 
@@ -905,7 +905,7 @@ describe("clean for Codex", () => {
     expect(fs.existsSync(at(".codex", "hooks.json"))).toBe(false);
     expect(fs.existsSync(at("AGENTS.md"))).toBe(false);
     expect(fs.existsSync(at(".agents"))).toBe(false);
-    expect(fs.readdirSync(at(".codex"))).toEqual([".arcane-trash"]);
+    expect(fs.readdirSync(at(".codex"))).toEqual([".skill-issue-trash"]);
   });
 
   it("should touch nothing without --force", async () => {
@@ -931,7 +931,7 @@ describe("clean for Codex", () => {
 
     // Assert
     expect(fs.readFileSync(at(".codex", "hooks.json"), "utf-8")).toBe("{ not json");
-    expect(fs.existsSync(at(".codex", "arcane-manifest.json"))).toBe(false);
+    expect(fs.existsSync(at(".codex", "skill-issue-manifest.json"))).toBe(false);
     expect(output()).toContain("by hand");
   });
 
@@ -946,7 +946,7 @@ describe("clean for Codex", () => {
 
     // Assert
     expect(fs.existsSync(at(".claude"))).toBe(false);
-    expect(fs.existsSync(at(".codex", "arcane-manifest.json"))).toBe(false);
+    expect(fs.existsSync(at(".codex", "skill-issue-manifest.json"))).toBe(false);
     expect(fs.existsSync(at(".agents"))).toBe(false);
   });
 });

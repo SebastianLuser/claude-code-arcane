@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 export const CHECK_INTERVAL_MS = 4 * 3600 * 1000;
 const GITHUB_API = "https://api.github.com/repos/SebastianLuser/Claude-Code-Arcane/commits/main";
-const MANIFEST = path.join(".claude", "arcane-manifest.json");
+const MANIFESTS = ["skill-issue-manifest.json", "arcane-manifest.json"].map((name) => path.join(".claude", name));
 
 const readJson = (file) => {
   try {
@@ -39,13 +39,13 @@ async function remoteSha() {
 /** Returns the line to print, or "" for nothing. */
 export async function check({
   cwd = process.cwd(),
-  checkFile = path.join(os.homedir(), ".arcane", "last-check.json"),
+  checkFile = path.join(os.homedir(), ".skill-issue", "last-check.json"),
   cmd = "npx claude-code-arcane",
   now = Date.now(),
   fetchSha = remoteSha,
 } = {}) {
-  const manifest = path.join(cwd, MANIFEST);
-  if (!fs.existsSync(manifest)) return "";
+  const manifest = MANIFESTS.map((rel) => path.join(cwd, rel)).find((file) => fs.existsSync(file));
+  if (!manifest) return "";
 
   const state = cached(checkFile, now);
   if (state === "available") return `Arcane update available. Run: ${cmd} update`;

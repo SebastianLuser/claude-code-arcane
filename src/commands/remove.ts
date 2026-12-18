@@ -1,14 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import chalk from "chalk";
-import { manifestPath, readManifest } from "../manifest.js";
+import { readManifest, writeManifestFile } from "../manifest.js";
 import { mergeProfiles, parseProfile, resolveProfile, sameProfile } from "../profiles.js";
 import {
   isGranular,
   parseAgentEntry,
   removeAgentEntry,
 } from "../agent-entries.js";
-import { moveToTrash, TRASH_DIR, writeJsonSync } from "../utils.js";
+import { moveToTrash, TRASH_DIR } from "../utils.js";
 import { CLAUDE, CODEX, configDir } from "../targets/index.js";
 import { RULES_BLOCK, shrinkCodex, stageCodex, wireCodexHooks } from "../targets/codex.js";
 import type { ArcaneManifest } from "../types.js";
@@ -40,7 +40,7 @@ export async function removeCommand(
   if (!manifest && !codex) {
     console.error(
       chalk.red(
-        "No arcane-manifest.json found. Run `npx claude-code-arcane install` first.",
+        "No skill-issue-manifest.json found. Run `npx claude-code-arcane install` first.",
       ),
     );
     process.exit(1);
@@ -97,8 +97,7 @@ function removeFromClaude(
   manifest.total_skills = manifest.installed_skills.length;
   manifest.total_rules =
     manifest.installed_rules.length;
-  const mp = path.join(configDir(target), "arcane-manifest.json");
-  writeJsonSync(mp, manifest);
+  writeManifestFile(target, manifest);
 
   const totalRemoved =
     removedSkills.length + removedAgents.length + removedProfiles.length;
@@ -151,7 +150,7 @@ function removeFromCodex(root: string, target: string, items: string[], manifest
       total_rules: after.rules.universal.length + after.rules.gamedev.length,
       content_hashes: hashes,
     });
-    writeJsonSync(manifestPath(target, CODEX), manifest);
+    writeManifestFile(target, manifest, CODEX);
     wireCodexHooks(target, after.hooks);
     console.log(chalk.bold(`\nCodex: removed ${gone.length} items:`));
     for (const g of gone) console.log(chalk.green(`  [ok] ${g}`));

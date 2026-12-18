@@ -6,6 +6,7 @@ import { readManifest } from "../manifest.js";
 import { cliInvocation } from "../self-update.js";
 import { looksLikeCode } from "../detect.js";
 import { HOOK_LIST_FILE } from "../hook-commands.js";
+import { LEGACY_NAMES, NAMES } from "../names.js";
 import { CLAUDE, CODEX, configDir, regexLiteral } from "../targets/index.js";
 import { blockAt, CODEX_HOME, RULES_BLOCK } from "../targets/codex.js";
 import type { ArcaneManifest } from "../types.js";
@@ -133,7 +134,7 @@ function scriptsOf(command: string): string[] {
     if (scripts.includes(`hooks/${wrapper}.sh`)) scripts.push(`hooks/${wrapper}.mjs`);
   }
   // The dispatcher imports the guard and the session watch.
-  if (scripts.includes("hooks/arcane-hook.mjs")) scripts.push("hooks/guard.mjs", "hooks/session-watch.mjs");
+  if (scripts.includes(`hooks/${NAMES.hookFile}`) || scripts.includes(`hooks/${LEGACY_NAMES.hookFile}`)) scripts.push("hooks/guard.mjs", "hooks/session-watch.mjs");
   if (scripts.includes("statusline.sh")) scripts.push("hooks/statusline.mjs");
   return scripts;
 }
@@ -176,7 +177,7 @@ function checkHooks(claudeDir: string, settings: Record<string, unknown>, probes
       : { name: "hook scripts", verdict: "ok", detail: `${scripts.length} scripts found` },
   );
 
-  if (scripts.includes("hooks/arcane-hook.mjs") && !fs.existsSync(path.join(claudeDir, HOOK_LIST_FILE))) {
+  if ((scripts.includes(`hooks/${NAMES.hookFile}`) || scripts.includes(`hooks/${LEGACY_NAMES.hookFile}`)) && !fs.existsSync(path.join(claudeDir, HOOK_LIST_FILE)) && !fs.existsSync(path.join(claudeDir, LEGACY_NAMES.hookList))) {
     checks.push({
       name: "hook list",
       verdict: "warn",
@@ -367,7 +368,7 @@ export function diagnose(target: string, probes: Probes = defaultProbes): Doctor
       {
         name: "installation",
         verdict: "fail",
-        detail: `no ${CLAUDE.configDir}/arcane-manifest.json`,
+        detail: `no ${CLAUDE.configDir}/${NAMES.manifest}`,
         fix: `Run \`${cli} install <profile>\`.`,
       },
     ];

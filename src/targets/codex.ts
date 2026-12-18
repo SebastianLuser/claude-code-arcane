@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { CODEX } from "./index.js";
 import { copyDirSync, moveToTrash, trashPath } from "../utils.js";
 import { HOOK_LIST_FILE, writeHookList } from "../hook-commands.js";
+import { LEGACY_NAMES, NAMES } from "../names.js";
 import {
   agentFiles,
   CLAUDE_FOLDER,
@@ -118,9 +119,10 @@ export function renderCodex(root: string, merged: MergedProfile, out: string): v
 }
 
 /** The hook files Codex runs: the guard and what it imports. Arcane's Bash hooks are Claude Code's only. */
-export const CODEX_HOOK_FILES = ["arcane-hook.mjs", "guard.mjs", "session-watch.mjs"] as const;
+export const CODEX_HOOK_FILES = [NAMES.hookFile, LEGACY_NAMES.hookFile, "guard.mjs", "session-watch.mjs"] as const;
 
-const HOOK_SCRIPT = `${CODEX.configDir}/hooks/arcane-hook.mjs`;
+const HOOK_SCRIPT = `${CODEX.configDir}/hooks/${NAMES.hookFile}`;
+const LEGACY_HOOK_SCRIPT = `${CODEX.configDir}/hooks/${LEGACY_NAMES.hookFile}`;
 
 /**
  * The guard as a Codex hook. Codex names every shell tool `Bash` and edits files with
@@ -143,7 +145,7 @@ export const CODEX_GUARD = {
 type HooksFile = { description?: string; hooks?: Record<string, Array<{ matcher?: string; hooks?: Array<{ command?: unknown; commandWindows?: unknown }> }>> };
 
 const isOurs = (entry: { command?: unknown; commandWindows?: unknown }) =>
-  [entry.command, entry.commandWindows].some((c) => typeof c === "string" && c.includes(HOOK_SCRIPT));
+  [entry.command, entry.commandWindows].some((c) => typeof c === "string" && (c.includes(HOOK_SCRIPT) || c.includes(LEGACY_HOOK_SCRIPT)));
 
 /** A hooks.json content with Arcane's entries taken out, and the guard put back when `wire`. The user's own hooks stay. */
 export function withCodexGuard(file: HooksFile, wire: boolean): HooksFile {
@@ -200,6 +202,7 @@ export function cleanCodex(target: string, previous: Partial<ContentHashes>): bo
   }
   const dir = path.join(target, CODEX.configDir);
   fs.rmSync(path.join(dir, HOOK_LIST_FILE), { force: true });
+  fs.rmSync(path.join(dir, LEGACY_NAMES.hookList), { force: true });
   let unwired = true;
   const file = path.join(dir, "hooks.json");
   if (fs.existsSync(file)) {

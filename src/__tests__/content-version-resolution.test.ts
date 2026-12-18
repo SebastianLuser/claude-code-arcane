@@ -175,7 +175,7 @@ describe("updateCommand content source", () => {
     for (const repo of [repoA, repoB]) {
       const merged = mergeProfiles(path.join(REPO_ROOT, "profiles"), ["testing"]);
       new Installer(merged, { target: repo, dryRun: false, force: false }).run("testing");
-      const manifestPath = path.join(repo, ".claude", "arcane-manifest.json");
+      const manifestPath = path.join(repo, ".claude", "skill-issue-manifest.json");
       const manifest: ArcaneManifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
       manifest.source_version = "0.0.1";
       manifest.arcane_version = "0.0.1";

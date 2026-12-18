@@ -26,7 +26,7 @@ const SAMPLE_MERGED: MergedProfile = {
 describe("manifestPath", () => {
   it("returns path under .claude/", () => {
     const p = manifestPath("/some/project");
-    expect(p).toBe(path.join("/some/project", ".claude", "arcane-manifest.json"));
+    expect(p).toBe(path.join("/some/project", ".claude", "skill-issue-manifest.json"));
   });
 });
 
