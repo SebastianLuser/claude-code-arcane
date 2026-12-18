@@ -5,10 +5,10 @@ import os from "node:os";
 import { mergeProfiles } from "../profiles.js";
 import { Installer } from "../installer.js";
 import { getPackageRoot, getPackageVersion } from "../utils.js";
-import type { ArcaneManifest } from "../types.js";
+import type { SkillIssueManifest } from "../types.js";
 
 function makeTmpDir(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), "arcane-update-test-"));
+  return fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-update-test-"));
 }
 
 const REPO_ROOT = getPackageRoot();
@@ -51,7 +51,7 @@ describe("updateTarget", () => {
 
     // Assert
     const output = logSpy.mock.calls.map((c: unknown[]) => String(c[0])).join("\n");
-    expect(output).toContain("No Arcane installation found");
+    expect(output).toContain("No skill-issue installation found");
     expect(result.status).toBe("no-manifest");
   });
 
@@ -90,7 +90,7 @@ describe("updateTarget", () => {
     installTestingProfile(tmpDir);
 
     const manifestPath = path.join(tmpDir, ".claude", "skill-issue-manifest.json");
-    const manifest: ArcaneManifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
+    const manifest: SkillIssueManifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
     manifest.source_version = "0.0.1";
     manifest.arcane_version = "0.0.1";
     fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
@@ -112,7 +112,7 @@ describe("updateTarget", () => {
   describe("no-changes path", () => {
     function stampOldVersion(dir: string): void {
       const manifestPath = path.join(dir, ".claude", "skill-issue-manifest.json");
-      const manifest: ArcaneManifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
+      const manifest: SkillIssueManifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
       manifest.source_version = "0.0.1";
       manifest.arcane_version = "0.0.1";
       fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
@@ -120,7 +120,7 @@ describe("updateTarget", () => {
 
     function readVersion(dir: string): string | undefined {
       const manifestPath = path.join(dir, ".claude", "skill-issue-manifest.json");
-      const manifest: ArcaneManifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
+      const manifest: SkillIssueManifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
       return manifest.source_version;
     }
 
@@ -213,7 +213,7 @@ describe("updateTarget", () => {
     installTestingProfile(tmpDir);
 
     const manifestPath = path.join(tmpDir, ".claude", "skill-issue-manifest.json");
-    const manifest: ArcaneManifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
+    const manifest: SkillIssueManifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
     manifest.source_version = "0.0.1";
     manifest.arcane_version = "0.0.1";
     fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
@@ -243,7 +243,7 @@ describe("updateTarget", () => {
 
     // Act
     const manifestPath = path.join(tmpDir, ".claude", "skill-issue-manifest.json");
-    const manifest: ArcaneManifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
+    const manifest: SkillIssueManifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
 
     // Assert
     expect(manifest.content_hashes).toBeDefined();

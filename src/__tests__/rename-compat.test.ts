@@ -5,10 +5,10 @@ import os from "node:os";
 import path from "node:path";
 import { Installer } from "../installer.js";
 import { mergeProfiles } from "../profiles.js";
-import { getPackageRoot, arcaneHome } from "../utils.js";
+import { getPackageRoot, skillIssueHome } from "../utils.js";
 import { updateTarget } from "../commands/update.js";
 import { readManifest } from "../manifest.js";
-import type { ArcaneManifest } from "../types.js";
+import type { SkillIssueManifest } from "../types.js";
 
 const ROOT = getPackageRoot();
 let dir: string;
@@ -30,7 +30,7 @@ function legacyInstall(): void {
   const merged = mergeProfiles(path.join(ROOT, "profiles"), ["testing"]);
   new Installer(merged, { target: dir, dryRun: false, force: false }).run("testing");
   const claude = path.join(dir, ".claude");
-  const manifest = JSON.parse(fs.readFileSync(path.join(claude, "skill-issue-manifest.json"), "utf-8")) as ArcaneManifest;
+  const manifest = JSON.parse(fs.readFileSync(path.join(claude, "skill-issue-manifest.json"), "utf-8")) as SkillIssueManifest;
   manifest.source_version = "0.0.1";
   manifest.arcane_version = "0.0.1";
   fs.writeFileSync(path.join(claude, "arcane-manifest.json"), JSON.stringify(manifest));
@@ -101,13 +101,13 @@ describe("the home directory and environment variables", () => {
   it("prefers SKILL_ISSUE_HOME over ARCANE_HOME", () => {
     vi.stubEnv("SKILL_ISSUE_HOME", path.join(dir, "new"));
     vi.stubEnv("ARCANE_HOME", path.join(dir, "old"));
-    expect(arcaneHome()).toBe(path.join(dir, "new"));
+    expect(skillIssueHome()).toBe(path.join(dir, "new"));
   });
 
   it("still honours ARCANE_HOME alone", () => {
     vi.stubEnv("SKILL_ISSUE_HOME", "");
     vi.stubEnv("ARCANE_HOME", path.join(dir, "old"));
-    expect(arcaneHome()).toBe(path.join(dir, "old"));
+    expect(skillIssueHome()).toBe(path.join(dir, "old"));
   });
 
   it("copies ~/.arcane to ~/.skill-issue once and leaves the old one alone", () => {
@@ -116,12 +116,12 @@ describe("the home directory and environment variables", () => {
     vi.spyOn(os, "homedir").mockReturnValue(dir);
     fs.mkdirSync(path.join(dir, ".arcane"));
     fs.writeFileSync(path.join(dir, ".arcane", "installations.json"), "[]");
-    expect(arcaneHome()).toBe(path.join(dir, ".skill-issue"));
+    expect(skillIssueHome()).toBe(path.join(dir, ".skill-issue"));
     expect(fs.readFileSync(path.join(dir, ".skill-issue", "installations.json"), "utf-8")).toBe("[]");
     expect(fs.existsSync(path.join(dir, ".arcane", "installations.json"))).toBe(true);
   });
 
   it("never resolves to the user's real home while the suite runs", () => {
-    expect(arcaneHome().startsWith(os.tmpdir())).toBe(true);
+    expect(skillIssueHome().startsWith(os.tmpdir())).toBe(true);
   });
 });

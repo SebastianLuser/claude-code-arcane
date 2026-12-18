@@ -30,7 +30,7 @@ The current setup is several pieces behind what OIDC requires. **Verify and reso
 | **npm ≥ 11.5.1** in CI | Node 22 ships **npm 10.x** | Add a step that updates npm |
 | `permissions: id-token: write` on the job | Missing | Edit `release.yml` |
 | Trusted publisher configured on npm | Missing | Configure it on the npm website |
-| Package already exists on npm | ✅ (`claude-code-arcane@1.0.0`) | OK — OIDC does **not** allow the *first* publish, but that is already done |
+| Package already exists on npm | ✅ (`not-a-skill-issue@1.0.0`) | OK — OIDC does **not** allow the *first* publish, but that is already done |
 
 **Known bugs to check before migrating** (they may be fixed in newer versions):
 - [semantic-release/npm#1069](https://github.com/semantic-release/npm/issues/1069) — `ENONPMTOKEN` still asks for a token in `verifyConditions` (reported Jan 2026).
@@ -101,11 +101,11 @@ jobs:
 
 ### Step 3 — Configure the Trusted Publisher on npm
 
-1. Go to [npmjs.com](https://www.npmjs.com) → package **claude-code-arcane** → **Settings**.
+1. Go to [npmjs.com](https://www.npmjs.com) → package **not-a-skill-issue** → **Settings**.
 2. **Trusted Publishers** section (or *Publishing access*).
 3. **Add trusted publisher** → GitHub Actions:
    - **Organization / user:** `SebastianLuser`
-   - **Repository:** `claude-code-arcane`
+   - **Repository:** `not-a-skill-issue`
    - **Workflow filename:** `release.yml`
    - **Environment:** (leave empty unless the job uses an `environment:`)
 4. Save.

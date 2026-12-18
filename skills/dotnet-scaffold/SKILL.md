@@ -96,4 +96,4 @@ src/
 
 ---
 
-_Inspired by [dotnet/skills](https://github.com/dotnet/skills) (official Microsoft), [github/awesome-copilot](https://github.com/github/awesome-copilot) (dotnet-best-practices) and the [ardalis/CleanArchitecture](https://github.com/ardalis/CleanArchitecture) and [nadirbad/VerticalSliceArchitecture](https://github.com/nadirbad/VerticalSliceArchitecture) templates. Adapted to the Arcane format._
+_Inspired by [dotnet/skills](https://github.com/dotnet/skills) (official Microsoft), [github/awesome-copilot](https://github.com/github/awesome-copilot) (dotnet-best-practices) and the [ardalis/CleanArchitecture](https://github.com/ardalis/CleanArchitecture) and [nadirbad/VerticalSliceArchitecture](https://github.com/nadirbad/VerticalSliceArchitecture) templates. Adapted to the Not a Skill Issue format._

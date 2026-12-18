@@ -61,4 +61,4 @@ python .claude/skills/job-scrape/scripts/linkedin_search.py detail 4434569000 --
 - LinkedIn search **is not deterministic**: two consecutive runs with the same parameters can return different postings. Do not assume "does not appear" means "does not exist"; `/job-scrape`'s dedup exists precisely for that.
 - `--format json` is meant for chaining: pull IDs and pass them to `detail`, or score postings against the criteria (`match_score`) before creating notes in the career workspace's `03-Applications/`.
 - Reference for how the upstream URLs are built: `linkedin-urls.md`.
-- Parser tests: `tests/job_scrape/test_linkedin_search.py` in the Arcane repo.
+- Parser tests: `tests/job_scrape/test_linkedin_search.py` in the Not a Skill Issue repo.

@@ -180,7 +180,7 @@ describe("file edits", () => {
   const edit = (rel: string) => guard.checkFile(path.join(root, rel), root)[0];
 
   beforeEach(() => {
-    root = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-guard-"));
+    root = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-guard-"));
     for (const rel of ["package.json", "tsconfig.json", "db/migrations/001_init.sql", ".eslintrc.json"]) {
       fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
       fs.writeFileSync(path.join(root, rel), "{}");

@@ -23,7 +23,7 @@ import { computeContentHashes, referencedDocs, type ContentHashes } from "../con
 import type { MergedProfile } from "../types.js";
 
 /**
- * Codex CLI's layout of Arcane's content. Facts from its source at rust-v0.172.0:
+ * Codex CLI's layout of skill-issue's content. Facts from its source at rust-v0.172.0:
  * project skills are read from `.agents/skills/`, the instructions file is AGENTS.md.
  */
 
@@ -118,7 +118,7 @@ export function renderCodex(root: string, merged: MergedProfile, out: string): v
   }
 }
 
-/** The hook files Codex runs: the guard and what it imports. Arcane's Bash hooks are Claude Code's only. */
+/** The hook files Codex runs: the guard and what it imports. skill-issue's Bash hooks are Claude Code's only. */
 export const CODEX_HOOK_FILES = [NAMES.hookFile, LEGACY_NAMES.hookFile, "guard.mjs", "session-watch.mjs"] as const;
 
 const HOOK_SCRIPT = `${CODEX.configDir}/hooks/${NAMES.hookFile}`;
@@ -147,7 +147,7 @@ type HooksFile = { description?: string; hooks?: Record<string, Array<{ matcher?
 const isOurs = (entry: { command?: unknown; commandWindows?: unknown }) =>
   [entry.command, entry.commandWindows].some((c) => typeof c === "string" && (c.includes(HOOK_SCRIPT) || c.includes(LEGACY_HOOK_SCRIPT)));
 
-/** A hooks.json content with Arcane's entries taken out, and the guard put back when `wire`. The user's own hooks stay. */
+/** A hooks.json content with skill-issue's entries taken out, and the guard put back when `wire`. The user's own hooks stay. */
 export function withCodexGuard(file: HooksFile, wire: boolean): HooksFile {
   const hooks = { ...(file.hooks ?? {}) };
   for (const [event, groups] of Object.entries(hooks)) {
@@ -236,7 +236,7 @@ export function rulesBlock(root: string, merged: MergedProfile): string | null {
     .filter(({ rule }) => !scoped.has(rule))
     .map(({ file }) => rewritePaths(markdownBody(fs.readFileSync(file, "utf-8")).replace(/\r\n/g, "\n").trim()));
   if (bodies.length === 0) return null;
-  const note = "<!-- Written by Arcane from the installed profiles: `arcane update` rewrites what is between these markers. -->";
+  const note = "<!-- Written by skill-issue from the installed profiles: `skill-issue update` rewrites what is between these markers. -->";
   return [BLOCK_START, note, ...bodies, BLOCK_END].join("\n\n");
 }
 
@@ -298,7 +298,7 @@ export function blockAt(base: string): string | null {
   return fs.existsSync(file) ? readBlock(fs.readFileSync(file, "utf-8")) : null;
 }
 
-/** The hashes of Arcane's Codex content under a project root, or under a staging folder. */
+/** The hashes of skill-issue's Codex content under a project root, or under a staging folder. */
 export function codexHashes(base: string): ContentHashes {
   const block = blockAt(base);
   return {
@@ -313,7 +313,7 @@ export function codexHashes(base: string): ContentHashes {
 
 /** A fresh staging folder with the rendered content; the caller removes it. */
 export function stageCodex(root: string, merged: MergedProfile): string {
-  const stage = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-codex-"));
+  const stage = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-codex-"));
   renderCodex(root, merged, stage);
   return stage;
 }

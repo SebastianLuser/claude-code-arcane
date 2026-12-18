@@ -9,7 +9,7 @@ import { HOOK_LIST_FILE } from "../hook-commands.js";
 import { LEGACY_NAMES, NAMES } from "../names.js";
 import { CLAUDE, CODEX, configDir, regexLiteral } from "../targets/index.js";
 import { blockAt, CODEX_HOME, RULES_BLOCK } from "../targets/codex.js";
-import type { ArcaneManifest } from "../types.js";
+import type { SkillIssueManifest } from "../types.js";
 
 export type Verdict = "ok" | "warn" | "fail";
 
@@ -30,7 +30,7 @@ export interface Probes {
 
 /**
  * Allow rules that hand Claude a whole tool or a destructive command without asking.
- * Arcane's profiles never ship these; `Bash(gh *)` is what core allowed before 2.13.
+ * skill-issue's profiles never ship these; `Bash(gh *)` is what core allowed before 2.13.
  */
 const DANGEROUS_ALLOWS = [
   "Bash",
@@ -172,7 +172,7 @@ function checkHooks(claudeDir: string, settings: Record<string, unknown>, probes
           name: "hook scripts",
           verdict: "fail",
           detail: `settings.json runs files that are not there: ${missing.join(", ")}`,
-          fix: `If Arcane ships them, \`${cli} update --here\` restores them; otherwise remove those hooks from settings.json.`,
+          fix: `If skill-issue ships them, \`${cli} update --here\` restores them; otherwise remove those hooks from settings.json.`,
         }
       : { name: "hook scripts", verdict: "ok", detail: `${scripts.length} scripts found` },
   );
@@ -223,7 +223,7 @@ function checkHooks(claudeDir: string, settings: Record<string, unknown>, probes
   return checks;
 }
 
-function checkContent(claudeDir: string, manifest: ArcaneManifest, cli: string): DoctorCheck {
+function checkContent(claudeDir: string, manifest: SkillIssueManifest, cli: string): DoctorCheck {
   const missing = [
     ...(manifest.installed_skills ?? [])
       .filter((s) => !fs.existsSync(path.join(claudeDir, "skills", s, "SKILL.md")))
@@ -318,7 +318,7 @@ function checkSecrets(target: string, claudeDir: string): DoctorCheck {
 }
 
 /** A code project needs the coding rules, which only code-flow brings. */
-function checkWorkflow(target: string, manifest: ArcaneManifest, cli: string): DoctorCheck {
+function checkWorkflow(target: string, manifest: SkillIssueManifest, cli: string): DoctorCheck {
   if (!looksLikeCode(target)) return { name: "workflow", verdict: "ok", detail: "no code project detected" };
   return manifest.installed_rules.includes("implementation-workflow")
     ? { name: "workflow", verdict: "ok", detail: "code project with the coding rules" }
@@ -331,7 +331,7 @@ function checkWorkflow(target: string, manifest: ArcaneManifest, cli: string): D
 }
 
 /** A Codex install: its manifest, and the skills, agents and rules block it lists on disk. */
-function checkCodex(target: string, manifest: ArcaneManifest, cli: string): DoctorCheck[] {
+function checkCodex(target: string, manifest: SkillIssueManifest, cli: string): DoctorCheck[] {
   const hashes = manifest.content_hashes;
   const missing = [
     ...(manifest.installed_skills ?? [])
@@ -344,7 +344,7 @@ function checkCodex(target: string, manifest: ArcaneManifest, cli: string): Doct
   ];
   const shown = missing.slice(0, 5).join(", ") + (missing.length > 5 ? ` and ${missing.length - 5} more` : "");
   return [
-    { name: "codex installation", verdict: "ok", detail: `Arcane ${manifest.arcane_version}, ${manifest.profiles.join(" + ")}` },
+    { name: "codex installation", verdict: "ok", detail: `skill-issue ${manifest.arcane_version}, ${manifest.profiles.join(" + ")}` },
     missing.length === 0
       ? { name: "codex content", verdict: "ok", detail: "every skill, agent and rules block in the manifest is on disk" }
       : {
@@ -356,7 +356,7 @@ function checkCodex(target: string, manifest: ArcaneManifest, cli: string): Doct
   ];
 }
 
-/** Runs every check against the Arcane install in `target`. */
+/** Runs every check against the skill-issue install in `target`. */
 export function diagnose(target: string, probes: Probes = defaultProbes): DoctorCheck[] {
   const claudeDir = configDir(target);
   const cli = cliInvocation();
@@ -374,7 +374,7 @@ export function diagnose(target: string, probes: Probes = defaultProbes): Doctor
     ];
   }
   const checks: DoctorCheck[] = [
-    { name: "installation", verdict: "ok", detail: `Arcane ${manifest.arcane_version}, ${manifest.profiles.join(" + ")}` },
+    { name: "installation", verdict: "ok", detail: `skill-issue ${manifest.arcane_version}, ${manifest.profiles.join(" + ")}` },
   ];
   if (manifest.previous_source_version) {
     checks.push({
@@ -399,7 +399,7 @@ const ICONS: Record<Verdict, string> = { ok: chalk.green("✓"), warn: chalk.yel
 export async function doctorCommand(opts: { target?: string } = {}): Promise<void> {
   const target = path.resolve(opts.target ?? process.cwd());
   const checks = diagnose(target);
-  console.log(chalk.bold(`\n=== Arcane Doctor: ${target} ===\n`));
+  console.log(chalk.bold(`\n=== skill-issue Doctor: ${target} ===\n`));
   for (const check of checks) {
     console.log(`  ${ICONS[check.verdict]} ${chalk.bold(check.name)}: ${check.detail}`);
     if (check.fix && check.verdict !== "ok") console.log(chalk.dim(`      fix: ${check.fix}`));

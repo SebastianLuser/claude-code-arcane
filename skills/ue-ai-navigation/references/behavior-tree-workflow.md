@@ -1,6 +1,6 @@
 # Behavior Trees — Editor-Side Workflow
 
-> Adapted from the `unreal-behavior-trees` skill in [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (Apache-2.0). Cross-skill references were remapped to Arcane slash commands.
+> Adapted from the `unreal-behavior-trees` skill in [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (Apache-2.0). Cross-skill references were remapped to Not a Skill Issue slash commands.
 
 Author NPC decision-making in UE5 with Behavior Trees driven by a Blackboard: structure the
 tree with composites, gate branches with decorators, keep state current with services, and run

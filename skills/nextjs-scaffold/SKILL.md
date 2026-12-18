@@ -73,4 +73,4 @@ Clean `npm run build` + `npx next lint`. Review against the `nextjs-code` and `r
 
 ---
 
-_Inspired by `nextjs-shadcn` from [laguagu/claude-code-nextjs-skills](https://github.com/laguagu/claude-code-nextjs-skills). Adapted to the Arcane format._
+_Inspired by `nextjs-shadcn` from [laguagu/claude-code-nextjs-skills](https://github.com/laguagu/claude-code-nextjs-skills). Adapted to the Not a Skill Issue format._

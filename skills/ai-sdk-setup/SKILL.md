@@ -79,4 +79,4 @@ Test the endpoint with real streaming, verify error/abort handling and that the 
 
 ---
 
-_Inspired by the AI SDK skills in [laguagu/claude-code-nextjs-skills](https://github.com/laguagu/claude-code-nextjs-skills). Adapted to the Arcane format and to Claude models. Verify the API/SDK against the `claude-api` skill._
+_Inspired by the AI SDK skills in [laguagu/claude-code-nextjs-skills](https://github.com/laguagu/claude-code-nextjs-skills). Adapted to the Not a Skill Issue format and to Claude models. Verify the API/SDK against the `claude-api` skill._

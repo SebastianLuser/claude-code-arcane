@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { ArcaneManifest, MergedProfile } from "./types.js";
+import type { SkillIssueManifest, MergedProfile } from "./types.js";
 import { ensureDir, fileExists, readJsonSync, writeJsonSync, getPackageVersion } from "./utils.js";
 import type { ContentHashes } from "./content-hash.js";
 import { CLAUDE, configDir, type AgentTarget } from "./targets/index.js";
@@ -9,17 +9,17 @@ export function manifestPath(target: string, agent: AgentTarget = CLAUDE): strin
   return existingName(configDir(target, agent), NAMES.manifest, LEGACY_NAMES.manifest);
 }
 
-export function writeManifestFile(target: string, manifest: ArcaneManifest, agent: AgentTarget = CLAUDE): void {
+export function writeManifestFile(target: string, manifest: SkillIssueManifest, agent: AgentTarget = CLAUDE): void {
   const dir = configDir(target, agent);
   ensureDir(dir);
   writeJsonSync(path.join(dir, NAMES.manifest), manifest);
   dropLegacy(dir, LEGACY_NAMES.manifest);
 }
 
-export function readManifest(target: string, agent: AgentTarget = CLAUDE): ArcaneManifest | null {
+export function readManifest(target: string, agent: AgentTarget = CLAUDE): SkillIssueManifest | null {
   const p = manifestPath(target, agent);
   if (!fileExists(p)) return null;
-  return readJsonSync<ArcaneManifest>(p);
+  return readJsonSync<SkillIssueManifest>(p);
 }
 
 export interface WriteManifestOptions {
@@ -55,7 +55,7 @@ export function writeManifest(
   }
 
   const version = getPackageVersion();
-  const manifest: ArcaneManifest = {
+  const manifest: SkillIssueManifest = {
     arcane_version: version,
     cli: "npm",
     profile_command: profileCommand,
@@ -90,7 +90,7 @@ export function writeManifest(
 
 export function updateManifestFields(
   target: string,
-  updates: Partial<ArcaneManifest>,
+  updates: Partial<SkillIssueManifest>,
   agent: AgentTarget = CLAUDE,
 ): void {
   const manifest = readManifest(target, agent);

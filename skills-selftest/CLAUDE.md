@@ -1,6 +1,6 @@
 # Skills Selftest — Claude Instructions
 
-This folder is the QA layer for the Claude Code Arcane skill/agent framework.
+This folder is the QA layer for the Not a Skill Issue skill/agent framework.
 Self-contained and separate from any project the user is building.
 
 **This is not about testing user code.** It's about verifying that the skills
@@ -13,7 +13,7 @@ backend-architect, etc.) themselves behave per their documented contract.
 
 | File | Purpose |
 |------|---------|
-| `catalog.yaml` | Master registry for all Arcane skills and agents. Contains category, spec path, last-test tracking. **Always read this first** when running any test command. |
+| `catalog.yaml` | Master registry for all Not a Skill Issue skills and agents. Contains category, spec path, last-test tracking. **Always read this first** when running any test command. |
 | `quality-rubric.md` | Category-specific pass/fail metrics. Read the matching `###` section when running `/skill-test category`. |
 | `skills/[category]/[name].md` | Behavioral spec for a skill — 5 test cases + protocol compliance assertions. |
 | `agents/[tier]/[name].md` | Behavioral spec for an agent — 5 test cases + protocol compliance assertions. |
@@ -74,5 +74,5 @@ Treat spec failures as "this needs investigation," not "the skill is definitivel
 ## This folder is deletable
 
 Nothing in `.claude/` imports from here. Deleting this folder has no effect on the
-Arcane skills or agents themselves. `/skill-test` and `/skill-improve` will report
+Not a Skill Issue skills or agents themselves. `/skill-test` and `/skill-improve` will report
 that `catalog.yaml` is missing and guide the user to initialize it.

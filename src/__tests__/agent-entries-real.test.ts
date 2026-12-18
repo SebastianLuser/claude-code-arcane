@@ -20,7 +20,7 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."
 let tmp: string | null = null;
 
 function target(): string {
-  tmp = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-real-"));
+  tmp = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-real-"));
   return path.join(tmp, ".claude");
 }
 

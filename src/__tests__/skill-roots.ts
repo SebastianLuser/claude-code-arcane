@@ -8,7 +8,7 @@ export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url
 export const SHIPPED_SKILLS = path.join(REPO_ROOT, "skills");
 
 /**
- * Skills for whoever works on Arcane itself. npm never publishes `maintainers/`, and no
+ * Skills for whoever works on skill-issue itself. npm never publishes `maintainers/`, and no
  * profile installs them; the repo's own `.claude/skills/` mirrors them for contributors.
  */
 export const MAINTAINER_SKILLS = path.join(REPO_ROOT, "maintainers", "skills");

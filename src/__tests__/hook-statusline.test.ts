@@ -18,7 +18,7 @@ const sl = (await import(pathToFileURL(path.join(HOOKS, "statusline.mjs")).href)
 
 let project: string;
 beforeEach(() => {
-  project = fs.mkdtempSync(path.join(os.tmpdir(), "arcane statusline "));
+  project = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue statusline "));
 });
 afterEach(() => fs.rmSync(project, { recursive: true, force: true }));
 

@@ -2,9 +2,9 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-# Claude Code Arcane
+# Not a Skill Issue
 
-Configuration repo: skills, agents, hooks and rules for Claude Code. Installed with `npx claude-code-arcane install <profile>`.
+Configuration repo: skills, agents, hooks and rules for Claude Code. Installed with `npx not-a-skill-issue install <profile>`.
 
 Almost the whole repo is **content** (Markdown + Bash + Python) that is copied into the `.claude/` of the user's project. `src/` is the TypeScript installer that decides what to copy — the only code with a build and a typecheck.
 
@@ -25,16 +25,16 @@ for f in hooks/*.mjs skills/*/scripts/*.mjs; do node --check "$f"; done   # lint
 Try the CLI by hand **always isolated**:
 
 ```bash
-SKILL_ISSUE_SOURCE=bundled SKILL_ISSUE_HOME=/tmp/arcane-test node dist/cli.js install backend-typescript --target /tmp/proj --dry-run
+SKILL_ISSUE_SOURCE=bundled SKILL_ISSUE_HOME=/tmp/skill-issue-test node dist/cli.js install backend-typescript --target /tmp/proj --dry-run
 ```
 
-`SKILL_ISSUE_SOURCE=bundled` uses the working tree instead of downloading content from GitHub. `SKILL_ISSUE_HOME` redirects `~/.skill-issue`: that is where the **registry** (`installations.json`) lives, and `arcane update` without `--here` rewrites **every** installation registered on the machine. Without isolation, a test or a manual try deploys the working tree over real repos. `vitest.config.ts` pins `ARCANE_SOURCE` and `ARCANE_HOME`, the old names the code still reads, for the suite — do not remove that.
+`SKILL_ISSUE_SOURCE=bundled` uses the working tree instead of downloading content from GitHub. `SKILL_ISSUE_HOME` redirects `~/.skill-issue`: that is where the **registry** (`installations.json`) lives, and `skill-issue update` without `--here` rewrites **every** installation registered on the machine. Without isolation, a test or a manual try deploys the working tree over real repos. `vitest.config.ts` pins `SKILL_ISSUE_SOURCE` and `SKILL_ISSUE_HOME`, the old names the code still reads, for the suite — do not remove that.
 
 ## Architecture
 
 **Content source** (`content-source.ts`, `cache.ts`): content does not necessarily come from the working tree. `resolveContentSource()` picks `bundled` (local npm package), `github` (tarball of main, cached in `~/.skill-issue/cache/<version>`) or `cache`, in that fallback order. `remove` and `update` use `resolveContentSourceForVersion()` to read the definitions of the **installed version**: if a profile grew since then, resolving "auto" would delete the wrong set. `update --to` resolves through `resolveContentSourceAt()`, which never falls back, and keeps what it downloads in `~/.skill-issue/versions/`: `cache/` holds heads of main only, because its newest entry is the offline fallback.
 
-**Profiles** (`profiles/*.yaml` → `profiles.ts`): declarative, all equal (no base/addon), combined with `+`, `core.yaml` always loaded first. `mergeProfiles()` dedupes skills, rules, agents and permissions. **Nothing is installed unless some profile lists it.** Renaming a profile needs a `PROFILE_RENAMES` entry and a bridge file under the old name (`renamed_to:`): `arcane update` downloads content from `main` but runs with the already installed CLI code, and a CLI older than the rename only finds the old name; without the bridge it sends that profile's skills to the trash.
+**Profiles** (`profiles/*.yaml` → `profiles.ts`): declarative, all equal (no base/addon), combined with `+`, `core.yaml` always loaded first. `mergeProfiles()` dedupes skills, rules, agents and permissions. **Nothing is installed unless some profile lists it.** Renaming a profile needs a `PROFILE_RENAMES` entry and a bridge file under the old name (`renamed_to:`): `skill-issue update` downloads content from `main` but runs with the already installed CLI code, and a CLI older than the rename only finds the old name; without the bridge it sends that profile's skills to the trash.
 
 **Installer** (`installer.ts`): copies `skills/ rules/ agents/ hooks/ output-styles/` into the target's `.claude/` (after a backup to `.claude.bak/`), and from `docs/` only what something installed names as `.claude/docs/<path>` (`referencedDocs()` in `content-hash.ts`; the rest stays in the repo); writes `settings.json` (permissions + hooks + statusline) and `skill-issue-manifest.json` with the `content_hashes` of what it installed.
 

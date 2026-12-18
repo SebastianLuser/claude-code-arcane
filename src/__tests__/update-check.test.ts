@@ -60,7 +60,7 @@ describe("compareSemver", () => {
 });
 
 /**
- * One cache file serves every project on the machine. After `arcane update`
+ * One cache file serves every project on the machine. After `skill-issue update`
  * moved a project to the latest SHA, the cache written before the update (or in
  * another project) kept printing "content update: 2.5.0 → <sha>" for 4 hours.
  */

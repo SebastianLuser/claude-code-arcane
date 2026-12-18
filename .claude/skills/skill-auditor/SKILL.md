@@ -8,7 +8,7 @@ allowed-tools: Read, Write, Edit, Bash, Glob, Grep
 ---
 # /skill-auditor -- Audit & Fix Skills
 
-Scan skills for compliance with Arcane standards, grade them A-F, and auto-fix issues.
+Scan skills for compliance with Not a Skill Issue standards, grade them A-F, and auto-fix issues.
 
 ## Modes
 

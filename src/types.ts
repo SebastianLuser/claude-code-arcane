@@ -40,7 +40,7 @@ export interface MergedProfile {
   permissions: { allow: string[]; deny: string[] };
 }
 
-export interface ArcaneManifest {
+export interface SkillIssueManifest {
   arcane_version: string;
   cli: "npm";
   profile_command: string;

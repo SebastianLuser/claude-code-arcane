@@ -576,7 +576,7 @@ describe("profileReport", () => {
   let root: string;
 
   beforeEach(() => {
-    root = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-portability-"));
+    root = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-portability-"));
     const write = (rel: string, text: string) => {
       fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
       fs.writeFileSync(path.join(root, rel), text);
@@ -953,11 +953,11 @@ describe("the portability command", () => {
   beforeEach(() => {
     logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    originalHome = process.env.ARCANE_HOME;
+    originalHome = process.env.SKILL_ISSUE_HOME;
     originalCwd = process.cwd();
-    home = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-portability-home-"));
-    cwd = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-portability-cwd-"));
-    process.env.ARCANE_HOME = home;
+    home = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-portability-home-"));
+    cwd = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-portability-cwd-"));
+    process.env.SKILL_ISSUE_HOME = home;
     process.chdir(cwd);
   });
 
@@ -966,8 +966,8 @@ describe("the portability command", () => {
     errorSpy.mockRestore();
     process.chdir(originalCwd);
     process.exitCode = 0;
-    if (originalHome === undefined) delete process.env.ARCANE_HOME;
-    else process.env.ARCANE_HOME = originalHome;
+    if (originalHome === undefined) delete process.env.SKILL_ISSUE_HOME;
+    else process.env.SKILL_ISSUE_HOME = originalHome;
     for (const dir of [home, cwd]) fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
   });
 
@@ -1024,8 +1024,8 @@ describe("the portability command", () => {
   it("should read the content next to the CLI when no source is named", async () => {
     // Arrange: the suite pins the source; without the pin the command must still stay off the network
     const { portabilityCommand } = await import("../commands/portability.js");
-    const pinned = process.env.ARCANE_SOURCE;
-    delete process.env.ARCANE_SOURCE;
+    const pinned = process.env.SKILL_ISSUE_SOURCE;
+    delete process.env.SKILL_ISSUE_SOURCE;
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("offline"));
 
     // Act
@@ -1034,7 +1034,7 @@ describe("the portability command", () => {
       await portabilityCommand(["core"]);
     } finally {
       requests = fetchSpy.mock.calls.length;
-      process.env.ARCANE_SOURCE = pinned;
+      process.env.SKILL_ISSUE_SOURCE = pinned;
       fetchSpy.mockRestore();
     }
 
@@ -1151,7 +1151,7 @@ describe("the command line", () => {
   });
 
   async function help(...args: string[]): Promise<string> {
-    process.argv = ["node", "arcane", ...args, "--help"];
+    process.argv = ["node", "skill-issue", ...args, "--help"];
     try {
       await import("../cli.js");
     } catch {

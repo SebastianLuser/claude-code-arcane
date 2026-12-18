@@ -9,7 +9,7 @@ const mockDefaultWorktreePath = vi.fn();
 const mockDetectPackageManager = vi.fn();
 const mockExecSync = vi.fn();
 const mockExecFileSync = vi.fn();
-const mockFindMainArcaneInstall = vi.fn(() => false);
+const mockFindMainInstall = vi.fn(() => false);
 
 vi.mock("../worktree.js", () => ({
   getWorktreeInfo: mockGetWorktreeInfo,
@@ -17,7 +17,7 @@ vi.mock("../worktree.js", () => ({
   checkBranchExists: vi.fn(() => false),
   defaultWorktreePath: mockDefaultWorktreePath,
   detectPackageManager: mockDetectPackageManager,
-  findMainArcaneInstall: mockFindMainArcaneInstall,
+  findMainInstall: mockFindMainInstall,
   linkOrCopyDir: vi.fn(() => "copied"),
 }));
 
@@ -28,7 +28,7 @@ vi.mock("node:child_process", () => ({
 
 function makeTmpDir(): string {
   return fs.mkdtempSync(
-    path.join(os.tmpdir(), "arcane-wtcmd-test-"),
+    path.join(os.tmpdir(), "skill-issue-wtcmd-test-"),
   );
 }
 
@@ -60,8 +60,8 @@ describe("worktreeCommand", () => {
     mockDetectPackageManager.mockReset();
     mockExecSync.mockReset();
     mockExecFileSync.mockReset();
-    mockFindMainArcaneInstall.mockReset();
-    mockFindMainArcaneInstall.mockReturnValue(false);
+    mockFindMainInstall.mockReset();
+    mockFindMainInstall.mockReturnValue(false);
     vi.resetModules();
   });
 
@@ -190,7 +190,7 @@ describe("worktreeCommand", () => {
     expect(output).toContain("Failed to create worktree");
   });
 
-  it("should create worktree and install arcane with explicit profile", async () => {
+  it("should create worktree and install skill-issue with explicit profile", async () => {
     const worktreePath = path.join(tmpDir, "new-wt");
 
     mockGetWorktreeInfo.mockReturnValue({
@@ -476,7 +476,7 @@ describe("worktreeCommand", () => {
     const worktreePath = path.join(tmpDir, "new-wt");
     // process.cwd() is a subdirectory of the other worktree.
     mockGetWorktreeInfo.mockReturnValue({ isWorktree: true, mainWorktreePath: main, toplevel: other });
-    mockFindMainArcaneInstall.mockImplementation(((p: string) => p === main) as never);
+    mockFindMainInstall.mockImplementation(((p: string) => p === main) as never);
     mockDefaultWorktreePath.mockReturnValue(worktreePath);
     mockCreateGitWorktree.mockImplementation((_root: string, wtPath: string) => {
       fs.mkdirSync(wtPath, { recursive: true });

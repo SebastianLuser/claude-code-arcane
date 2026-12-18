@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { getPackageRoot, getPackageVersion } from "./utils.js";
 import { envVar } from "./names.js";
 
-const PACKAGE_NAME = "claude-code-arcane";
+const PACKAGE_NAME = "not-a-skill-issue";
 
 export interface SelfUpdateOptions {
   quiet?: boolean;
@@ -55,19 +55,19 @@ export function isGloballyInstalled(globalRoot: string | null = null): boolean {
 /**
  * How to spell the CLI in a message the user is meant to type back.
  *
- * `arcane` is the bin name, so it is only on PATH after `npm i -g`. Every notice
+ * `skill-issue` is the bin name, so it is only on PATH after `npm i -g`. Every notice
  * used to hardcode it, which is fine on the machine that wrote them and useless
  * everywhere else: the README installs with `npx`, so a first-time user who
- * copies "Run: arcane update" gets `'arcane' is not recognized` and no update.
+ * copies "Run: skill-issue update" gets `'skill-issue' is not recognized` and no update.
  * The npx form works for global installs too — npx resolves the bin to the
  * global one — but showing it to someone who already has it is noise.
  */
 export function cliInvocation(): string {
-  return isGloballyInstalled() ? "arcane" : `npx ${PACKAGE_NAME}`;
+  return isGloballyInstalled() ? "skill-issue" : `npx ${PACKAGE_NAME}`;
 }
 
 /**
- * Update the globally-installed Arcane npm package to the latest version.
+ * Update the globally-installed skill-issue npm package to the latest version.
  *
  * Skips automatically (returning a reason) when: explicitly disabled, running
  * under tests (VITEST) or a pinned content source (ARCANE_SOURCE), or when not

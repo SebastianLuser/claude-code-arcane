@@ -57,7 +57,7 @@ import urllib.request
 
 from posting_guard import check, guard
 
-UA = "Mozilla/5.0 (compatible; claude-code-arcane/freelance-scan; +https://github.com/SebastianLuser/claude-code-arcane)"
+UA = "Mozilla/5.0 (compatible; not-a-skill-issue/freelance-scan; +https://github.com/SebastianLuser/claude-code-arcane)"
 TIMEOUT = 30
 MAX_RETRIES = 3
 RETRY_SLEEP = 2

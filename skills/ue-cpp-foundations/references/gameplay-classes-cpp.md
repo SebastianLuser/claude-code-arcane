@@ -1,6 +1,6 @@
 # Gameplay Classes in C++ — Editor-Side Workflow
 
-> Adapted from the `unreal-cpp-gameplay` skill in [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (Apache-2.0). Cross-skill references were remapped to Arcane slash commands.
+> Adapted from the `unreal-cpp-gameplay` skill in [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (Apache-2.0). Cross-skill references were remapped to Not a Skill Issue slash commands.
 
 Write correct UE5 gameplay C++: the reflection macros that connect C++ to the editor and
 Blueprints, the Gameplay Framework class roles, and module dependencies. Targets **UE 5.8**.

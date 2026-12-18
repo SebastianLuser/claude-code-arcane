@@ -67,4 +67,4 @@ If the whole checklist passes → code is **COMPLIANT**. Before writing signific
 
 ---
 
-_Adapted from [kadajett/agent-nestjs-skills](https://github.com/kadajett/agent-nestjs-skills). The original repo compiles atomic rules (`rules/*.md`) into an `AGENTS.md` via a build script; here it was reorganized into Arcane's skill+references format._
+_Adapted from [kadajett/agent-nestjs-skills](https://github.com/kadajett/agent-nestjs-skills). The original repo compiles atomic rules (`rules/*.md`) into an `AGENTS.md` via a build script; here it was reorganized into Not a Skill Issue's skill+references format._

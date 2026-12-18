@@ -78,4 +78,4 @@ Validate the structured data with Google's Rich Results Test and the meta tags w
 
 ---
 
-_Inspired by the SEO skills in [laguagu/claude-code-nextjs-skills](https://github.com/laguagu/claude-code-nextjs-skills). Adapted to the Arcane format. Related: the `ai-seo` skill._
+_Inspired by the SEO skills in [laguagu/claude-code-nextjs-skills](https://github.com/laguagu/claude-code-nextjs-skills). Adapted to the Not a Skill Issue format. Related: the `ai-seo` skill._

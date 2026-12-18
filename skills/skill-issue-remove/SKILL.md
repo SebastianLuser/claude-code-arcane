@@ -1,6 +1,6 @@
 ---
 name: skill-issue-remove
-description: "Remove skills, profiles, or agents from the current Arcane installation."
+description: "Remove skills, profiles, or agents from the current Not a Skill Issue installation."
 category: "skill-issue"
 argument-hint: "<skill|+profile> [item2] ..."
 user-invocable: true
@@ -8,7 +8,7 @@ allowed-tools: Read, Write, Edit, Bash
 ---
 # /skill-issue-remove — Remove skills, profiles or agents
 
-Remove items from the current Arcane installation. Supports individual skills, entire profiles (with `+` prefix), or specific agent directories.
+Remove items from the current Not a Skill Issue installation. Supports individual skills, entire profiles (with `+` prefix), or specific agent directories.
 
 ## Arguments
 

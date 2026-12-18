@@ -29,7 +29,7 @@ import {
 import { resolveContentSource } from "../content-source.js";
 import { computeContentHashes } from "../content-hash.js";
 import { configDir } from "../targets/index.js";
-import type { ArcaneManifest } from "../types.js";
+import type { SkillIssueManifest } from "../types.js";
 
 type AddResult = "added" | "skipped" | "not-found";
 
@@ -42,7 +42,7 @@ export async function addCommand(items: string[] = []): Promise<void> {
   if (!manifest) {
     console.error(
       chalk.red(
-        "No skill-issue-manifest.json found. Run `npx claude-code-arcane install` first.",
+        "No skill-issue-manifest.json found. Run `npx not-a-skill-issue install` first.",
       ),
     );
     process.exit(1);
@@ -198,8 +198,8 @@ export async function addCommand(items: string[] = []): Promise<void> {
  * Persist what `add` just installed, touching only the fields it changed.
  *
  * It used to call writeManifest(), which rebuilds the file from a MergedProfile and keeps
- * nothing that is not in one - `content_hashes` included. So a single `arcane add` erased
- * the update plan's memory of what Arcane had installed: locally edited skills lost the
+ * nothing that is not in one - `content_hashes` included. So a single `skill-issue add` erased
+ * the update plan's memory of what skill-issue had installed: locally edited skills lost the
  * skip-customized protection that needs a manifest hash to detect, and `installed_at`,
  * `source_version` and the worktree block were rewritten as a side effect of adding one
  * skill.
@@ -214,10 +214,10 @@ export async function addCommand(items: string[] = []): Promise<void> {
 function persistAdditions(
   target: string,
   claudeDir: string,
-  manifest: ArcaneManifest,
+  manifest: SkillIssueManifest,
   addedItems: { skills: string[]; rules: string[]; agents: string[] },
 ): void {
-  const updates: Partial<ArcaneManifest> = {
+  const updates: Partial<SkillIssueManifest> = {
     profiles: manifest.profiles,
     profile_command: manifest.profile_command,
     installed_skills: manifest.installed_skills,
@@ -280,10 +280,10 @@ function printCatalog(
     console.log();
   }
   console.log(
-    chalk.dim(`  Plus ${skills.length} individual skills — see \`arcane list\`.`),
+    chalk.dim(`  Plus ${skills.length} individual skills — see \`skill-issue list\`.`),
   );
   console.log(
-    chalk.dim("  Usage: npx claude-code-arcane add +testing docker-setup\n"),
+    chalk.dim("  Usage: npx not-a-skill-issue add +testing docker-setup\n"),
   );
 }
 

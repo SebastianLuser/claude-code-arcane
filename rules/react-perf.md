@@ -56,4 +56,4 @@ Re-render, rendering and JS micro-optimization rules for React. Ordered by impac
 
 ---
 
-_Derived from [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) (react-best-practices, MIT). Condensed to the Arcane format._
+_Derived from [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) (react-best-practices, MIT). Condensed to the Not a Skill Issue format._

@@ -10,7 +10,7 @@ import {
 } from "../content-hash.js";
 
 function makeTmpDir(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), "arcane-hash-test-"));
+  return fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-hash-test-"));
 }
 
 /**

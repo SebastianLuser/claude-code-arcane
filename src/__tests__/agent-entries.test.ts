@@ -32,7 +32,7 @@ function writeAgent(division: string, name: string): void {
 }
 
 beforeEach(() => {
-  root = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-entries-"));
+  root = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-entries-"));
   claudeDir = path.join(root, "target", ".claude");
   writeAgent("game", "qa-lead");
   writeAgent("game", "unity-specialist");

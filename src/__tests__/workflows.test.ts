@@ -51,7 +51,7 @@ describe("workflow profiles", () => {
 describe("mergeProfiles with workflows", () => {
   let dir: string;
   beforeEach(() => {
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-wf-profiles-"));
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-wf-profiles-"));
     fs.writeFileSync(path.join(dir, "core.yaml"), "name: core\n");
   });
   afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
@@ -80,7 +80,7 @@ describe("commands with workflows", () => {
   const quiet: Array<ReturnType<typeof vi.spyOn>> = [];
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-wf-cmd-"));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-wf-cmd-"));
     cwdSpy = vi.spyOn(process, "cwd").mockReturnValue(tmpDir);
     for (const method of ["log", "warn", "error"] as const) quiet.push(vi.spyOn(console, method).mockImplementation(() => {}));
   });

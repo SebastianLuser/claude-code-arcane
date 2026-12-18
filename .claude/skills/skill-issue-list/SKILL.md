@@ -1,6 +1,6 @@
 ---
 name: skill-issue-list
-description: "List all available Arcane profiles and skills from the source repo, marking installed ones."
+description: "List all available Not a Skill Issue profiles and skills from the source repo, marking installed ones."
 argument-hint: ""
 category: "skill-issue"
 user-invocable: true
@@ -8,12 +8,12 @@ allowed-tools: Read, Bash, Glob, Grep
 ---
 # /skill-issue-list — List available profiles and skills
 
-List all profiles and skills available in the Arcane source repo, so you can see what's available to add.
+List all profiles and skills available in the Not a Skill Issue source repo, so you can see what's available to add.
 
 ## Steps
 
-1. Read `.claude/skill-issue-manifest.json` (`.claude/arcane-manifest.json` in an install made before the rename) to find the `source` path (Arcane repo location)
-2. If no manifest, ask the user for the Arcane repo path
+1. Read `.claude/skill-issue-manifest.json` (`.claude/arcane-manifest.json` in an install made before the rename) to find the `source` path (Not a Skill Issue repo location)
+2. If no manifest, ask the user for the Not a Skill Issue repo path
 3. From the source repo, list:
    - **Profiles** from `profiles/*.yaml`, skipping bridge files (those with a `renamed_to` field), grouped by their `category` field (backend, frontend, mobile, gamedev, platform, management, business, personal, utilities)
    - **All skills** in `skills/` directory, grouped by category from SKILL.md frontmatter

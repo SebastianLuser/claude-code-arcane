@@ -72,4 +72,4 @@ app.enableVersioning({ type: VersioningType.URI });
 
 ---
 
-_Inspired by the NestJS skills from [kadajett/agent-nestjs-skills](https://github.com/kadajett/agent-nestjs-skills) and [giuseppe-trisciuoglio/developer-kit](https://github.com/giuseppe-trisciuoglio/developer-kit). Adapted to the Arcane format._
+_Inspired by the NestJS skills from [kadajett/agent-nestjs-skills](https://github.com/kadajett/agent-nestjs-skills) and [giuseppe-trisciuoglio/developer-kit](https://github.com/giuseppe-trisciuoglio/developer-kit). Adapted to the Not a Skill Issue format._

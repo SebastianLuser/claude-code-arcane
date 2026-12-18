@@ -4,9 +4,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 /**
- * The docs told 133 different times to run `npx arcane install ...`. npx
+ * The docs told 133 different times to run `npx skill-issue install ...`. npx
  * resolves the *package* name, and this package is published as
- * claude-code-arcane; `arcane` on npm is an unrelated MVC framework whose bin is
+ * not-a-skill-issue; `arcane` on npm is an unrelated MVC framework whose bin is
  * called `arce`, so the documented command downloaded a stranger's package and
  * then failed with "could not determine executable to run".
  *
@@ -70,9 +70,9 @@ describe("documented install command names the published package", () => {
     // Arrange
     const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, "package.json"), "utf-8"));
 
-    // Assert: if this ever changes, every `arcane <cmd>` in the docs is wrong
+    // Assert: if this ever changes, every `skill-issue <cmd>` in the docs is wrong
     // too, which is a much larger edit than the npx form.
-    expect(Object.keys(pkg.bin)).toEqual(["arcane"]);
+    expect(Object.keys(pkg.bin)).toEqual(["skill-issue", "arcane"]);
   });
 });
 
@@ -81,7 +81,7 @@ describe("documented install command names the published package", () => {
  *
  * `arcane` is the bin name, so it only exists on PATH after `npm i -g`. The
  * README installs with npx, so most users never have it — and every update
- * notice hardcoded "Run: arcane update". On the maintainer's machine that reads
+ * notice hardcoded "Run: skill-issue update". On the maintainer's machine that reads
  * fine; a first-time user who copies it gets `'arcane' is not recognized` and
  * gives up on the update. `printUpdateNotice` already guarded the CLI line with
  * isGloballyInstalled() and left the content line bare, which is exactly how
@@ -91,7 +91,7 @@ describe("documented install command names the published package", () => {
  * literal and is the only file allowed to spell it.
  */
 describe("runtime messages do not tell users to run a bin they may not have", () => {
-  // Prose that merely names the command ("the `arcane install` picker") is fine —
+  // Prose that merely names the command ("the `skill-issue install` picker") is fine —
   // only text the user is expected to type back is a problem.
   const TYPE_THIS_BACK =
     /[Rr]un:?\s*[`'"]?arcane\s+(install|update|add|remove|status|list|clean|global|worktree)/;

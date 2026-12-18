@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-04-15
 
-Universal collaboration protocol for agents in Arcane. Applies to software (backend/frontend) as well as game development.
+Universal collaboration protocol for agents in Not a Skill Issue. Applies to software (backend/frontend) as well as game development.
 
 ---
 

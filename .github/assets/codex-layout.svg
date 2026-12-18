@@ -58,7 +58,7 @@
     </g>
     <g font-size="12" fill="#a8e0cf">
       <text x="750" y="168">paths rewritten, fallbacks for Claude Code-only features</text>
-      <text x="750" y="232">always-on rules in an Arcane block, next to your text</text>
+      <text x="750" y="232">always-on rules in a marked block, next to your text</text>
       <text x="750" y="296">one TOML role per agent</text>
     </g>
     <text x="750" y="406" font-size="15" fill="#fff4e0">blocks only (Codex has no ask)</text>

@@ -5,7 +5,7 @@ import os from "node:os";
 import { mergeProfiles } from "../profiles.js";
 import { Installer } from "../installer.js";
 import { getPackageRoot } from "../utils.js";
-import type { ArcaneManifest } from "../types.js";
+import type { SkillIssueManifest } from "../types.js";
 import { computeContentHashes } from "../content-hash.js";
 
 /**
@@ -29,7 +29,7 @@ import { computeContentHashes } from "../content-hash.js";
 const REPO_ROOT = getPackageRoot();
 
 function makeTmpDir(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), "arcane-removals-test-"));
+  return fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-removals-test-"));
 }
 
 function install(tmpDir: string, profile: string): void {
@@ -37,13 +37,13 @@ function install(tmpDir: string, profile: string): void {
   new Installer(merged, { target: tmpDir, dryRun: false, force: false }).run(profile);
 }
 
-function readManifest(tmpDir: string): ArcaneManifest {
+function readManifest(tmpDir: string): SkillIssueManifest {
   return JSON.parse(
     fs.readFileSync(path.join(tmpDir, ".claude", "skill-issue-manifest.json"), "utf-8"),
   );
 }
 
-function writeManifest(tmpDir: string, manifest: ArcaneManifest): void {
+function writeManifest(tmpDir: string, manifest: SkillIssueManifest): void {
   fs.writeFileSync(
     path.join(tmpDir, ".claude", "skill-issue-manifest.json"),
     JSON.stringify(manifest, null, 2) + "\n",
@@ -63,12 +63,12 @@ function writeLocalSkill(tmpDir: string, name: string): string {
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     path.join(dir, "SKILL.md"),
-    `---\nname: ${name}\ndescription: hand-written, never shipped by Arcane\n---\n\nlocal content\n`,
+    `---\nname: ${name}\ndescription: hand-written, never shipped by skill-issue\n---\n\nlocal content\n`,
   );
   return dir;
 }
 
-describe("update never deletes what Arcane did not install", () => {
+describe("update never deletes what skill-issue did not install", () => {
   let tmpDir: string;
   let logSpy: ReturnType<typeof vi.spyOn>;
 
@@ -106,7 +106,7 @@ describe("update never deletes what Arcane did not install", () => {
   it("should not claim the hand-written skill in the manifest it writes", async () => {
     // Arrange: the first update has to survive its own bookkeeping. Recording the
     // whole tree as content_hashes makes the *next* run read the local skill as
-    // Arcane's own and delete it.
+    // skill-issue's own and delete it.
     tmpDir = makeTmpDir();
     install(tmpDir, "testing");
     const local = writeLocalSkill(tmpDir, "mi-skill-local");
@@ -192,7 +192,7 @@ describe("update quarantines what it does remove", () => {
   });
 
   it("should move a dropped skill to .skill-issue-trash instead of deleting it", async () => {
-    // Arrange: a skill Arcane installed (it is in content_hashes) that the source no
+    // Arrange: a skill skill-issue installed (it is in content_hashes) that the source no
     // longer ships - the legitimate removal case. Claiming it in the manifest is what
     // separates it from the hand-written one above.
     tmpDir = makeTmpDir();
@@ -288,7 +288,7 @@ describe("a customization stays customized", () => {
   /**
    * skip-customized protected an edited file for exactly one update. The run that
    * skipped it then recorded its current bytes as the manifest hash - saying "this is
-   * what Arcane installed" about the user's own edit - so the next run compared a
+   * what skill-issue installed" about the user's own edit - so the next run compared a
    * manifest that matched the disk against a source that did not, read that as "the
    * source moved on", and overwrote it. Without a backup: only conflicts get one.
    */

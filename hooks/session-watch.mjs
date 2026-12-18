@@ -38,7 +38,7 @@ const CHECK_TIMEOUT_MS = 90_000;
 const MAX_REPORT_LINES = 25;
 const WINDOWS = process.platform === "win32";
 /** How long the background check waits for the formatting of its turn: past the Stop hook's 120 s timeout. */
-export const FORMAT_WAIT_MS = Number(process.env.ARCANE_FORMAT_WAIT_MS) || 130_000;
+export const FORMAT_WAIT_MS = Number(process.env.SKILL_ISSUE_FORMAT_WAIT_MS) || 130_000;
 /** Both Stop hooks start together; a formatting older than this belongs to another turn. */
 const TURN_SKEW_MS = 10_000;
 
@@ -412,7 +412,7 @@ function main() {
     if (warnings.length) {
       process.stdout.write(JSON.stringify({ hookSpecificOutput: {
         hookEventName: "PostToolUse",
-        additionalContext: "Arcane session watch: " + warnings.join(" "),
+        additionalContext: "Not a Skill Issue session watch: " + warnings.join(" "),
       } }) + "\n");
     }
   } else if (mode === "stop") {

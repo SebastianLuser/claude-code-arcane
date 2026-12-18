@@ -10,14 +10,14 @@ import { copyDirSync, getPackageRoot, getPackageVersion } from "../utils.js";
 import { getCachePath, isCached, storeInCache } from "../cache.js";
 import { versionRef } from "../content-source.js";
 import { diagnose } from "../commands/doctor.js";
-import type { ArcaneManifest } from "../types.js";
+import type { SkillIssueManifest } from "../types.js";
 
 /**
  * `update --to` is the way back from an update that went wrong, so what it must
  * never do is land somewhere other than the version it was asked for, or take a
  * hand-edited file with it.
  *
- * The versions are real cache entries under a throwaway ARCANE_HOME: a slim copy
+ * The versions are real cache entries under a throwaway SKILL_ISSUE_HOME: a slim copy
  * of this repo's content, each with its own mark in one skill. Only the lookups
  * that would reach GitHub are stubbed.
  */
@@ -43,7 +43,7 @@ function makeTmpDir(prefix: string): string {
 
 /** Stores a version in the cache: this repo's content for the testing profile, marked. */
 function cacheVersion(version: string, change: (dir: string) => void = () => {}): void {
-  const dir = makeTmpDir("arcane-to-content-");
+  const dir = makeTmpDir("skill-issue-to-content-");
   for (const name of ["profiles", "rules", "agents", "hooks", "docs", "output-styles", "templates"]) {
     copyDirSync(path.join(REPO_ROOT, name), path.join(dir, name));
   }
@@ -57,12 +57,12 @@ function cacheVersion(version: string, change: (dir: string) => void = () => {})
 }
 
 function install(): string {
-  const target = makeTmpDir("arcane-to-install-");
+  const target = makeTmpDir("skill-issue-to-install-");
   new Installer(PROFILE, { target, dryRun: false, force: false }).run("testing");
   return target;
 }
 
-function manifestOf(target: string): ArcaneManifest {
+function manifestOf(target: string): SkillIssueManifest {
   return JSON.parse(fs.readFileSync(path.join(target, ".claude", "skill-issue-manifest.json"), "utf-8"));
 }
 
@@ -92,9 +92,9 @@ describe("update --to", { timeout: 60_000 }, () => {
   const cleanup: string[] = [];
 
   beforeAll(() => {
-    originalHome = process.env.ARCANE_HOME;
-    home = makeTmpDir("arcane-to-home-");
-    process.env.ARCANE_HOME = home;
+    originalHome = process.env.SKILL_ISSUE_HOME;
+    home = makeTmpDir("skill-issue-to-home-");
+    process.env.SKILL_ISSUE_HOME = home;
 
     cacheVersion(A);
     cacheVersion(B, (dir) => {
@@ -106,8 +106,8 @@ describe("update --to", { timeout: 60_000 }, () => {
   });
 
   afterAll(() => {
-    if (originalHome === undefined) delete process.env.ARCANE_HOME;
-    else process.env.ARCANE_HOME = originalHome;
+    if (originalHome === undefined) delete process.env.SKILL_ISSUE_HOME;
+    else process.env.SKILL_ISSUE_HOME = originalHome;
     fs.rmSync(home, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
   });
 
@@ -132,7 +132,7 @@ describe("update --to", { timeout: 60_000 }, () => {
     return logSpy.mock.calls.map((c: unknown[]) => String(c[0])).join("\n");
   }
 
-  /** `arcane update --here <opts>` run from inside `target`. */
+  /** `skill-issue update --here <opts>` run from inside `target`. */
   async function updateHere(
     target: string,
     opts: { to?: string; quiet?: boolean; dryRun?: boolean } = {},
@@ -308,7 +308,7 @@ describe("update --to", { timeout: 60_000 }, () => {
     const { registerInstallation } = await import("../registry.js");
     registerInstallation(first);
     registerInstallation(second);
-    const elsewhere = makeTmpDir("arcane-to-cwd-");
+    const elsewhere = makeTmpDir("skill-issue-to-cwd-");
     cleanup.push(elsewhere);
     process.chdir(elsewhere);
     const { updateCommand } = await import("../commands/update.js");
@@ -341,7 +341,7 @@ describe("update --to", { timeout: 60_000 }, () => {
   });
 
   it("should still update the npm package when no version is asked for", async () => {
-    const elsewhere = makeTmpDir("arcane-to-cwd-");
+    const elsewhere = makeTmpDir("skill-issue-to-cwd-");
     cleanup.push(elsewhere);
     process.chdir(elsewhere);
     const { updateCommand } = await import("../commands/update.js");
@@ -372,19 +372,19 @@ describe("versions fetched by name", () => {
   const cleanup: string[] = [];
 
   beforeEach(() => {
-    originalHome = process.env.ARCANE_HOME;
-    originalSource = process.env.ARCANE_SOURCE;
-    home = makeTmpDir("arcane-to-named-");
+    originalHome = process.env.SKILL_ISSUE_HOME;
+    originalSource = process.env.SKILL_ISSUE_SOURCE;
+    home = makeTmpDir("skill-issue-to-named-");
     cleanup.push(home);
-    process.env.ARCANE_HOME = home;
-    delete process.env.ARCANE_SOURCE;
+    process.env.SKILL_ISSUE_HOME = home;
+    delete process.env.SKILL_ISSUE_SOURCE;
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
-    if (originalHome === undefined) delete process.env.ARCANE_HOME;
-    else process.env.ARCANE_HOME = originalHome;
-    if (originalSource !== undefined) process.env.ARCANE_SOURCE = originalSource;
+    if (originalHome === undefined) delete process.env.SKILL_ISSUE_HOME;
+    else process.env.SKILL_ISSUE_HOME = originalHome;
+    if (originalSource !== undefined) process.env.SKILL_ISSUE_SOURCE = originalSource;
     for (const dir of cleanup.splice(0)) {
       fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
     }
@@ -392,7 +392,7 @@ describe("versions fetched by name", () => {
 
   /** The least a folder needs to count as a content root. */
   function contentRoot(): string {
-    const dir = path.join(makeTmpDir("arcane-to-root-"), "content");
+    const dir = path.join(makeTmpDir("skill-issue-to-root-"), "content");
     cleanup.push(path.dirname(dir));
     fs.mkdirSync(path.join(dir, "profiles"), { recursive: true });
     fs.mkdirSync(path.join(dir, "skills", "one"), { recursive: true });

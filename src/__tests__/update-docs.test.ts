@@ -7,13 +7,13 @@ import { mergeProfiles } from "../profiles.js";
 import { Installer } from "../installer.js";
 import { getPackageRoot } from "../utils.js";
 import { referencedDocs } from "../content-hash.js";
-import type { ArcaneManifest } from "../types.js";
+import type { SkillIssueManifest } from "../types.js";
 
 /**
  * docs/ was copied at install and never looked at again: a doc fixed or removed in the
  * source stayed stale in every existing project, including decks that shipped by
  * mistake. `update` now manages .claude/docs/ like the other hashed categories, under
- * the same rule: only what the manifest says Arcane installed is ever removed.
+ * the same rule: only what the manifest says skill-issue installed is ever removed.
  */
 
 const REPO_ROOT = getPackageRoot();
@@ -34,11 +34,11 @@ function manifestPath(tmpDir: string): string {
   return path.join(tmpDir, ".claude", "skill-issue-manifest.json");
 }
 
-function readManifest(tmpDir: string): ArcaneManifest {
+function readManifest(tmpDir: string): SkillIssueManifest {
   return JSON.parse(fs.readFileSync(manifestPath(tmpDir), "utf-8"));
 }
 
-function writeManifest(tmpDir: string, manifest: ArcaneManifest): void {
+function writeManifest(tmpDir: string, manifest: SkillIssueManifest): void {
   fs.writeFileSync(manifestPath(tmpDir), JSON.stringify(manifest, null, 2) + "\n");
 }
 
@@ -74,7 +74,7 @@ describe("update manages .claude/docs/", () => {
 
   beforeEach(() => {
     logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-docs-test-"));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-docs-test-"));
     install(tmpDir);
   });
 
@@ -114,7 +114,7 @@ describe("update manages .claude/docs/", () => {
     expect(fs.existsSync(trashPath(tmpDir, "USER-GUIDE.md"))).toBe(true);
   });
 
-  it("updates a doc Arcane installed and the user never edited", async () => {
+  it("updates a doc skill-issue installed and the user never edited", async () => {
     // Arrange: an older version shipped different text, and that is what is installed.
     const older = "# old coding standards\n";
     writeDoc(tmpDir, DOC, older);
@@ -139,7 +139,7 @@ describe("update manages .claude/docs/", () => {
     expect(fs.readFileSync(docPath(tmpDir, DOC), "utf-8")).toBe("# my own standards\n");
   });
 
-  it("moves a doc Arcane installed and no longer ships to the trash", async () => {
+  it("moves a doc skill-issue installed and no longer ships to the trash", async () => {
     writeDoc(tmpDir, "old-guide.md", "# retired\n");
     const manifest = readManifest(tmpDir);
     manifest.content_hashes!.docs!["old-guide.md"] = sha256("# retired\n");
@@ -171,7 +171,7 @@ describe("update manages .claude/docs/", () => {
       writeManifest(tmpDir, manifest);
     });
 
-    it("removes the docs Arcane retired, and only those", async () => {
+    it("removes the docs skill-issue retired, and only those", async () => {
       writeDoc(tmpDir, "presentations/arcane-overview.pptx", "deck");
       writeDoc(tmpDir, "RELEASE-SETUP.md", "# release\n");
       writeDoc(tmpDir, "team-notes.md", "# ours\n");
@@ -198,7 +198,7 @@ describe("update manages .claude/docs/", () => {
 
   it("leaves docs alone when .claude/docs is a worktree symlink", async () => {
     // Arrange: the main worktree's docs, one of them retired.
-    const main = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-docs-main-"));
+    const main = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-docs-main-"));
     fs.writeFileSync(path.join(main, "old-guide.md"), "# main's copy\n");
     fs.rmSync(path.join(tmpDir, ".claude", "docs"), { recursive: true, force: true });
     fs.symlinkSync(main, path.join(tmpDir, ".claude", "docs"), "junction");
