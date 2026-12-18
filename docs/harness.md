@@ -47,7 +47,7 @@ The maker-checker split is the core of it: whoever did the work does not grade i
 
 ## Workflows and loops
 
-A workflow is a profile with `category: workflow` that other profiles bring through `workflows: [...]`; `mergeProfiles()` loads it after them. Its loops are run by the main session, never by a subagent, and each has a written limit: `code-flow` stops after 2 FAIL reviews, `review-flow` reviews once, `improve-skill-flow` reverts a change that lowers the score. The table and how to write one: [README](../README.md#5-workflows-and-loops).
+A workflow is a profile with `category: workflow` that other profiles bring through `workflows: [...]`; `mergeProfiles()` loads it after them. Its loops are run by the main session, never by a subagent, and each has a written limit: `code-flow` stops after 2 FAIL reviews, `review-flow` reviews once, `improve-skill-flow` reverts a change that lowers the score. The table and how to write one: [User Guide](USER-GUIDE.md#workflows-and-loops).
 
 ## The life of a task
 

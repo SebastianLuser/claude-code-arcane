@@ -2,18 +2,20 @@
 
 ## What is Arcane?
 
-Arcane is a configuration harness for [Claude Code](https://docs.anthropic.com/en/docs/claude-code). It provides a curated library of **454 skills**, **115 agents**, **13 hooks**, and **39 rules** that you selectively deploy into any project. Instead of shipping everything to every project (wasting tokens and degrading performance), you pick a **profile** that matches your stack and only the relevant tools get installed.
+Arcane is a configuration harness for [Claude Code](https://docs.anthropic.com/en/docs/claude-code) and [Codex CLI](https://github.com/openai/codex). It provides a curated library of **454 skills**, **115 agents**, **13 hooks**, and **39 rules** that you selectively deploy into any project. Instead of shipping everything to every project (wasting tokens and degrading performance), you pick a **profile** that matches your stack and only the relevant tools get installed.
 
 ## Table of Contents
 
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [Quick Start](#quick-start)
+- [Codex CLI](#codex-cli)
 - [Commands Reference](#commands-reference)
 - [Profiles](#profiles)
   - [Profile Catalog](#profile-catalog)
   - [Core (always included)](#core-always-included)
 - [Profile Composition](#profile-composition)
+- [Workflows and Loops](#workflows-and-loops)
 - [Adding and Removing Skills](#adding-and-removing-skills)
 - [Worktree Support](#worktree-support)
 - [Global Hooks](#global-hooks)
@@ -21,6 +23,7 @@ Arcane is a configuration harness for [Claude Code](https://docs.anthropic.com/e
 - [What Gets Installed](#what-gets-installed)
 - [Manifest & Tracking](#manifest--tracking)
 - [In-Session Skills](#in-session-skills)
+- [Recommended MCPs](#recommended-mcps)
 - [Troubleshooting](#troubleshooting)
 - [FAQ](#faq)
 
@@ -28,8 +31,8 @@ Arcane is a configuration harness for [Claude Code](https://docs.anthropic.com/e
 
 ## Requirements
 
-- **Node.js 20+**
-- **Claude Code** CLI installed ([installation guide](https://docs.anthropic.com/en/docs/claude-code))
+- **Node.js 20+** and **npm 7+**: `npx` needs npm 7 to resolve the package name to its `arcane` bin
+- **Claude Code** ([installation guide](https://docs.anthropic.com/en/docs/claude-code)) or **Codex CLI** ([repository](https://github.com/openai/codex))
 - The target project directory must already exist
 
 ## Installation
@@ -41,6 +44,15 @@ npx claude-code-arcane install backend-typescript+agile
 ```
 
 That's it. `npx` downloads and runs the latest version automatically.
+
+Bare `arcane` is the *bin* name and only reaches your `PATH` after a global install. If you prefer the shorter form, install it first:
+
+```bash
+npm install -g claude-code-arcane
+arcane install backend-typescript+agile      # same as the npx line above
+```
+
+Do not install from a downloaded copy of this repo: `install` targets the current directory, so running it inside a `claude-code-arcane-*` folder from the Releases page deploys the profile into that folder instead of your project.
 
 ## Quick Start
 
@@ -56,6 +68,26 @@ claude
 ```
 
 Your project now has skills, agents, hooks, rules, and permissions tailored for your stack.
+
+---
+
+## Codex CLI
+
+![Where each part goes in Claude Code and in Codex CLI](https://raw.githubusercontent.com/SebastianLuser/claude-code-arcane/main/.github/assets/codex-layout.svg)
+
+Since 4.0.0 the same profiles install for [Codex CLI](https://github.com/openai/codex). Add `--agent codex` to `install`:
+
+```bash
+npx claude-code-arcane install backend-typescript+agile --agent codex
+```
+
+- **Skills** go to `.agents/skills/`, where Codex reads them. Paths to `.claude/` and `CLAUDE.md` are rewritten. Where a skill relies on something only Claude Code has (asking with options, subagents, `$ARGUMENTS`, `` !`command` ``), it says what to do without it.
+- **Rules** that are always on go into a marked block of `AGENTS.md` (`<!-- arcane:start -->` … `<!-- arcane:end -->`); your own text in that file stays. Rules scoped with `paths:` are left out: Codex has no equivalent.
+- **Agents** become TOML roles in `.codex/agents/<division>/`, and **docs** go to `.codex/docs/`.
+- **The guard** is wired into `.codex/hooks.json`, next to your own hooks. Codex runs project hooks only after you trust them in `/hooks`. A Codex hook cannot ask, so where Claude Code would ask you first, the guard blocks the call and tells the model to ask you.
+- **Not for Codex yet:** session hooks (session watch, compaction, session log), permissions, status line and output style.
+
+`update`, `remove`, `doctor` and `clean` handle a Codex install, alone or next to a Claude Code one in the same project. `add`, `status` and `worktree` work on the Claude Code install only, for now.
 
 ---
 
@@ -82,7 +114,12 @@ npx claude-code-arcane install unity-dev --dry-run
 
 # Force overwrite without backup
 npx claude-code-arcane install unity-dev --force
+
+# Install for Codex CLI instead of Claude Code
+npx claude-code-arcane install backend-typescript --agent codex
 ```
+
+The picker detects Unity, Unreal, Flutter, Go, NestJS, Next.js, React Native, React, .NET and native Android/iOS projects. Press Enter to accept the detected profiles as they are, or pick more from the menu; the `a+b+c` form skips the menu entirely.
 
 If `.claude/` already exists, it is moved to `.claude.bak/` (or `.claude.bak-<time>/` when that one exists; no backup is ever deleted) and replaced. What Arcane did not write moves back into the new `.claude/`: `settings.local.json`, session state, worktrees, the trash, and the skills, rules and agents you added yourself.
 
@@ -100,7 +137,12 @@ npx claude-code-arcane add +security
 
 # Add multiple profiles
 npx claude-code-arcane add +database +testing
+
+# Interactive picker
+npx claude-code-arcane add
 ```
+
+Without arguments, `add` opens the same picker as `install`, restricted to what is **not** installed yet: profiles grouped by category, or individual skills searchable by name. Outside a terminal (no TTY) it prints the addable catalog instead.
 
 ### `npx claude-code-arcane remove` — Remove skills, profiles, or agents
 
@@ -140,6 +182,16 @@ npx claude-code-arcane status
 ```
 
 Shows installed profiles, skill count, rules, agents, installation date, and worktree info.
+
+Inside a worktree it also says where the main checkout is and what is shared:
+
+```
+=== Arcane Status ===
+  Profiles:  backend-typescript + agile
+  Worktree:  yes (main: /path/to/main/checkout)
+  Shared:    hooks, docs (symlinked)
+  ...
+```
 
 ### `npx claude-code-arcane doctor` — Check that the install works
 
@@ -250,7 +302,7 @@ npx claude-code-arcane global --remove
 
 ### Profile Catalog
 
-All profiles are equal — pick any combination that fits your work. They are grouped by category for discovery (same grouping the interactive picker and `list` use). The full per-profile detail lives in the [README](../README.md#available-profiles); summary by category:
+All profiles are equal — pick any combination that fits your work. They are grouped by category for discovery (same grouping the interactive picker and `list` use). The full per-profile table lives in the [README](../README.md#profiles); summary by category:
 
 | Category | Profiles |
 |----------|----------|
@@ -263,7 +315,7 @@ All profiles are equal — pick any combination that fits your work. They are gr
 | **Business** | `business`, `clevel`, `finance`, `marketing`, `ecommerce`, `regulatory` |
 | **Personal** | `second-brain`, `job-hunt`, `freelance` |
 | **Utilities** | `docs`, `self-improving`, `statusline` |
-| **Workflows** | `code-flow`, `review-flow`, `improve-skill-flow`: other profiles bring them; see [Workflows and loops](../README.md#5-workflows-and-loops) |
+| **Workflows** | `code-flow`, `review-flow`, `improve-skill-flow`: other profiles bring them; see [Workflows and Loops](#workflows-and-loops) |
 
 Older names still install and update: `backend-ts`, `frontend`, `mobile`, `flutter`, `ios-native` and `android-native` resolve to `backend-typescript`, `frontend-react-vite`, `mobile-react-native`, `mobile-flutter`, `mobile-ios-swift` and `mobile-android-kotlin`.
 
@@ -276,7 +328,7 @@ Every installation automatically loads `core.yaml` first:
 | **Skills (19)** | commit, create-pr, changelog, check, quality-review, context-prime, what-next, start, fix-issue, hotfix, brainstorm, scope-check, reverse-document, tech-debt, arcane-status, arcane-list, arcane-add, arcane-remove, arcane-clean |
 | **Rules (4)** | verification, agent-delegation, user-language, shell-commands. The coding rules (implementation-workflow, test-standards, code-comments, prototype-code, data-files, git-worktrees) and `/kickoff` come with the `code-flow` workflow |
 | **Hooks (7)** | session-start, check-update, guard, session-watch (post-tool), pre-compact, post-compact, session-stop. `code-flow` adds detect-gaps, validate-commit, worktree-stop and the format/type check on stop; `improve-skill-flow` adds validate-skill-change; `unreal-dev` adds detect-unreal |
-| **Agents** | none: a profile like `job-hunt` has no use for QA agents, so they ship with `+testing` |
+| **Agents** | none: a profile like `job-hunt` has no use for QA agents, so they ship with `+testing`, and the security architect with `+security` |
 | **Permissions** | 15 allow (git, ls, gh pr/issue/run and read-only gh, curl) + 13 deny (force push, reset --hard, clean -f, sudo, .env, etc.) |
 
 ---
@@ -289,6 +341,20 @@ Profiles are combined using the `+` separator. The system deduplicates skills au
 npx claude-code-arcane install <profile>[+<profile>][+<profile>...]
 ```
 
+Each profile is a YAML file that bundles skills, agents, rules, and permissions:
+
+```yaml
+# profiles/backend-typescript.yaml
+name: backend-typescript
+category: backend
+skills: [api-design, auth-strategy, jwt-strategy, ...]
+rules:
+  universal: [backend-code, api-code, migration-code]
+agents: [engineering]
+permissions:
+  allow: ["Bash(npm *)", "Bash(docker ps*)"]
+```
+
 ### Rules
 
 1. **Always explicit** — there is no "full" or "all" profile. You choose what you need.
@@ -296,6 +362,24 @@ npx claude-code-arcane install <profile>[+<profile>][+<profile>...]
 3. **All profiles combine freely** — `unity-dev+unity-design`, `backend-go+frontend-react-vite`, or `backend-typescript+agile+testing`; there is no required "base".
 4. **Deduplication is automatic** — overlapping skills across profiles are installed once.
 5. **Replace, not merge** — installing a new profile replaces the previous one entirely (with backup).
+
+---
+
+## Workflows and Loops
+
+A **workflow** is a process with a starting point and an end: implement a feature, apply to a job, improve a skill. A **loop** is a part of a workflow that repeats until a condition holds, with a limit. Workflows ship as profiles named `-flow`; a standalone loop would be named `-loop`.
+
+| Workflow | Starts with | Steps | Loop inside |
+|---|---|---|---|
+| `code-flow` | `/kickoff`, or asking for an implementation | work mode → goal and criteria in `active.md` → implement → fresh reviewer | goal review: FAIL → fix → review again, at most 2 FAIL, then both verdicts go to you |
+| `review-flow` | `/job-apply`, `/cv-tailor`, `/cover-letter` | draft → fresh-context reviewer → apply its edits → export | none: one review round on purpose |
+| `improve-skill-flow` | `/skill-improve <skill>` | static test → targeted fix → retest | test → fix → retest: keeps a change only if the score rose, reverts it otherwise |
+
+**Who runs the loop.** The main session. It does the work or delegates a bounded part, launches the reviewer with a clean context, reads the verdict, counts the rounds and stops at the limit. A subagent cannot start another one, so a loop never lives inside a subagent. The round count goes into `active.md` (`Review: round N — verdict`), so a compaction does not reset it.
+
+**How you get one.** Code profiles bring `code-flow`, `job-hunt` brings `review-flow`, `self-improving` brings `improve-skill-flow`; `install` and `update` add `code-flow` to any project with code in it. Add one by hand with `npx claude-code-arcane add +review-flow`. A workflow brings its rules, skills and hooks, and goes when the last profile that brought it goes.
+
+**Writing one.** A profile with `category: workflow`, an `entry:` (shown by `list` and the picker), its `rules`, `skills` and `hooks`, and an optional `loops:` that describes each loop (`name`, `until`, `limit`) for people; the rule or skill is what runs it. Other profiles bring it with `workflows: [<name>]`.
 
 ---
 
@@ -360,6 +444,14 @@ When you run `npx claude-code-arcane install` inside a git worktree, Arcane auto
 - **Shares** hooks/ and docs/ via symlink (read-only, identical across worktrees)
 - **Copies** skills/, agents/, and rules/ independently (can diverge per worktree)
 
+```bash
+# Manual: share from a specific installation
+npx claude-code-arcane install backend-typescript --share-from /path/to/main/worktree
+
+# Disable sharing
+npx claude-code-arcane worktree feat/api --no-share
+```
+
 ### What gets shared vs independent
 
 | Asset | Behavior | Why |
@@ -423,6 +515,9 @@ npx claude-code-arcane install backend-typescript+marketing+business+finance
 # Regulated medical device
 npx claude-code-arcane install backend-typescript+regulatory+security+testing
 
+# Founder advisory setup
+npx claude-code-arcane install clevel+business+finance+marketing
+
 # With status bar
 npx claude-code-arcane install backend-typescript+agile+statusline
 ```
@@ -438,7 +533,7 @@ my-project/.claude/
 ├── settings.json          # Permissions + hooks + optional statusline
 ├── arcane-manifest.json   # Installation metadata (tracks what's installed)
 ├── statusline.sh          # Only if you used +statusline
-├── hooks/                 # 15 lifecycle hooks
+├── hooks/                 # 13 lifecycle hooks
 ├── skills/                # Only your profile's skills
 │   └── */SKILL.md         # Each skill = one directory
 ├── rules/                 # Stack-specific rules
@@ -524,6 +619,52 @@ Once installed, manage the installation from within a Claude Code session:
 /arcane-remove +agile                 Remove agile profile + its exclusive skills/agents
 /arcane-status                        See what's installed
 ```
+
+---
+
+## Recommended MCPs
+
+Several profiles ship skills that drive an external tool over MCP. **Arcane does not bundle any
+MCP server** — install the ones your stack needs and Claude Code connects to them.
+
+### Game engines
+
+| Engine | MCP server | Where it comes from | Wire it up with |
+|--------|------------|---------------------|-----------------|
+| **Unreal Engine 5** | `ModelContextProtocol` + `AllToolsets` | **Ships with the engine** — nothing to add to the project, just enable the plugins in the `.uproject` | `/install-mcp unreal` |
+| **Unity** | [CoplayDev — MCP for Unity](https://github.com/CoplayDev/unity-mcp) | UPM package added to `Packages/manifest.json` | `/install-mcp unity` |
+| **Unity** (alternative) | [CoderGamester — mcp-unity](https://github.com/CoderGamester/mcp-unity) | UPM package, opt-in | `/install-mcp unity --secondary` |
+
+Both engines need the editor **open and running** for the server to answer — registering the
+client does not start the server.
+
+For Unreal, Epic also publishes a companion plugin:
+[unreal-engine-skills-for-claude-code-plugin](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin).
+It ships the in-editor skills that operate and extend the MCP (`unreal-mcp`, `create-toolset`,
+`unreal-skill`), which Arcane deliberately does **not** duplicate — see `ATTRIBUTION.md`.
+
+### Other integrations
+
+| MCP server | Used by | Profile |
+|------------|---------|---------|
+| ClickUp | `/clickup` | `+clickup` |
+| Figma | `/figma`, `/figma-to-code`, `/figma-tokens` | `+design` |
+| Atlassian (Confluence) | `/confluence-expert`, `/atlassian-templates` | `+agile` |
+
+`/jira-tickets` is the exception: it talks to the Jira REST API v3 over `curl`, not MCP.
+
+Building your own server? `/mcp-server-builder` scaffolds one.
+
+### Recommended complements
+
+Arcane leaves out what these already do well. Install them once, at user level, next to any profile:
+
+| Complement | What it adds | Install |
+|------------|--------------|---------|
+| [Cloudflare `security-audit`](https://github.com/cloudflare/security-audit-skill) | Security audit for any codebase. Arcane's `/game-security-audit` only covers games (saves, cheats, netcode) | `npx skills add https://github.com/cloudflare/security-audit-skill --skill security-audit --global` |
+| [ponytail](https://github.com/DietrichGebert/ponytail) | Plugin that makes Claude write the least code that fully solves the task | `/plugin marketplace add DietrichGebert/ponytail`, then `/plugin install ponytail@ponytail` |
+
+Arcane used to ship its own `security-audit`, so a project installed before the rename would end up with two skills under that name. Run `npx claude-code-arcane update` there first: it moves the old one to `.claude/.arcane-trash/`.
 
 ---
 

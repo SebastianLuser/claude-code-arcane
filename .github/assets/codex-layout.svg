@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="1200" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">Where each part goes, Claude Code vs Codex CLI</title>
+  <desc id="desc">Skills go to .claude/skills or .agents/skills; rules to .claude/rules or a block in AGENTS.md; agents to .claude/agents or TOML roles in .codex/agents; docs to .claude/docs or .codex/docs; the guard asks or blocks in Claude Code and only blocks in Codex; session hooks, permissions, status line and output style are Claude Code only.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#120d2b"/>
+      <stop offset="1" stop-color="#0f1c3a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="500" rx="24" fill="url(#bg)"/>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="48" y="56" font-size="14" letter-spacing="3" font-weight="700" fill="#c9b8f5">WHERE EACH PART GOES</text>
+
+    <!-- headers -->
+    <g transform="translate(330 78)">
+      <rect width="120" height="30" rx="7" fill="#d97757"/>
+      <text x="60" y="20" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Claude Code</text>
+    </g>
+    <g transform="translate(750 78)">
+      <rect width="112" height="30" rx="7" fill="#10a37f"/>
+      <text x="56" y="20" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Codex CLI</text>
+    </g>
+
+    <!-- row backgrounds -->
+    <g fill="#ffffff">
+      <rect x="40" y="122" width="1120" height="56" rx="10" fill-opacity="0.05"/>
+      <rect x="40" y="186" width="1120" height="56" rx="10" fill-opacity="0.03"/>
+      <rect x="40" y="250" width="1120" height="56" rx="10" fill-opacity="0.05"/>
+      <rect x="40" y="314" width="1120" height="56" rx="10" fill-opacity="0.03"/>
+      <rect x="40" y="378" width="1120" height="56" rx="10" fill-opacity="0.05"/>
+    </g>
+
+    <!-- part names -->
+    <g font-size="17" font-weight="700" fill="#f6d9a8">
+      <text x="64" y="156">Skills</text>
+      <text x="64" y="220">Rules</text>
+      <text x="64" y="284">Agents</text>
+      <text x="64" y="348">Docs</text>
+      <text x="64" y="412">Guard hook</text>
+    </g>
+
+    <!-- Claude Code column -->
+    <g font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="15" fill="#fff4e0">
+      <text x="330" y="156">.claude/skills/</text>
+      <text x="330" y="220">.claude/rules/</text>
+      <text x="330" y="284">.claude/agents/*.md</text>
+      <text x="330" y="348">.claude/docs/</text>
+    </g>
+    <text x="330" y="412" font-size="15" fill="#fff4e0">blocks, or asks you first</text>
+
+    <!-- Codex column -->
+    <g font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="15" fill="#fff4e0">
+      <text x="750" y="150">.agents/skills/</text>
+      <text x="750" y="214">AGENTS.md</text>
+      <text x="750" y="278">.codex/agents/*.toml</text>
+      <text x="750" y="348">.codex/docs/</text>
+    </g>
+    <g font-size="12" fill="#a8e0cf">
+      <text x="750" y="168">paths rewritten, fallbacks for Claude Code-only features</text>
+      <text x="750" y="232">always-on rules in an Arcane block, next to your text</text>
+      <text x="750" y="296">one TOML role per agent</text>
+    </g>
+    <text x="750" y="406" font-size="15" fill="#fff4e0">blocks only (Codex has no ask)</text>
+    <text x="750" y="424" font-size="12" fill="#a8e0cf">runs once you trust it in /hooks</text>
+
+    <!-- Claude Code only -->
+    <text x="64" y="470" font-size="14" fill="#a99cd4">
+      <tspan font-weight="700" fill="#e8c2b4">Claude Code only:</tspan>
+      <tspan> session hooks (session watch, compaction, session log), permissions, status line, output style.</tspan>
+    </text>
+  </g>
+</svg>

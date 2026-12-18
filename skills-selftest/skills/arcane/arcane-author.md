@@ -59,7 +59,7 @@ None. `/arcane-author` is a contributor utility; no director gates apply.
 1. Asks only for what the arguments leave open: the category, the skills and the agents
 2. With `backend` as the answer, writes `profiles/backend-elixir.yaml` with `category: backend` and `workflows: [code-flow]`
 3. Lists only skills, agents and hooks that exist
-4. Adds the row to the README "Available Profiles" table with the count of its own `skills:`
+4. Adds the row to the README "Profiles" table with the count of its own `skills:`
 5. Runs the tests and reports the result
 
 **Assertions:**
