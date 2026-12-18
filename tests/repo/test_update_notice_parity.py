@@ -2,14 +2,14 @@
 Guards the update notice against firing on installs that are already current.
 
 The remote content identity is a commit SHA, so a local version can only be
-compared against it when it is SHA-shaped. Every `npx claude-code-arcane install`
+compared against it when it is SHA-shaped. Every `npx not-a-skill-issue install`
 is a bundled install and records a semver instead, and "2.9.6" never equals a
 SHA — so without a shape guard the check says "update available" on every single
 run no matter how current the install is.
 
 `isContentUpdateAvailable()` in src/update-check.ts got that guard. Its twin
 in the check-update hook (now hooks/check-update.mjs) did not, and the hook is the copy that actually runs in
-a user's project: SessionStart, every session, pointing at `arcane update` —
+a user's project: SessionStart, every session, pointing at `skill-issue update` —
 a command npx users do not have on PATH. Two implementations of one rule drift
 silently, so the rule is asserted in both places here.
 

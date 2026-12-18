@@ -1,6 +1,6 @@
 # Director Gates — Shared Infrastructure
 
-Defines the shared mechanisms for gates (approval checkpoints) in Arcane.
+Defines the shared mechanisms for gates (approval checkpoints) in Not a Skill Issue.
 The specific gates live in:
 
 - `.claude/docs/gates/software-gates.md` — gates for software development (CTO, VPE, PM, SEC, QA)

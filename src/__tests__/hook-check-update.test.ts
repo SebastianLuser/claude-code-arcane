@@ -22,7 +22,7 @@ let dir: string;
 let checkFile: string;
 
 beforeEach(() => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), "arcane check-update "));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue check-update "));
   checkFile = path.join(dir, "home", "last-check.json");
 });
 afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
@@ -40,7 +40,7 @@ function cache(at: number, available: boolean) {
 const run = (fetchSha = async () => SHA) => cu.check({ cwd: dir, checkFile, cmd: "ARC", now: NOW, fetchSha });
 
 describe("check-update", () => {
-  it("does nothing outside an Arcane install", async () => {
+  it("does nothing outside an skill-issue install", async () => {
     let fetched = false;
     expect(await run(async () => ((fetched = true), SHA))).toBe("");
     expect(fetched).toBe(false);
@@ -48,7 +48,7 @@ describe("check-update", () => {
 
   it("announces a newer commit and caches it", async () => {
     install("1111111");
-    expect(await run()).toBe(`Arcane update available: 1111111 → ${SHA}. Run: ARC update`);
+    expect(await run()).toBe(`skill-issue update available: 1111111 → ${SHA}. Run: ARC update`);
     expect(JSON.parse(fs.readFileSync(checkFile, "utf-8"))).toMatchObject({
       checked_at: "2026-10-27T12:00:00Z", local_version: "1111111", remote_sha: SHA, update_available: true });
   });
@@ -68,7 +68,7 @@ describe("check-update", () => {
     install("1111111");
     const offline = async () => { throw new Error("no network"); };
     cache(NOW - 1000, true);
-    expect(await run(offline)).toBe("Arcane update available. Run: ARC update");
+    expect(await run(offline)).toBe("skill-issue update available. Run: ARC update");
     cache(NOW - 1000, false);
     expect(await run(offline)).toBe("");
   });

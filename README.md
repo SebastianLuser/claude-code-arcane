@@ -1,8 +1,8 @@
-# Claude Code Arcane
+# Not a Skill Issue
 
-![Claude Code Arcane: 454 skills, 115 agents, 13 hooks and 39 rules for Claude Code and Codex CLI](https://raw.githubusercontent.com/SebastianLuser/claude-code-arcane/main/.github/assets/banner.svg)
+![Not a Skill Issue: 454 skills, 115 agents, 13 hooks and 39 rules for Claude Code and Codex CLI](https://raw.githubusercontent.com/SebastianLuser/claude-code-arcane/main/.github/assets/banner.svg)
 
-[![npm](https://img.shields.io/npm/v/claude-code-arcane)](https://www.npmjs.com/package/claude-code-arcane) [![license](https://img.shields.io/npm/l/claude-code-arcane)](LICENSE)
+[![npm](https://img.shields.io/npm/v/not-a-skill-issue)](https://www.npmjs.com/package/not-a-skill-issue) [![license](https://img.shields.io/npm/l/not-a-skill-issue)](LICENSE)
 
 > **454 skills, 115 agents, 13 hooks and 39 rules for Claude Code and Codex CLI — selective deploy by profile.**
 
@@ -13,11 +13,11 @@ Pick a **profile** that matches your stack, and only its skills, agents, rules a
 Run it inside your own project. Needs Node 20+ and npm 7+; nothing to clone.
 
 ```bash
-npx claude-code-arcane install backend-typescript+agile                 # Claude Code
-npx claude-code-arcane install backend-typescript+agile --agent codex   # Codex CLI
+npx not-a-skill-issue install backend-typescript+agile                 # Claude Code
+npx not-a-skill-issue install backend-typescript+agile --agent codex   # Codex CLI
 ```
 
-Not sure what to pick? `npx claude-code-arcane install` with no arguments detects your stack and opens a picker.
+Not sure what to pick? `npx not-a-skill-issue install` with no arguments detects your stack and opens a picker.
 
 > **Do not install from a downloaded copy of this repo.** `install` targets the current directory, so running it inside a `claude-code-arcane-*` folder deploys the profile into that folder instead of your project.
 
@@ -28,7 +28,7 @@ Not sure what to pick? `npx claude-code-arcane install` with no arguments detect
 - **Profiles** are YAML files that list skills, rules, agents, hooks and permissions. Combine any of them with `+`; there is no base profile.
 - **Core** is always loaded first: 19 skills (commit, create-pr, quality-review, what-next…), 7 hooks, 4 rules and security permissions.
 - **Workflows** such as `code-flow` (work mode, goal, fresh-context review) come with the profiles that need them.
-- **A manifest** records every file Arcane wrote, so `update` keeps your edits and `remove` takes out only what Arcane added. `clean` deletes the whole `.claude/` and its backups.
+- **A manifest** records every file Not a Skill Issue wrote, so `update` keeps your edits and `remove` takes out only what Not a Skill Issue added. `clean` deletes the whole `.claude/` and its backups.
 
 The whole harness (layers, hooks by event, who makes and who checks) is mapped in [docs/harness.md](docs/harness.md).
 
@@ -150,7 +150,7 @@ Older names still install and update: `backend-ts`, `frontend`, `mobile`, `flutt
 
 ### Workflows
 
-A workflow is a process with a starting point. Other profiles bring it with `workflows: [...]`, or add it on its own with `arcane add +<name>`.
+A workflow is a process with a starting point. Other profiles bring it with `workflows: [...]`, or add it on its own with `skill-issue add +<name>`.
 
 | Profile | Adds | Skills | Agents |
 |---------|------|--------|--------|
@@ -162,7 +162,7 @@ A workflow is a process with a starting point. Other profiles bring it with `wor
 
 | Profile | Brings | Skills | Agents |
 |---------|--------|--------|--------|
-| `core` | commit, create-pr, quality-review, what-next, the arcane-* skills and more; 7 hooks, 4 rules, security permissions | 19 | — |
+| `core` | commit, create-pr, quality-review, what-next, the skill-issue-* skills and more; 7 hooks, 4 rules, security permissions | 19 | — |
 
 </details>
 
@@ -176,10 +176,10 @@ A workflow is a process with a starting point. Other profiles bring it with `wor
 | `update` | Bring every install up to the latest content (`--here` for this project only) |
 | `status` / `list` | What is installed / what is available |
 | `doctor` | Check that hooks, settings and content work |
-| `clean --force` | Remove Arcane from the project |
-| `worktree <branch>` | Create a git worktree with Arcane already installed |
+| `clean --force` | Remove Not a Skill Issue from the project |
+| `worktree <branch>` | Create a git worktree with Not a Skill Issue already installed |
 
-Prefix each with `npx claude-code-arcane`. Inside Claude Code, `/skill-issue-status`, `/skill-issue-add`, `/skill-issue-remove`, `/skill-issue-list` and `/skill-issue-clean` do the same. Every option is in the [commands reference](docs/USER-GUIDE.md#commands-reference).
+Prefix each with `npx not-a-skill-issue`. Inside Claude Code, `/skill-issue-status`, `/skill-issue-add`, `/skill-issue-remove`, `/skill-issue-list` and `/skill-issue-clean` do the same. Every option is in the [commands reference](docs/USER-GUIDE.md#commands-reference).
 
 ## Documentation
 
@@ -196,8 +196,8 @@ Prefix each with `npx claude-code-arcane`. Inside Claude Code, `/skill-issue-sta
 <summary><b>Repository layout</b></summary>
 
 ```
-claude-code-arcane/
-├── package.json               # npm package (bin: arcane)
+not-a-skill-issue/
+├── package.json               # npm package (bin: skill-issue)
 ├── src/                       # TypeScript CLI
 │   ├── cli.ts                 # Entry point (Commander.js)
 │   ├── commands/              # install, add, remove, list, status, update, doctor, clean, worktree, global, portability
@@ -225,7 +225,7 @@ Windows 10/11, macOS and Linux · Node 20+ · Claude Code v1.0+ · Codex CLI 0.1
 
 ## Attribution
 
-Arcane is MIT licensed (see `LICENSE`). The `ue-*` skills shipped by the `unreal-dev` profile
+Not a Skill Issue is MIT licensed (see `LICENSE`). The `ue-*` skills shipped by the `unreal-dev` profile
 are derived from three upstream collections — [quodsoler/unreal-engine-skills](https://github.com/quodsoler/unreal-engine-skills)
 (MIT), [EpicGames/unreal-engine-skills-for-claude-code-plugin](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin)
 (MIT), and [gamedev-skills/awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills)

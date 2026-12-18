@@ -31,7 +31,7 @@ export function getWorktreeInfo(target: string): WorktreeInfo | null {
   };
 }
 
-export function findMainArcaneInstall(
+export function findMainInstall(
   mainPath: string,
 ): boolean {
   return fs.existsSync(manifestPath(mainPath));

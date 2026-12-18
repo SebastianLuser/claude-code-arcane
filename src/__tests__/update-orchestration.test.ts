@@ -5,7 +5,7 @@ import os from "node:os";
 import { mergeProfiles } from "../profiles.js";
 import { Installer } from "../installer.js";
 import { getPackageRoot } from "../utils.js";
-import type { ArcaneManifest } from "../types.js";
+import type { SkillIssueManifest } from "../types.js";
 
 const REPO_ROOT = getPackageRoot();
 
@@ -22,7 +22,7 @@ function installTestingProfile(tmpDir: string): void {
 
 function downgradeManifest(tmpDir: string): void {
   const manifestPath = path.join(tmpDir, ".claude", "skill-issue-manifest.json");
-  const manifest: ArcaneManifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
+  const manifest: SkillIssueManifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
   manifest.source_version = "0.0.1";
   manifest.arcane_version = "0.0.1";
   fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
@@ -30,27 +30,27 @@ function downgradeManifest(tmpDir: string): void {
 
 describe("updateCommand (general orchestration)", () => {
   let homeDir: string;
-  let originalArcaneHome: string | undefined;
+  let originalHome: string | undefined;
   let originalCwd: string;
   let logSpy: ReturnType<typeof vi.spyOn>;
   const cleanup: string[] = [];
 
   beforeEach(() => {
     logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
-    originalArcaneHome = process.env.ARCANE_HOME;
+    originalHome = process.env.SKILL_ISSUE_HOME;
     originalCwd = process.cwd();
-    homeDir = makeTmpDir("arcane-home-");
-    process.env.ARCANE_HOME = homeDir;
+    homeDir = makeTmpDir("skill-issue-home-");
+    process.env.SKILL_ISSUE_HOME = homeDir;
     cleanup.push(homeDir);
   });
 
   afterEach(() => {
     logSpy.mockRestore();
     process.chdir(originalCwd);
-    if (originalArcaneHome === undefined) {
-      delete process.env.ARCANE_HOME;
+    if (originalHome === undefined) {
+      delete process.env.SKILL_ISSUE_HOME;
     } else {
-      process.env.ARCANE_HOME = originalArcaneHome;
+      process.env.SKILL_ISSUE_HOME = originalHome;
     }
     for (const dir of cleanup) {
       if (fs.existsSync(dir)) {
@@ -62,7 +62,7 @@ describe("updateCommand (general orchestration)", () => {
 
   it("should report no installations when registry is empty and cwd has none", async () => {
     // Arrange
-    const empty = makeTmpDir("arcane-empty-");
+    const empty = makeTmpDir("skill-issue-empty-");
     cleanup.push(empty);
     process.chdir(empty);
 
@@ -72,12 +72,12 @@ describe("updateCommand (general orchestration)", () => {
 
     // Assert
     const output = logSpy.mock.calls.map((c: unknown[]) => String(c[0])).join("\n");
-    expect(output).toContain("No Arcane installations found");
+    expect(output).toContain("No skill-issue installations found");
   });
 
   it("should report a target that fails instead of counting it as unchanged", async () => {
-    const good = makeTmpDir("arcane-good-");
-    const broken = makeTmpDir("arcane-broken-");
+    const good = makeTmpDir("skill-issue-good-");
+    const broken = makeTmpDir("skill-issue-broken-");
     cleanup.push(good, broken);
     installTestingProfile(good);
     installTestingProfile(broken);
@@ -86,7 +86,7 @@ describe("updateCommand (general orchestration)", () => {
     const { registerInstallation } = await import("../registry.js");
     registerInstallation(good);
     registerInstallation(broken);
-    const elsewhere = makeTmpDir("arcane-cwd-");
+    const elsewhere = makeTmpDir("skill-issue-cwd-");
     cleanup.push(elsewhere);
     process.chdir(elsewhere);
 
@@ -103,8 +103,8 @@ describe("updateCommand (general orchestration)", () => {
 
   it("should process all registered targets in dry-run without applying", async () => {
     // Arrange
-    const repoA = makeTmpDir("arcane-a-");
-    const repoB = makeTmpDir("arcane-b-");
+    const repoA = makeTmpDir("skill-issue-a-");
+    const repoB = makeTmpDir("skill-issue-b-");
     cleanup.push(repoA, repoB);
     installTestingProfile(repoA);
     installTestingProfile(repoB);
@@ -115,7 +115,7 @@ describe("updateCommand (general orchestration)", () => {
     registerInstallation(repoA);
     registerInstallation(repoB);
 
-    const elsewhere = makeTmpDir("arcane-cwd-");
+    const elsewhere = makeTmpDir("skill-issue-cwd-");
     cleanup.push(elsewhere);
     process.chdir(elsewhere);
 
@@ -131,13 +131,13 @@ describe("updateCommand (general orchestration)", () => {
     // Dry-run must not bump the manifest version.
     const manifestA = JSON.parse(
       fs.readFileSync(path.join(repoA, ".claude", "skill-issue-manifest.json"), "utf-8"),
-    ) as ArcaneManifest;
+    ) as SkillIssueManifest;
     expect(manifestA.source_version).toBe("0.0.1");
   });
 
   it("should seed the current repo into the registry when it has a manifest", async () => {
     // Arrange
-    const repo = makeTmpDir("arcane-seed-");
+    const repo = makeTmpDir("skill-issue-seed-");
     cleanup.push(repo);
     installTestingProfile(repo);
     process.chdir(repo);
@@ -153,8 +153,8 @@ describe("updateCommand (general orchestration)", () => {
 
   it("should update only the current repo with --here", async () => {
     // Arrange
-    const here = makeTmpDir("arcane-here-");
-    const other = makeTmpDir("arcane-other-");
+    const here = makeTmpDir("skill-issue-here-");
+    const other = makeTmpDir("skill-issue-other-");
     cleanup.push(here, other);
     installTestingProfile(here);
     installTestingProfile(other);

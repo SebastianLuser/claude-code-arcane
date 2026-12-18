@@ -25,7 +25,7 @@ const watch = (await import(pathToFileURL(HOOK).href)) as Watch;
 
 let project: string;
 beforeEach(() => {
-  project = fs.mkdtempSync(path.join(os.tmpdir(), "arcane watch "));
+  project = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue watch "));
 });
 afterEach(() => fs.rmSync(project, { recursive: true, force: true }));
 

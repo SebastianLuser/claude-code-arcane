@@ -1,6 +1,6 @@
-# The Arcane Harness
+# The Not a Skill Issue Harness
 
-The model writes the code; the harness is everything around it that Arcane installs into `.claude/`: what sits in the context, what runs on every event without the model having to remember it, and who checks the work. This page maps the layers, the roles and the life of one task through them.
+The model writes the code; the harness is everything around it that Not a Skill Issue installs into `.claude/`: what sits in the context, what runs on every event without the model having to remember it, and who checks the work. This page maps the layers, the roles and the life of one task through them.
 
 **The principle:** anything that must happen every time is a hook (deterministic, cannot be forgotten); anything that needs judgement is a rule or a skill (in the context, followed by the model). A rule that says "always" with no hook behind it is an intention, not a guarantee.
 
@@ -8,14 +8,14 @@ The model writes the code; the harness is everything around it that Arcane insta
 
 | Layer | Lives in | Active when | Job |
 |---|---|---|---|
-| **Profile** | `profiles/*.yaml` | `arcane install` / `update` | Decides what reaches the project: nothing installs unless a profile lists it |
+| **Profile** | `profiles/*.yaml` | `skill-issue install` / `update` | Decides what reaches the project: nothing installs unless a profile lists it |
 | **Rules** | `.claude/rules/` | Always in the context | How to work: workflow, verification, delegation, worktrees, domain conventions |
 | **Output style** | `.claude/output-styles/skill-issue.md` | Always, once selected | The shape of the answers: action first, tables to compare, short lists |
 | **Skills** | `.claude/skills/<name>/SKILL.md` | The description always; the body when invoked | Procedures for one kind of task, with their scripts and references |
 | **Agents** | `.claude/agents/<division>/` | When delegated to | Work that needs a fresh context or other tools; read-only consultants and writing executors |
 | **Hooks** | `.claude/hooks/` + `settings.json` | On Claude Code events | Guards and signals that must not depend on the model's memory |
 | **State on disk** | `.arcane/` and `.claude/session-state/` | Across compactions and sessions | The memory the conversation loses |
-| **CLI** | `arcane doctor`, `arcane update` | When the user runs them | Checks that the installed harness is whole, and keeps it current |
+| **CLI** | `skill-issue doctor`, `skill-issue update` | When the user runs them | Checks that the installed harness is whole, and keeps it current |
 
 ## Hooks by event
 
@@ -23,14 +23,14 @@ Each profile lists the hooks it brings under `hooks:` (core the session and guar
 
 | Event | Handler | What it runs, when the list names it |
 |---|---|---|
-| `SessionStart` (startup, resume, clear, compact) | `session-start.sh` | Shows branch, recent commits and the first lines of `.skill-issue/session-state/active.md`; moves a legacy progress file. Then sources `detect-unreal.sh` and `detect-gaps.sh` (flag an Unreal project, point out missing docs) and `check-update.sh` (a newer Arcane, cached for 4 hours) |
+| `SessionStart` (startup, resume, clear, compact) | `session-start.sh` | Shows branch, recent commits and the first lines of `.skill-issue/session-state/active.md`; moves a legacy progress file. Then sources `detect-unreal.sh` and `detect-gaps.sh` (flag an Unreal project, point out missing docs) and `check-update.sh` (a newer Not a Skill Issue, cached for 4 hours) |
 | `PreToolUse` (`Bash\|PowerShell`, file tools) | `skill-issue-hook.mjs pre-tool` | The guard (`guard.mjs`, always): **deny** what the user should run by hand (force push, `--no-verify`, `sudo`, writing `.env`); **ask** before destructive or supply-chain actions (`rm -rf`, `rd /s`, `find -delete` or `xargs rm` outside build output, dropping data, a new dependency, a session against production such as `railway ssh -e production` or `ssh`/`psql` to a `prod` host, editing CI or lint configs). Then the commit checks (`validate-commit.sh`): empty messages, staged 3D exports. Logs a file edit it lets through, so the turn's Stop formats it even when the background PostToolUse finishes late |
 | `PostToolUse`, in the background | `skill-issue-hook.mjs post-tool` | The session watch (`session-watch.sh post-tool`): records edited files; warns on a tool loop (same call 5 times), on scope drift (15 files) and at 70% / 85% of the context window. The frontmatter check of an edited `SKILL.md` (`validate-skill-change.sh`). Warnings reach Claude on the next turn |
 | `Stop` | `skill-issue-hook.mjs stop` | Logs the stop (`session-stop.sh`); asks a finished task inside an `EnterWorktree` worktree to leave it (`worktree-stop.sh`); formats the files edited this turn (`session-watch.sh stop`) |
 | `Stop`, in the background | `skill-issue-hook.mjs stop-check` | Type-checks what `stop` formatted, with the project's own tools. Errors in those files wake Claude (`asyncRewake`), once per set of errors |
 | `PreCompact`, `PostCompact`, in the background | `pre-compact.sh`, `post-compact.sh` | Log only, to `.claude/session-state/` |
 
-The `settings.json` command is the same text in every install, so when the global install and a project both list it Claude Code runs it once: the global copy, with the project's hook list (see [directory-structure](directory-structure.md#hooks-how-they-are-wired)). Formatting stays in the foreground on purpose: in the background it could rewrite a file Claude edits in the next turn. The guard, the session watch, the update check and the status line are Node scripts; Arcane is installed with npx, so Node is on the machine.
+The `settings.json` command is the same text in every install, so when the global install and a project both list it Claude Code runs it once: the global copy, with the project's hook list (see [directory-structure](directory-structure.md#hooks-how-they-are-wired)). Formatting stays in the foreground on purpose: in the background it could rewrite a file Claude edits in the next turn. The guard, the session watch, the update check and the status line are Node scripts; Not a Skill Issue is installed with npx, so Node is on the machine.
 
 ## Roles
 
@@ -68,7 +68,7 @@ A workflow is a profile with `category: workflow` that other profiles bring thro
 | `.skill-issue/session-state/active.md` | The model | The task's goal, plan, decisions and what is not verified yet. Outside `.claude/` because Claude Code asks before every edit there |
 | `.claude/session-state/` | Hooks only | Logs, the session watch state, the context window cached by the status line |
 | `.claude/skill-issue-manifest.json` | The installer | What was installed and the hash of every file, so `update` can tell your edits from stale content |
-| `~/.skill-issue/installations.json` | The installer | Every project Arcane is installed in, for `arcane update` |
+| `~/.skill-issue/installations.json` | The installer | Every project Not a Skill Issue is installed in, for `skill-issue update` |
 
 Both session-state folders carry a `.gitignore` with `*`, so they never land in a commit.
 
@@ -83,7 +83,7 @@ Both session-state folders carry a `.gitignore` with `*`, so they never land in 
 | Change how answers look | `output-styles/skill-issue.md` |
 | Add a workflow | A profile with `category: workflow`, `entry:` and its rules, skills and hooks; `workflows: [<name>]` in the profiles that bring it |
 | Add a hook to an event | The script in `hooks/`, its entry in `WIRING` (`src/hook-commands.ts`), and the `hooks:` of the profile that brings it |
-| Check an installed project | `arcane doctor`: hook scripts and paths, bash, installed content, broad or destructive allow rules, secrets in config |
+| Check an installed project | `skill-issue doctor`: hook scripts and paths, bash, installed content, broad or destructive allow rules, secrets in config |
 
 ## Limits
 

@@ -7,7 +7,7 @@ import { detectStack } from "../detect.js";
 let dir: string;
 
 beforeEach(() => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-detect-"));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-detect-"));
 });
 
 afterEach(() => {

@@ -2,19 +2,19 @@ import fs from "node:fs";
 import path from "node:path";
 import chalk from "chalk";
 import { readManifest } from "./manifest.js";
-import { arcaneHome, getPackageVersion } from "./utils.js";
+import { skillIssueHome, getPackageVersion } from "./utils.js";
 import { isGloballyInstalled, cliInvocation } from "./self-update.js";
 
-/** Resolved per call, never cached in a const: see arcaneHome(). */
+/** Resolved per call, never cached in a const: see skillIssueHome(). */
 function checkFile(): string {
-  return path.join(arcaneHome(), "last-check.json");
+  return path.join(skillIssueHome(), "last-check.json");
 }
 const CHECK_INTERVAL_MS = 4 * 60 * 60 * 1000; // 4 hours
 
 const GITHUB_OWNER = "SebastianLuser";
 const GITHUB_REPO = "Claude-Code-Arcane";
 const GITHUB_BRANCH = "main";
-const PACKAGE_NAME = "claude-code-arcane";
+const PACKAGE_NAME = "not-a-skill-issue";
 
 /** Git object names, as stored in the manifest by SHA-stamped installs. */
 const SHA_PATTERN = /^[0-9a-f]{7,40}$/i;
@@ -76,7 +76,7 @@ export function isContentUpdateAvailable(
 /**
  * The cache is one file for the whole machine, but its answer depends on the
  * project it was computed in and on the CLI that wrote it. Reusing it for
- * another project, after `arcane update` changed this one, or after the CLI was
+ * another project, after `skill-issue update` changed this one, or after the CLI was
  * upgraded showed a stale "content update" notice for up to four hours.
  */
 export function isCacheFresh(
@@ -146,7 +146,7 @@ function printUpdateNotice(result: CheckResult): void {
   if (result.cli_update_available) {
     console.log(
       chalk.yellow(
-        `\n  Arcane CLI update: ${result.cli_version} → ${result.latest_cli_version}`,
+        `\n  skill-issue CLI update: ${result.cli_version} → ${result.latest_cli_version}`,
       ),
     );
     const how = isGloballyInstalled()
@@ -158,7 +158,7 @@ function printUpdateNotice(result: CheckResult): void {
   if (result.content_update_available ?? true) {
     console.log(
       chalk.yellow(
-        `\n  Arcane content update: ${result.local_version} → ${result.remote_sha}`,
+        `\n  skill-issue content update: ${result.local_version} → ${result.remote_sha}`,
       ),
     );
     console.log(
@@ -175,7 +175,7 @@ async function getLatestCommitSha(): Promise<string | null> {
       `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/commits/${GITHUB_BRANCH}`,
       {
         headers: {
-          "User-Agent": "arcane-cli",
+          "User-Agent": "skill-issue-cli",
           Accept: "application/vnd.github.v3+json",
         },
         signal: AbortSignal.timeout(5000),
@@ -201,7 +201,7 @@ async function getLatestNpmVersion(): Promise<string | null> {
     const response = await fetch(
       `https://registry.npmjs.org/${PACKAGE_NAME}/latest`,
       {
-        headers: { "User-Agent": "arcane-cli", Accept: "application/json" },
+        headers: { "User-Agent": "skill-issue-cli", Accept: "application/json" },
         signal: AbortSignal.timeout(5000),
       },
     );

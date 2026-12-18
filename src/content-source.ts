@@ -95,7 +95,7 @@ export class GitHubContentSource implements ContentSource {
       return getCachedContentRoot(version, named)!;
     }
 
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-github-"));
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-github-"));
 
     try {
       await this.downloadAndExtract(tmpDir);
@@ -126,7 +126,7 @@ export class GitHubContentSource implements ContentSource {
         `https://api.github.com/repos/${this.owner}/${this.repo}/commits/${this.branch}`,
         {
           headers: {
-            "User-Agent": "arcane-cli",
+            "User-Agent": "skill-issue-cli",
             Accept: "application/vnd.github.v3+json",
           },
           signal: AbortSignal.timeout(10000),
@@ -165,7 +165,7 @@ export class GitHubContentSource implements ContentSource {
           `${this.resolvedSha}...${GITHUB_BRANCH}?per_page=1&page=2`,
         {
           headers: {
-            "User-Agent": "arcane-cli",
+            "User-Agent": "skill-issue-cli",
             Accept: "application/vnd.github.v3+json",
           },
           signal: AbortSignal.timeout(10000),
@@ -209,7 +209,7 @@ export class GitHubContentSource implements ContentSource {
 
     const response = await fetch(tarballUrl, {
       headers: {
-        "User-Agent": "arcane-cli",
+        "User-Agent": "skill-issue-cli",
         Accept: "application/vnd.github.v3.tarball",
       },
       signal: AbortSignal.timeout(60000),

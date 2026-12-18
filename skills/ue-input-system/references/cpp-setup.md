@@ -1,4 +1,4 @@
-> Adapted from the `unreal-enhanced-input` skill in [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (Apache-2.0). Cross-skill references were remapped to Arcane slash commands.
+> Adapted from the `unreal-enhanced-input` skill in [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (Apache-2.0). Cross-skill references were remapped to Not a Skill Issue slash commands.
 
 # Enhanced Input — complete C++ Character (UE 5.8)
 

@@ -44,7 +44,7 @@ services:
 
 let dir: string;
 beforeEach(() => {
-  dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "arcane wt ")));
+  dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue wt ")));
 });
 afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
 

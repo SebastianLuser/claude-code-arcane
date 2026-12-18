@@ -16,7 +16,7 @@
  * (Remove-Item -Recurse, Set-Content .env). This is a guard against mistakes, not
  * a sandbox: a script or an interpreter one-liner can still do anything.
  *
- * Node, not Python: Arcane is installed with npx, so Node is on every machine that
+ * Node, not Python: Not a Skill Issue is installed with npx, so Node is on every machine that
  * runs these hooks, and with no Python the old guard.py silently did nothing.
  * `guard.mjs --command` only prints the Bash command from the payload;
  * validate-commit.sh uses it instead of a regex.
@@ -645,7 +645,7 @@ function main() {
       hookSpecificOutput: {
         hookEventName: "PreToolUse",
         permissionDecision: decision,
-        permissionDecisionReason: `Arcane guard: ${reason}.`,
+        permissionDecisionReason: `Not a Skill Issue guard: ${reason}.`,
       },
     }) + "\n");
   }

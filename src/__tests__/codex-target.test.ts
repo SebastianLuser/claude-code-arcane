@@ -23,7 +23,7 @@ import {
   withNotes,
 } from "../targets/codex.js";
 import { hashDirectory } from "../content-hash.js";
-import type { ArcaneManifest } from "../types.js";
+import type { SkillIssueManifest } from "../types.js";
 
 const REPO_ROOT = getPackageRoot();
 const SKILLS = path.join(".agents", "skills");
@@ -32,15 +32,15 @@ function filesUnder(dir: string): string[] {
   return (fs.readdirSync(dir, { recursive: true }) as string[]).filter((rel) => fs.statSync(path.join(dir, rel)).isFile());
 }
 
-function codexManifest(target: string): ArcaneManifest {
+function codexManifest(target: string): SkillIssueManifest {
   return JSON.parse(fs.readFileSync(path.join(target, ".codex", "skill-issue-manifest.json"), "utf-8"));
 }
 
-function writeCodexManifest(target: string, manifest: ArcaneManifest): void {
+function writeCodexManifest(target: string, manifest: SkillIssueManifest): void {
   fs.writeFileSync(path.join(target, ".codex", "skill-issue-manifest.json"), JSON.stringify(manifest, null, 2));
 }
 
-function stampOldVersion(target: string, changes: Partial<ArcaneManifest> = {}): void {
+function stampOldVersion(target: string, changes: Partial<SkillIssueManifest> = {}): void {
   writeCodexManifest(target, { ...codexManifest(target), source_version: "0.0.1", arcane_version: "0.0.1", ...changes });
 }
 
@@ -96,8 +96,8 @@ describe("withNotes", () => {
 describe("renderCodex", () => {
   it("should rewrite Markdown and leave a script that names .claude as it is", () => {
     // Arrange
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-codex-root-"));
-    const out = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-codex-out-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-codex-root-"));
+    const out = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-codex-out-"));
     const skill = path.join(root, "skills", "fake");
     fs.mkdirSync(skill, { recursive: true });
     fs.writeFileSync(path.join(skill, "SKILL.md"), "---\nname: fake\ndescription: d\n---\nSee .claude/rules/x.md\n");
@@ -122,7 +122,7 @@ describe("install --agent codex", () => {
   let logSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
-    target = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-codex-test-"));
+    target = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-codex-test-"));
     logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
   });
 
@@ -299,7 +299,7 @@ describe("update of a Codex install", () => {
   let logSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(async () => {
-    target = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-codex-update-"));
+    target = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-codex-update-"));
     logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     const { installCommand } = await import("../commands/install.js");
     await installCommand("core", { target, agent: "codex", source: "bundled" });
@@ -318,7 +318,7 @@ describe("update of a Codex install", () => {
   const skillMd = (name: string) => path.join(target, SKILLS, name, "SKILL.md");
 
   it("should bring a skill nobody edited up to the source", async () => {
-    // Arrange: the install holds an older copy that the manifest recorded as written by Arcane
+    // Arrange: the install holds an older copy that the manifest recorded as written by skill-issue
     fs.writeFileSync(skillMd("commit"), "---\nname: commit\ndescription: old\n---\n");
     const old = dirHash(path.join(target, SKILLS, "commit"));
     const manifest = codexManifest(target);
@@ -502,7 +502,7 @@ describe("rules and agents for Codex", () => {
   let cwdSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
-    target = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-codex-rules-"));
+    target = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-codex-rules-"));
     logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     cwdSpy = vi.spyOn(process, "cwd").mockReturnValue(target);
   });
@@ -621,7 +621,7 @@ describe("rules and agents for Codex", () => {
     await install("core");
     const edited = `${BLOCK_START}\n\nedited by the user\n\n${BLOCK_END}`;
     fs.writeFileSync(path.join(target, RULES_BLOCK), `# Top\n\n${edited}\n\n## After\n`);
-    stampOldBlock(`${BLOCK_START}\n\nwhat arcane wrote\n\n${BLOCK_END}`);
+    stampOldBlock(`${BLOCK_START}\n\nwhat skill-issue wrote\n\n${BLOCK_END}`);
 
     // Act
     await update();
@@ -758,7 +758,7 @@ describe("the guard for Codex", () => {
   let cwdSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
-    target = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-codex-hooks-"));
+    target = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-codex-hooks-"));
     logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     cwdSpy = vi.spyOn(process, "cwd").mockReturnValue(target);
   });
@@ -847,7 +847,7 @@ describe("clean for Codex", () => {
   let cwdSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
-    target = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-codex-clean-"));
+    target = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-codex-clean-"));
     logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     cwdSpy = vi.spyOn(process, "cwd").mockReturnValue(target);
   });
@@ -894,7 +894,7 @@ describe("clean for Codex", () => {
     expect(fs.existsSync(at(".claude"))).toBe(false);
   });
 
-  it("should delete hooks.json, AGENTS.md and .agents when only Arcane wrote them", async () => {
+  it("should delete hooks.json, AGENTS.md and .agents when only skill-issue wrote them", async () => {
     // Arrange
     await install("core");
 

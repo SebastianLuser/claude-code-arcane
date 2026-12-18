@@ -1,16 +1,16 @@
 import fs from "node:fs";
 import path from "node:path";
-import { arcaneHome } from "./utils.js";
+import { skillIssueHome } from "./utils.js";
 
 /**
- * Resolved per call, never cached in a const: see arcaneHome().
+ * Resolved per call, never cached in a const: see skillIssueHome().
  *
  * `cache/` holds heads of main and nothing else: its newest entry is the offline
  * fallback of every update. A version fetched by name (`update --to`) is the newest by
  * date and older by content, so it lives in `versions/`, where no fallback looks.
  */
 function cacheDir(named = false): string {
-  return path.join(arcaneHome(), named ? "versions" : "cache");
+  return path.join(skillIssueHome(), named ? "versions" : "cache");
 }
 
 export interface CacheMeta {

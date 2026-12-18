@@ -12,7 +12,7 @@ const REPO_ROOT = path.resolve(__dirname, "..", "..");
 const PROFILES_DIR = path.join(REPO_ROOT, "profiles");
 
 function makeTmpDir(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), "arcane-statusline-test-"));
+  return fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-statusline-test-"));
 }
 
 function readSettings(target: string): Record<string, any> {

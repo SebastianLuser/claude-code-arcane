@@ -13,7 +13,7 @@ const REPO_ROOT = path.resolve(__dirname, "..", "..");
 const PROFILES_DIR = path.join(REPO_ROOT, "profiles");
 
 function makeTmpDir(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), "arcane-installer-test-"));
+  return fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-installer-test-"));
 }
 
 describe("Installer", () => {
@@ -141,7 +141,7 @@ describe("Installer over an existing .claude/", () => {
     expect(fs.readFileSync(path.join(claude, "skills", "mine", "SKILL.md"), "utf-8")).toBe("mine");
     expect(fs.existsSync(path.join(claude, "settings.local.json"))).toBe(true);
     expect(fs.readdirSync(tmpDir).filter((n) => n.startsWith(".claude.bak")).length).toBe(2);
-    // The user's skill is not recorded as Arcane's, or the next update would trash it.
+    // The user's skill is not recorded as skill-issue's, or the next update would trash it.
     expect(readManifest(tmpDir)!.content_hashes?.skills).not.toHaveProperty("mine");
   });
 

@@ -7,15 +7,15 @@ export async function statusCommand(): Promise<void> {
 
   if (!manifest) {
     console.log(
-      chalk.yellow("No Arcane installation found in this project."),
+      chalk.yellow("No skill-issue installation found in this project."),
     );
-    console.log(chalk.dim("Run `npx claude-code-arcane install <profile>` to install."));
+    console.log(chalk.dim("Run `npx not-a-skill-issue install <profile>` to install."));
     return;
   }
 
   const profiles = manifest.profiles.filter((p) => p !== "core");
 
-  console.log(chalk.bold("\n=== Arcane Status ===\n"));
+  console.log(chalk.bold("\n=== skill-issue Status ===\n"));
   console.log(`  Profiles:  ${chalk.cyan(profiles.join(" + "))}`);
   console.log(`  Installed: ${manifest.installed_at}`);
   console.log(`  Version:   ${manifest.arcane_version}`);

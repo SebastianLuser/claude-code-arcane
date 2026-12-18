@@ -15,7 +15,7 @@ import {
   copyAgentEntry,
 } from "./agent-entries.js";
 import { writeManifest } from "./manifest.js";
-import type { ArcaneManifest } from "./types.js";
+import type { SkillIssueManifest } from "./types.js";
 import { linkOrCopyDir } from "./worktree.js";
 import { computeContentHashes, referencedDocs } from "./content-hash.js";
 import { defaultHooks, HOOK_LIST_FILE, writeHookList } from "./hook-commands.js";
@@ -96,7 +96,7 @@ export class Installer {
         sourceType: this.sourceType,
       });
       this.log(`  [ok] ${NAMES.manifest}`);
-      // After the manifest: its hashes must not claim the user's files as Arcane's.
+      // After the manifest: its hashes must not claim the user's files as skill-issue's.
       if (backup) this.restoreUserContent(backup);
     } else {
       this.log(`  [dry-run] ${NAMES.manifest}`);
@@ -122,11 +122,11 @@ export class Installer {
     return backup;
   }
 
-  /** Move back what Arcane did not write; a name the new install also ships stays in the backup. */
+  /** Move back what skill-issue did not write; a name the new install also ships stays in the backup. */
   private restoreUserContent(backup: string): void {
     const oldManifestFile = existingName(backup, NAMES.manifest, LEGACY_NAMES.manifest);
-    const prev: Partial<ArcaneManifest> = fs.existsSync(oldManifestFile)
-      ? (JSON.parse(fs.readFileSync(oldManifestFile, "utf-8")) as ArcaneManifest)
+    const prev: Partial<SkillIssueManifest> = fs.existsSync(oldManifestFile)
+      ? (JSON.parse(fs.readFileSync(oldManifestFile, "utf-8")) as SkillIssueManifest)
       : {};
     const owned: Record<string, Set<string>> = {
       skills: new Set([...(prev.installed_skills ?? []), ...Object.keys(prev.content_hashes?.skills ?? {}), "_templates"]),
@@ -135,7 +135,7 @@ export class Installer {
       agents: new Set([...(prev.installed_agents ?? []).map((a) => a.split("/")[0]),
         ...Object.keys(prev.content_hashes?.agents ?? {})]),
     };
-    const arcaneFiles = new Set([NAMES.manifest, LEGACY_NAMES.manifest, NAMES.hookList, LEGACY_NAMES.hookList, "settings.json", "statusline.sh", "output-styles", "hooks", "docs"]);
+    const ownFiles = new Set([NAMES.manifest, LEGACY_NAMES.manifest, NAMES.hookList, LEGACY_NAMES.hookList, "settings.json", "statusline.sh", "output-styles", "hooks", "docs"]);
     const kept: string[] = [];
     const move = (rel: string) => {
       fs.mkdirSync(path.dirname(path.join(this.claudeDir, rel)), { recursive: true });
@@ -149,7 +149,7 @@ export class Installer {
           if (owned[entry].has(name) || fs.existsSync(path.join(this.claudeDir, entry, name))) continue;
           move(path.join(entry, name));
         }
-      } else if (!arcaneFiles.has(entry) && !fs.existsSync(path.join(this.claudeDir, entry))) {
+      } else if (!ownFiles.has(entry) && !fs.existsSync(path.join(this.claudeDir, entry))) {
         move(entry);
       }
     }

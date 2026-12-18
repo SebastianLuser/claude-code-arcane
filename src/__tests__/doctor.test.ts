@@ -18,7 +18,7 @@ const healthy: Probes = {
 let tmpDir: string;
 
 function install(profile = "core"): string {
-  tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-doctor-test-"));
+  tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-doctor-test-"));
   const merged = mergeProfiles(PROFILES_DIR, [profile]);
   new Installer(merged, { target: tmpDir, dryRun: false, force: false }).run(profile);
   return tmpDir;
@@ -52,7 +52,7 @@ describe("diagnose", () => {
   });
 
   it("fails without an installation", () => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-doctor-test-"));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-doctor-test-"));
     const [check] = diagnose(tmpDir, healthy);
     expect(check).toMatchObject({ name: "installation", verdict: "fail" });
   });
@@ -166,7 +166,7 @@ describe("diagnose", () => {
 describe("default probes", () => {
   it.skipIf(process.platform !== "win32")("find Git Bash from the Git\\cmd folder on PATH", async () => {
     const { findBash } = await import("../commands/doctor.js");
-    const git = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-doctor-git-"));
+    const git = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-doctor-git-"));
     fs.mkdirSync(path.join(git, "cmd"));
     fs.mkdirSync(path.join(git, "bin"));
     fs.writeFileSync(path.join(git, "bin", "bash.exe"), "");

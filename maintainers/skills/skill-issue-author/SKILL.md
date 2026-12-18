@@ -1,13 +1,13 @@
 ---
 name: skill-issue-author
-description: "Creates a new Arcane skill or profile with every registration the repo's tests require: catalogs, doc counts, links, English. Use it whenever a skill or profile is added to this repo."
+description: "Creates a new Not a Skill Issue skill or profile with every registration the repo's tests require: catalogs, doc counts, links, English. Use it whenever a skill or profile is added to this repo."
 category: "skill-issue"
 argument-hint: "skill <name> [purpose] | profile <name> [purpose]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, Bash
 ---
 
-# Arcane Author
+# Not a Skill Issue Author
 
 Adds one skill or one profile to this repository the way its tests expect. A new skill touches up to seven files (the skill, its profile, two catalogs and three docs with counts), and the tests fail on any one that is missed. This skill is for contributors: it lives in `maintainers/skills/`, which npm never publishes.
 
@@ -20,7 +20,7 @@ Settle these with the user first, because each one changes several files and is 
 | Both | Kind (`skill` or `profile`) and name | The name is a folder, a catalog key and a `/command` |
 | Both | Purpose in one sentence | It becomes the description, the first thing Claude reads to pick it |
 | Skill | Category, and which profile lists it | Decides its catalog section and who gets it installed |
-| Profile | Category, and its skills, agents and workflows | Decides where `arcane list` shows it and what it installs |
+| Profile | Category, and its skills, agents and workflows | Decides where `skill-issue list` shows it and what it installs |
 
 If the arguments already answer all of them, restate the plan in one line and go on without asking. Check the name before writing:
 

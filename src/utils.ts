@@ -6,7 +6,7 @@ import { CLAUDE, configDir } from "./targets/index.js";
 import { envVar, LEGACY_NAMES, NAMES } from "./names.js";
 
 /**
- * Root of Arcane's machine-global state: the installation registry, the content
+ * Root of skill-issue's machine-global state: the installation registry, the content
  * cache and the update-check stamp. `ARCANE_HOME` redirects all of it, which is how
  * the test suite stays off the real `~/.arcane`.
  *
@@ -14,14 +14,14 @@ import { envVar, LEGACY_NAMES, NAMES } from "./names.js";
  * only one of them read the variable, so `vitest.config.ts` isolated the registry while
  * `cache.ts` kept writing to the developer's real cache. A fixture named `v2` landed
  * there during `npm test`, `findLatestCache()` picked it as the newest entry, no profile
- * in it resolved, and the next `arcane update` read every installed skill as an orphan:
+ * in it resolved, and the next `skill-issue update` read every installed skill as an orphan:
  * 1038 removals proposed across 13 projects.
  *
  * Lazy on purpose. As a module-level constant it would freeze at import time, and a test
  * that sets the variable in `beforeEach` would have no effect - which is exactly how the
  * broken copies were written.
  */
-export function arcaneHome(): string {
+export function skillIssueHome(): string {
   const override = envVar("HOME");
   if (override) return override;
   const home = path.join(os.homedir(), NAMES.homeDir);
@@ -50,7 +50,7 @@ export const RELATIVE_STATUSLINE_COMMAND = `bash ${CLAUDE.configDir}/statusline.
  * nothing on screen to explain it.
  *
  * Pointing the global install at the file it actually owns keeps the inherited fallback
- * working in every project, including ones Arcane never touched. The script takes the
+ * working in every project, including ones skill-issue never touched. The script takes the
  * project name, branch and skill counts from the cwd, so moving the script does not
  * change what it reports.
  */

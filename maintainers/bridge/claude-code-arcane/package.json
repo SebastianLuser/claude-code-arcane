@@ -1,0 +1,19 @@
+{
+  "name": "claude-code-arcane",
+  "version": "5.0.0",
+  "description": "Moved to not-a-skill-issue. This package runs it.",
+  "type": "module",
+  "bin": {
+    "arcane": "./bin.js"
+  },
+  "files": [
+    "bin.js"
+  ],
+  "dependencies": {
+    "not-a-skill-issue": "^5.0.0"
+  },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  }
+}

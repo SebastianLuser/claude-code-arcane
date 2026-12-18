@@ -73,4 +73,4 @@ To structure the project → `/dotnet-architecture`. To start a new backend with
 
 ---
 
-_Adapted from [github/awesome-copilot](https://github.com/github/awesome-copilot) (dotnet-best-practices), [dotnet/skills](https://github.com/dotnet/skills) and [Aaronontheweb/dotnet-skills](https://github.com/Aaronontheweb/dotnet-skills). Reorganized into Arcane's skill+references format._
+_Adapted from [github/awesome-copilot](https://github.com/github/awesome-copilot) (dotnet-best-practices), [dotnet/skills](https://github.com/dotnet/skills) and [Aaronontheweb/dotnet-skills](https://github.com/Aaronontheweb/dotnet-skills). Reorganized into Not a Skill Issue's skill+references format._

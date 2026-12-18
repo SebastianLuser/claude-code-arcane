@@ -70,7 +70,7 @@ Production-ready rules for NestJS, ordered by impact. Full catalog (40 rules, 10
 
 ---
 
-_Derived from [kadajett/agent-nestjs-skills](https://github.com/kadajett/agent-nestjs-skills) (nestjs-best-practices). Condensed to the Arcane format._
+_Derived from [kadajett/agent-nestjs-skills](https://github.com/kadajett/agent-nestjs-skills) (nestjs-best-practices). Condensed to the Not a Skill Issue format._
 
 ## How to verify
 

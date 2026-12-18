@@ -17,7 +17,7 @@ export async function cleanCommand(opts: CleanOpts): Promise<void> {
   const codex = readManifest(target, CODEX);
 
   if (!manifest && !codex) {
-    console.log(chalk.yellow("No Arcane installation found."));
+    console.log(chalk.yellow("No skill-issue installation found."));
     return;
   }
 
@@ -33,7 +33,7 @@ export async function cleanCommand(opts: CleanOpts): Promise<void> {
     console.log(`  - ${NAMES.manifest}`);
   }
   if (codex) {
-    console.log(`  - Codex: ${codex.total_skills} skills in .agents/skills/, the Arcane block of ${RULES_BLOCK}, agents, docs and hooks in ${CODEX.configDir}/`);
+    console.log(`  - Codex: ${codex.total_skills} skills in .agents/skills/, the skill-issue block of ${RULES_BLOCK}, agents, docs and hooks in ${CODEX.configDir}/`);
     console.log(`  - Codex: the guard in ${CODEX.configDir}/hooks.json and ${CODEX.configDir}/${NAMES.manifest}`);
   }
 
@@ -47,13 +47,13 @@ export async function cleanCommand(opts: CleanOpts): Promise<void> {
   if (codex) {
     const unwired = cleanCodex(target, codex.content_hashes ?? {});
     fs.rmSync(manifestPath(target, CODEX), { force: true });
-    console.log(`\n  [ok] Removed Arcane for Codex; the files are in ${CODEX.configDir}/${TRASH_DIR}/`);
+    console.log(`\n  [ok] Removed skill-issue for Codex; the files are in ${CODEX.configDir}/${TRASH_DIR}/`);
     if (!unwired) {
-      console.log(chalk.yellow(`  [warn] ${CODEX.configDir}/hooks.json does not parse: take Arcane's guard out of it by hand`));
+      console.log(chalk.yellow(`  [warn] ${CODEX.configDir}/hooks.json does not parse: take skill-issue's guard out of it by hand`));
     }
   }
   if (manifest) clean(target);
   console.log(
-    chalk.green("\n  Run `npx claude-code-arcane install` to reinstall.\n"),
+    chalk.green("\n  Run `npx not-a-skill-issue install` to reinstall.\n"),
   );
 }

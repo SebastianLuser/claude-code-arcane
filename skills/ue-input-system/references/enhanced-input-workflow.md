@@ -1,6 +1,6 @@
 # Enhanced Input — Editor-Side Workflow
 
-> Adapted from the `unreal-enhanced-input` skill in [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (Apache-2.0). Cross-skill references were remapped to Arcane slash commands.
+> Adapted from the `unreal-enhanced-input` skill in [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (Apache-2.0). Cross-skill references were remapped to Not a Skill Issue slash commands.
 
 Wire player input the modern UE5 way with the **Enhanced Input** system: data-driven Input
 Actions and Mapping Contexts instead of the legacy Project Settings axis/action mappings.

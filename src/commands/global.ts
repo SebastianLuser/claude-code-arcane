@@ -53,7 +53,7 @@ function settingsParseable(): boolean {
 }
 
 function showStatus(): void {
-  console.log(chalk.bold("\n=== Arcane Global Status ===\n"));
+  console.log(chalk.bold("\n=== skill-issue Global Status ===\n"));
 
   const hasScripts = fs.existsSync(path.join(SCRIPTS_DIR, SCRIPT));
   console.log(
@@ -72,7 +72,7 @@ function showStatus(): void {
 }
 
 function installGlobal(): void {
-  console.log(chalk.bold("\nInstalling Arcane global hooks...\n"));
+  console.log(chalk.bold("\nInstalling skill-issue global hooks...\n"));
 
   const root = getPackageRoot();
   const scriptsSrc = path.join(
@@ -136,7 +136,7 @@ function installGlobal(): void {
 }
 
 function removeGlobal(): void {
-  console.log(chalk.bold("\nRemoving Arcane global hooks...\n"));
+  console.log(chalk.bold("\nRemoving skill-issue global hooks...\n"));
 
   if (fs.existsSync(SCRIPTS_DIR)) {
     fs.rmSync(SCRIPTS_DIR, { recursive: true, force: true });

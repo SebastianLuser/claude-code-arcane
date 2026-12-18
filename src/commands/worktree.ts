@@ -14,7 +14,7 @@ import {
   createGitWorktree,
   defaultWorktreePath,
   detectPackageManager,
-  findMainArcaneInstall,
+  findMainInstall,
 } from "../worktree.js";
 
 interface WorktreeOpts {
@@ -69,7 +69,7 @@ export async function worktreeCommand(
     console.error(
       chalk.red(
         "No profile specified and no existing installation to inherit from.\n" +
-          "Use --profile to specify one: npx claude-code-arcane worktree feat/api --profile backend-typescript+agile",
+          "Use --profile to specify one: npx not-a-skill-issue worktree feat/api --profile backend-typescript+agile",
       ),
     );
     process.exit(1);
@@ -82,7 +82,7 @@ export async function worktreeCommand(
   if (opts.base) console.log(`  Base:    ${opts.base}`);
 
   if (opts.dryRun) {
-    console.log(chalk.yellow("\n  [dry-run] Would create worktree and install Arcane."));
+    console.log(chalk.yellow("\n  [dry-run] Would create worktree and install skill-issue."));
     return;
   }
 
@@ -109,10 +109,10 @@ export async function worktreeCommand(
     process.exit(1);
   }
 
-  console.log("  Installing Arcane...");
+  console.log("  Installing skill-issue...");
   // Shared from the main checkout: a link into another worktree breaks when that one is removed.
   const shareFrom =
-    opts.share !== false && findMainArcaneInstall(repoRoot) ? repoRoot : undefined;
+    opts.share !== false && findMainInstall(repoRoot) ? repoRoot : undefined;
 
   try {
     const installer = new Installer(merged, {
@@ -136,7 +136,7 @@ export async function worktreeCommand(
     process.exit(1);
   }
   registerInstallation(worktreePath);
-  console.log(chalk.green("  [ok] Arcane installed"));
+  console.log(chalk.green("  [ok] skill-issue installed"));
 
   if (opts.installDeps) {
     const pm = detectPackageManager(worktreePath);
@@ -188,7 +188,7 @@ export async function worktreeCommand(
     } else {
       console.warn(
         chalk.yellow(
-          "  WARN: worktree-isolation skill not installed. Add it with: npx claude-code-arcane add worktree-isolation",
+          "  WARN: worktree-isolation skill not installed. Add it with: npx not-a-skill-issue add worktree-isolation",
         ),
       );
     }

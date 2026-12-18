@@ -13,7 +13,7 @@ const REPO_ROOT = path.resolve(__dirname, "..", "..");
 const PROFILES_DIR = path.join(REPO_ROOT, "profiles");
 
 function makeTmpDir(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), "arcane-cmdfn-test-"));
+  return fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-cmdfn-test-"));
 }
 
 function installProfile(target: string, profile = "testing"): MergedProfile {
@@ -51,7 +51,7 @@ describe("statusCommand", () => {
     await statusCommand();
 
     const output = logSpy.mock.calls.map((c: unknown[]) => c[0]).join("\n");
-    expect(output).toContain("No Arcane installation found");
+    expect(output).toContain("No skill-issue installation found");
   });
 
   it("should display profile and skill info when manifest exists", async () => {
@@ -61,7 +61,7 @@ describe("statusCommand", () => {
 
     expect(logSpy).toHaveBeenCalled();
     const output = logSpy.mock.calls.map((c: unknown[]) => c[0]).join("\n");
-    expect(output).toContain("Arcane Status");
+    expect(output).toContain("skill-issue Status");
   });
 
   it("should display worktree info when manifest has worktree data", async () => {
@@ -108,7 +108,7 @@ describe("cleanCommand", () => {
     await cleanCommand({});
 
     const output = logSpy.mock.calls.map((c: unknown[]) => c[0]).join("\n");
-    expect(output).toContain("No Arcane installation found");
+    expect(output).toContain("No skill-issue installation found");
   });
 
   it("should prompt for --force when manifest exists but force not passed", async () => {
@@ -462,26 +462,26 @@ describe("removeCommand", () => {
 describe("updateCommand", () => {
   let logSpy: ReturnType<typeof vi.spyOn>;
   let homeDir: string;
-  let originalArcaneHome: string | undefined;
+  let originalHome: string | undefined;
 
   // updateCommand() with no --here is the REAL global update: it reads the registry and
-  // rewrites every installation listed there. Without ARCANE_HOME pointed at a throwaway
+  // rewrites every installation listed there. Without SKILL_ISSUE_HOME pointed at a throwaway
   // home, `npm test` deployed the working tree into every project on the machine — 13 real
   // repos, statuslines, manifests and all. The assertion here only needs "does not throw",
   // so an empty isolated registry serves it exactly as well.
   beforeEach(() => {
     logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
-    originalArcaneHome = process.env.ARCANE_HOME;
+    originalHome = process.env.SKILL_ISSUE_HOME;
     homeDir = makeTmpDir();
-    process.env.ARCANE_HOME = homeDir;
+    process.env.SKILL_ISSUE_HOME = homeDir;
   });
 
   afterEach(() => {
     logSpy.mockRestore();
-    if (originalArcaneHome === undefined) {
-      delete process.env.ARCANE_HOME;
+    if (originalHome === undefined) {
+      delete process.env.SKILL_ISSUE_HOME;
     } else {
-      process.env.ARCANE_HOME = originalArcaneHome;
+      process.env.SKILL_ISSUE_HOME = originalHome;
     }
     if (fs.existsSync(homeDir)) {
       fs.rmSync(homeDir, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
@@ -493,7 +493,7 @@ describe("updateCommand", () => {
     await expect(updateCommand({ quiet: true })).resolves.not.toThrow();
   });
 
-  it("should not touch installations outside the isolated ARCANE_HOME", async () => {
+  it("should not touch installations outside the isolated SKILL_ISSUE_HOME", async () => {
     const outsider = makeTmpDir();
     try {
       installProfile(outsider);
@@ -512,7 +512,7 @@ describe("updateCommand", () => {
 
 /**
  * A first-time user downloaded the source zip from the Releases page and ran
- * `npx claude-code-arcane install backend-typescript+agile` inside the extracted folder.
+ * `npx not-a-skill-issue install backend-typescript+agile` inside the extracted folder.
  * `install` targets the current directory, so that deploys 94 skills and four
  * agent divisions into a download they were about to delete — and prints
  * "Installation complete." Nothing said the target was wrong, because as far as
@@ -521,14 +521,14 @@ describe("updateCommand", () => {
  * Non-TTY is the deciding case here: under vitest there is no prompt to answer,
  * so the guard must refuse rather than assume yes.
  */
-describe("installCommand refuses to install into Arcane's own source tree", () => {
+describe("installCommand refuses to install into skill-issue's own source tree", () => {
   let tmpDir: string;
   let logSpy: ReturnType<typeof vi.spyOn>;
 
   function makeSourceTreeCopy(): void {
     fs.writeFileSync(
       path.join(tmpDir, "package.json"),
-      JSON.stringify({ name: "claude-code-arcane", version: "2.9.6" }, null, 2),
+      JSON.stringify({ name: "not-a-skill-issue", version: "2.9.6" }, null, 2),
     );
   }
 
@@ -545,15 +545,15 @@ describe("installCommand refuses to install into Arcane's own source tree", () =
   });
 
   it("detects a source tree by package name, not by marker directories", async () => {
-    const { isArcaneSourceTree } = await import("../commands/install.js");
+    const { isOwnSourceTree } = await import("../commands/install.js");
 
     // Arrange
-    expect(isArcaneSourceTree(tmpDir)).toBe(false);
+    expect(isOwnSourceTree(tmpDir)).toBe(false);
     makeSourceTreeCopy();
 
     // Assert
-    expect(isArcaneSourceTree(tmpDir)).toBe(true);
-    expect(isArcaneSourceTree(path.join(tmpDir, "does-not-exist"))).toBe(false);
+    expect(isOwnSourceTree(tmpDir)).toBe(true);
+    expect(isOwnSourceTree(path.join(tmpDir, "does-not-exist"))).toBe(false);
   });
 
   it("writes nothing when the target is a copy of the repo", async () => {
@@ -567,7 +567,7 @@ describe("installCommand refuses to install into Arcane's own source tree", () =
     // Assert
     expect(fs.existsSync(path.join(tmpDir, ".claude"))).toBe(false);
     const output = logSpy.mock.calls.map((c: unknown[]) => c[0]).join("\n");
-    expect(output).toContain("Arcane's own source tree");
+    expect(output).toContain("skill-issue's own source tree");
     expect(output).toContain("cd to your project first");
   });
 
@@ -581,7 +581,7 @@ describe("installCommand refuses to install into Arcane's own source tree", () =
 
     // Assert
     const output = logSpy.mock.calls.map((c: unknown[]) => c[0]).join("\n");
-    expect(output).toContain("npx claude-code-arcane install backend-typescript+agile");
+    expect(output).toContain("npx not-a-skill-issue install backend-typescript+agile");
   });
 
   it("installs anyway under --force, which is how the repo dogfoods itself", async () => {
@@ -607,7 +607,7 @@ describe("installCommand refuses to install into Arcane's own source tree", () =
     // Assert
     expect(fs.existsSync(path.join(tmpDir, ".claude", "skill-issue-manifest.json"))).toBe(false);
     const output = logSpy.mock.calls.map((c: unknown[]) => c[0]).join("\n");
-    expect(output).toContain("Arcane's own source tree");
+    expect(output).toContain("skill-issue's own source tree");
     expect(output).toContain("Skills:");
   });
 

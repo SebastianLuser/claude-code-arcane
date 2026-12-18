@@ -5,12 +5,12 @@ import os from "node:os";
 import { mergeProfiles } from "../profiles.js";
 import { Installer } from "../installer.js";
 import { getPackageRoot } from "../utils.js";
-import type { ArcaneManifest } from "../types.js";
+import type { SkillIssueManifest } from "../types.js";
 
 /**
  * `add` used to persist through writeManifest(), which rebuilds the file from a
  * MergedProfile and keeps nothing that is not in one. So adding a single skill erased
- * `content_hashes` - the record of what Arcane installed and what it looked like.
+ * `content_hashes` - the record of what skill-issue installed and what it looked like.
  *
  * Two things broke downstream, both silent. The added skill was absent from the record,
  * so `update` read it as somebody else's and stopped maintaining it; and every locally
@@ -28,7 +28,7 @@ describe("add keeps the manifest whole", () => {
   beforeEach(() => {
     logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     originalCwd = process.cwd();
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-add-manifest-"));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-add-manifest-"));
     const merged = mergeProfiles(path.join(REPO_ROOT, "profiles"), ["testing"]);
     new Installer(merged, { target: tmpDir, dryRun: false, force: false }).run("testing");
     process.chdir(tmpDir);
@@ -42,7 +42,7 @@ describe("add keeps the manifest whole", () => {
     }
   });
 
-  function manifest(): ArcaneManifest {
+  function manifest(): SkillIssueManifest {
     return JSON.parse(
       fs.readFileSync(path.join(tmpDir, ".claude", "skill-issue-manifest.json"), "utf-8"),
     );

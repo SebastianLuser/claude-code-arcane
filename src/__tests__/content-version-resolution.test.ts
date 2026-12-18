@@ -6,7 +6,7 @@ import { mergeProfiles } from "../profiles.js";
 import { Installer } from "../installer.js";
 import { getPackageRoot } from "../utils.js";
 import { GitHubContentSource, resolveContentSource } from "../content-source.js";
-import type { ArcaneManifest } from "../types.js";
+import type { SkillIssueManifest } from "../types.js";
 
 /**
  * Resolving the content version used to cost two GitHub API requests per call - a HEAD
@@ -85,8 +85,8 @@ describe("GitHubContentSource version resolution", () => {
     // last of the hour; the second comes back 403. With two requests per resolution the
     // caller had already committed to the github source and then fabricated a version for
     // it. With one request there is no window to fall into.
-    const previous = process.env.ARCANE_SOURCE;
-    delete process.env.ARCANE_SOURCE;
+    const previous = process.env.SKILL_ISSUE_SOURCE;
+    delete process.env.SKILL_ISSUE_SOURCE;
     let calls = 0;
     vi.stubGlobal(
       "fetch",
@@ -102,8 +102,8 @@ describe("GitHubContentSource version resolution", () => {
       expect(version).not.toMatch(/^github-/);
       expect(version).toBe("5322d3ee1404");
     } finally {
-      if (previous === undefined) delete process.env.ARCANE_SOURCE;
-      else process.env.ARCANE_SOURCE = previous;
+      if (previous === undefined) delete process.env.SKILL_ISSUE_SOURCE;
+      else process.env.SKILL_ISSUE_SOURCE = previous;
     }
   });
 
@@ -111,8 +111,8 @@ describe("GitHubContentSource version resolution", () => {
     // Arrange: the shape of the bug, from the caller's side. Whatever "auto" falls back
     // to - cache on a developer machine, bundled on CI - it has to be a version something
     // else can recognise later.
-    const previous = process.env.ARCANE_SOURCE;
-    delete process.env.ARCANE_SOURCE;
+    const previous = process.env.SKILL_ISSUE_SOURCE;
+    delete process.env.SKILL_ISSUE_SOURCE;
     vi.stubGlobal("fetch", vi.fn(async () => rateLimited()));
 
     try {
@@ -125,27 +125,27 @@ describe("GitHubContentSource version resolution", () => {
       expect(version).not.toMatch(/^github-/);
       expect(version.length).toBeGreaterThan(0);
     } finally {
-      if (previous === undefined) delete process.env.ARCANE_SOURCE;
-      else process.env.ARCANE_SOURCE = previous;
+      if (previous === undefined) delete process.env.SKILL_ISSUE_SOURCE;
+      else process.env.SKILL_ISSUE_SOURCE = previous;
     }
   });
 });
 
 describe("updateCommand content source", () => {
   let homeDir: string;
-  let originalArcaneHome: string | undefined;
-  let originalArcaneSource: string | undefined;
+  let originalHome: string | undefined;
+  let originalSource: string | undefined;
   let originalCwd: string;
   let logSpy: ReturnType<typeof vi.spyOn>;
   const cleanup: string[] = [];
 
   beforeEach(() => {
     logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
-    originalArcaneHome = process.env.ARCANE_HOME;
-    originalArcaneSource = process.env.ARCANE_SOURCE;
+    originalHome = process.env.SKILL_ISSUE_HOME;
+    originalSource = process.env.SKILL_ISSUE_SOURCE;
     originalCwd = process.cwd();
-    homeDir = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-home-"));
-    process.env.ARCANE_HOME = homeDir;
+    homeDir = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-home-"));
+    process.env.SKILL_ISSUE_HOME = homeDir;
     cleanup.push(homeDir);
   });
 
@@ -153,10 +153,10 @@ describe("updateCommand content source", () => {
     logSpy.mockRestore();
     vi.unstubAllGlobals();
     process.chdir(originalCwd);
-    if (originalArcaneHome === undefined) delete process.env.ARCANE_HOME;
-    else process.env.ARCANE_HOME = originalArcaneHome;
-    if (originalArcaneSource === undefined) delete process.env.ARCANE_SOURCE;
-    else process.env.ARCANE_SOURCE = originalArcaneSource;
+    if (originalHome === undefined) delete process.env.SKILL_ISSUE_HOME;
+    else process.env.SKILL_ISSUE_HOME = originalHome;
+    if (originalSource === undefined) delete process.env.SKILL_ISSUE_SOURCE;
+    else process.env.SKILL_ISSUE_SOURCE = originalSource;
     for (const dir of cleanup) {
       if (fs.existsSync(dir)) {
         fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
@@ -169,14 +169,14 @@ describe("updateCommand content source", () => {
     // Arrange: two registered installs, and a GitHub that refuses - so the run falls back
     // without downloading anything. The count is the whole point: one request for the run,
     // not one (or two) per target.
-    const repoA = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-a-"));
-    const repoB = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-b-"));
+    const repoA = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-a-"));
+    const repoB = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-b-"));
     cleanup.push(repoA, repoB);
     for (const repo of [repoA, repoB]) {
       const merged = mergeProfiles(path.join(REPO_ROOT, "profiles"), ["testing"]);
       new Installer(merged, { target: repo, dryRun: false, force: false }).run("testing");
       const manifestPath = path.join(repo, ".claude", "skill-issue-manifest.json");
-      const manifest: ArcaneManifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
+      const manifest: SkillIssueManifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
       manifest.source_version = "0.0.1";
       manifest.arcane_version = "0.0.1";
       fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
@@ -185,7 +185,7 @@ describe("updateCommand content source", () => {
     registerInstallation(repoA);
     registerInstallation(repoB);
 
-    delete process.env.ARCANE_SOURCE;
+    delete process.env.SKILL_ISSUE_SOURCE;
     const fetchMock = vi.fn(async (_url: unknown) => rateLimited());
     vi.stubGlobal("fetch", fetchMock);
 
@@ -200,10 +200,10 @@ describe("updateCommand content source", () => {
 
   it("should make no request at all when there is nothing to update", async () => {
     // Arrange: an empty registry used to still pay for a resolution per invocation.
-    delete process.env.ARCANE_SOURCE;
+    delete process.env.SKILL_ISSUE_SOURCE;
     const fetchMock = vi.fn(async () => rateLimited());
     vi.stubGlobal("fetch", fetchMock);
-    const empty = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-empty-"));
+    const empty = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-empty-"));
     cleanup.push(empty);
     process.chdir(empty);
 

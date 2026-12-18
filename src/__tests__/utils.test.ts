@@ -5,7 +5,7 @@ import os from "node:os";
 import { copyDirSync, isSymlinkOrJunction, safeRemove, ensureDir, fileExists, moveToTrash } from "../utils.js";
 
 function makeTmpDir(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), "arcane-test-"));
+  return fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-test-"));
 }
 
 describe("copyDirSync", () => {

@@ -21,7 +21,7 @@ python .claude/skills/job-scrape/scripts/career_boards.py selftest
 
 ## Companies file
 
-First found wins: `--companies <path>` → `<workspace>/tools/company_boards/target_companies.json` (workspace = env `CAREER_WORKSPACE` or `./career-workspace`) → `scripts/target_companies.example.json`, with a note on stderr. Keep the real list in the workspace: `arcane update` overwrites edits to installed skills.
+First found wins: `--companies <path>` → `<workspace>/tools/company_boards/target_companies.json` (workspace = env `CAREER_WORKSPACE` or `./career-workspace`) → `scripts/target_companies.example.json`, with a note on stderr. Keep the real list in the workspace: `skill-issue update` overwrites edits to installed skills.
 
 ```json
 [

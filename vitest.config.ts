@@ -9,15 +9,15 @@ export default defineConfig({
     // Python and live in tests/ (see docs/coding-standards.md).
     include: ["src/__tests__/**/*.test.ts"],
     env: {
-      ARCANE_SOURCE: "bundled",
+      SKILL_ISSUE_SOURCE: "bundled",
       // install, update and worktree all register their target into
-      // $ARCANE_HOME/installations.json, and the global update rewrites every path listed
-      // there. Left unset, the suite wrote to the real ~/.arcane: it deployed the working
+      // $SKILL_ISSUE_HOME/installations.json, and the global update rewrites every path listed
+      // there. Left unset, the suite wrote to the real ~/.skill-issue: it deployed the working
       // tree into all 13 registered projects on this machine and left tmpdir paths
       // registered forever. Pinning it here covers every test file, present and future —
       // per-describe overrides are no longer the only thing standing between `npm test`
       // and the user's repos.
-      ARCANE_HOME: path.join(os.tmpdir(), "arcane-test-home"),
+      SKILL_ISSUE_HOME: path.join(os.tmpdir(), "skill-issue-test-home"),
     },
     coverage: {
       provider: "v8",

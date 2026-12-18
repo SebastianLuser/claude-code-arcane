@@ -4,7 +4,7 @@ import path from "node:path";
 import os from "node:os";
 
 function makeTmpDir(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), "arcane-cache-test-"));
+  return fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-cache-test-"));
 }
 
 describe("cache", () => {

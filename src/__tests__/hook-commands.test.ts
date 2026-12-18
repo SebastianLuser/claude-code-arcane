@@ -78,7 +78,7 @@ describe("hookCommand", () => {
   // A cloned repository that ships .claude/hooks/ must never get its code run by the
   // user's global settings, nor replace the guard there.
   it("runs the global copy whenever there is one, the project's only without it", () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-resolve-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-resolve-"));
     try {
       const project = path.join(root, "project");
       const home = path.join(root, "home");
@@ -218,7 +218,7 @@ describe("the hook list", () => {
   });
 
   it("is rewritten only when it changes", () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-list-"));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-list-"));
     try {
       expect(writeHookList(dir, ["guard.sh"])).toBe(true);
       expect(writeHookList(dir, ["guard.sh"])).toBe(false);
@@ -246,7 +246,7 @@ describe("an install and its update", () => {
   }
 
   function install(): void {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-hooks-test-"));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-hooks-test-"));
     logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     new Installer(mergeProfiles(PROFILES_DIR, ["testing"]), { target: tmpDir, dryRun: false, force: false }).run("testing");
   }

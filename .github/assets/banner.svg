@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-labelledby="title desc">
-  <title id="title">Claude Code Arcane</title>
+  <title id="title">Not a Skill Issue</title>
   <desc id="desc">454 skills, 115 agents, 13 hooks and 39 rules, installed by profile for Claude Code and Codex CLI.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
@@ -47,8 +47,8 @@
   </g>
 
   <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
-    <text x="64" y="74" font-size="15" letter-spacing="4" fill="#c9b8f5" font-weight="600">NPX CLAUDE-CODE-ARCANE</text>
-    <text x="62" y="140" font-size="62" font-weight="800" fill="url(#ink)">Claude Code Arcane</text>
+    <text x="64" y="74" font-size="15" letter-spacing="4" fill="#c9b8f5" font-weight="600">NPX NOT-A-SKILL-ISSUE</text>
+    <text x="62" y="140" font-size="62" font-weight="800" fill="url(#ink)">Not a Skill Issue</text>
     <text x="64" y="182" font-size="22" fill="#e6e0f7">Skills, agents, hooks and rules for your coding agent,</text>
     <text x="64" y="212" font-size="22" fill="#e6e0f7">installed by profile. Only what your stack needs.</text>
 

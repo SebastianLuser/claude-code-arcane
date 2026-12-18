@@ -153,7 +153,7 @@ describe("mergeProfiles", () => {
 });
 
 /**
- * Installs record profile names in skill-issue-manifest.json and `arcane update`
+ * Installs record profile names in skill-issue-manifest.json and `skill-issue update`
  * reads them back, so a renamed profile has to keep answering to its old name.
  */
 describe("profile renames", () => {
@@ -164,7 +164,7 @@ describe("profile renames", () => {
   });
 
   it("every old name keeps a bridge file identical to the current profile", () => {
-    // A pre-rename CLI reads profiles/<old>.yaml during `arcane update`. If the
+    // A pre-rename CLI reads profiles/<old>.yaml during `skill-issue update`. If the
     // bridge drifts, that CLI installs a different set than the current one, and
     // if it is missing, the CLI moves the whole profile's skills to the trash.
     for (const [oldName, newName] of Object.entries(PROFILE_RENAMES)) {
@@ -204,7 +204,7 @@ describe("profile renames", () => {
 
   it("finds a current name in content that still uses the old file name", () => {
     // `remove` reads the installed version's definitions, which predate the rename.
-    const oldDir = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-profiles-"));
+    const oldDir = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-profiles-"));
     fs.writeFileSync(path.join(oldDir, "frontend.yaml"), "name: frontend\nskills: [testing]\n");
     expect(resolveProfile(oldDir, "frontend-react-vite")?.name).toBe("frontend");
     expect(resolveProfile(oldDir, "frontend")?.name).toBe("frontend");

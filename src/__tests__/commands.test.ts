@@ -18,7 +18,7 @@ const SKILLS_DIR = path.join(REPO_ROOT, "skills");
 const CORE_SKILLS = parseProfile(path.join(PROFILES_DIR, "core.yaml")).skills;
 
 function makeTmpDir(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), "arcane-commands-test-"));
+  return fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-commands-test-"));
 }
 
 function installTestingProfile(target: string): MergedProfile {
@@ -280,7 +280,7 @@ describe("clean command logic", () => {
     }
   });
 
-  it("should remove all arcane artifacts when clean is called after install", () => {
+  it("should remove all skill-issue artifacts when clean is called after install", () => {
     // Arrange
     tmpDir = makeTmpDir();
     installTestingProfile(tmpDir);

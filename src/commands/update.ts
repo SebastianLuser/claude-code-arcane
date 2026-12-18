@@ -15,7 +15,7 @@ import { looksLikeCode } from "../detect.js";
 import { parseAgentEntry } from "../agent-entries.js";
 import { HOOK_LIST_FILE, healHooks, hookFiles, hookList, writeHookList, type HookMap } from "../hook-commands.js";
 import { SETTINGS_ENV } from "../installer.js";
-import type { ArcaneManifest } from "../types.js";
+import type { SkillIssueManifest } from "../types.js";
 import {
   computeContentHashes,
   computeSourceHashes,
@@ -89,7 +89,7 @@ interface UpdateItem {
 
 /**
  * General update: refresh the global npm package, then propagate content
- * updates to every registered Arcane installation (plus the global ~/.claude
+ * updates to every registered skill-issue installation (plus the global ~/.claude
  * install if present). Use `--here` to update only the current repo.
  *
  * `--to <version>` runs the same update against that version's content, and leaves
@@ -159,7 +159,7 @@ async function runUpdate(opts: UpdateOpts): Promise<void> {
     if (!opts.quiet) {
       console.log(
         chalk.red(
-          `\nNo Arcane installations found. Run \`${cliInvocation()} install\` first.`,
+          `\nNo skill-issue installations found. Run \`${cliInvocation()} install\` first.`,
         ),
       );
     }
@@ -220,7 +220,7 @@ async function versionSource(version: string, quiet?: boolean): Promise<ContentS
 }
 
 /**
- * Update a single Arcane installation directory: its Claude Code install, its Codex
+ * Update a single skill-issue installation directory: its Claude Code install, its Codex
  * install, or both. Returns a structured result; also logs progress unless `quiet`.
  */
 export async function updateTarget(
@@ -245,7 +245,7 @@ export async function updateTarget(
 
 /** The content this run reads for one installation; null when `--to previous` has nothing recorded. */
 async function sourceFor(
-  manifest: ArcaneManifest,
+  manifest: SkillIssueManifest,
   opts: UpdateOpts,
   sharedSource?: ContentSource,
 ): Promise<ContentSource | null> {
@@ -268,7 +268,7 @@ async function updateClaudeTarget(
     if (!opts.quiet) {
       console.log(
         chalk.red(
-          `No Arcane installation found. Run \`${cliInvocation()} install\` first.`,
+          `No skill-issue installation found. Run \`${cliInvocation()} install\` first.`,
         ),
       );
     }
@@ -318,7 +318,7 @@ async function updateClaudeTarget(
   }
 
   // Before the early sync rewrites any granular agent file: whether a division is still
-  // byte-for-byte what Arcane left is what lets the plan prune it below.
+  // byte-for-byte what skill-issue left is what lets the plan prune it below.
   const agentsAsFound = computeContentHashes(claudeDirForSync).agents;
 
   // The unhashed files are checked before the version gate on purpose. That gate assumes
@@ -365,7 +365,7 @@ async function updateClaudeTarget(
     );
   }
   // Under --force the version may not have changed, and then there is nothing to go back to.
-  const cameFrom: Pick<ArcaneManifest, "previous_source_version"> =
+  const cameFrom: Pick<SkillIssueManifest, "previous_source_version"> =
     installedVersion === currentVersion ? {} : { previous_source_version: installedVersion };
   // Always with --here: without it, `previous` sends every installation to its own
   // earlier version, the ones this run did not change included.
@@ -538,7 +538,7 @@ async function updateClaudeTarget(
 /** The Codex install: skills, docs, agents, hook files and the rules block, through the same three-way plan. */
 async function updateCodexTarget(
   target: string,
-  manifest: ArcaneManifest,
+  manifest: SkillIssueManifest,
   opts: UpdateOpts,
   sharedSource?: ContentSource,
 ): Promise<UpdateResult> {
@@ -624,15 +624,15 @@ function printGeneralSummary(results: UpdateResult[], isDryRun: boolean): void {
 }
 
 /** Hashes as a manifest stores them: older manifests predate some categories. */
-type ManifestHashes = NonNullable<ArcaneManifest["content_hashes"]>;
+type ManifestHashes = NonNullable<SkillIssueManifest["content_hashes"]>;
 
 type ContentType = "skills" | "rules" | "agents" | "hooks" | "docs";
 
 /**
- * Files Arcane shipped under docs/ in an earlier version and no longer does.
+ * Files skill-issue shipped under docs/ in an earlier version and no longer does.
  *
  * docs/ was copied at install and never revisited, so manifests written before it was
- * tracked hold no record of which docs are Arcane's. Ownership there falls back to this
+ * tracked hold no record of which docs are skill-issue's. Ownership there falls back to this
  * list: these few are removed, and every other unrecorded file in .claude/docs/ is
  * treated as the user's own. Taken from `git log --diff-filter=DR -- docs/`.
  */
@@ -662,7 +662,7 @@ const RETIRED_TEMPLATES: readonly string[] = [
 type OwnershipCheck = (type: ContentType, name: string) => boolean;
 
 /**
- * Did Arcane put this file there?
+ * Did skill-issue put this file there?
  *
  * The update plan used to answer "is it in the source?" instead, and deleted
  * everything that was not - including skills and agents the user wrote by hand,
@@ -671,7 +671,7 @@ type OwnershipCheck = (type: ContentType, name: string) => boolean;
  * knows says whether a file is *current*; only the manifest says whether it is
  * *ours*, and deleting is the one decision that needs the second question.
  */
-function makeOwnershipCheck(manifest: ArcaneManifest): OwnershipCheck {
+function makeOwnershipCheck(manifest: SkillIssueManifest): OwnershipCheck {
   const hashes = manifest.content_hashes;
   if (hashes) {
     return (type, name) => {
@@ -736,11 +736,11 @@ function granularAgentDivisions(entries: string[]): Set<string> {
  * Such a division is exempt from the hashed plan (see granularAgentDivisions), so when a
  * profile swapped `engineering` for `engineering/go-engineer` nothing removed the other
  * eighteen: the manifest said seven agents and the disk held twenty-two. A file goes to
- * the trash only when the division is exactly as Arcane left it (its hash before this
+ * the trash only when the division is exactly as skill-issue left it (its hash before this
  * run matches the manifest); one edit anywhere in it and every file stays.
  */
 function prunedGranularAgents(
-  manifest: ArcaneManifest,
+  manifest: SkillIssueManifest,
   asFound: Record<string, string>,
   claudeDir: string,
   entries: string[],
@@ -768,17 +768,17 @@ function prunedGranularAgents(
 /**
  * The hashes this run should record, which are not the ones on disk.
  *
- * The manifest hash answers one question: what did Arcane put there? A snapshot of
+ * The manifest hash answers one question: what did skill-issue put there? A snapshot of
  * `.claude/` answers a different one - what is there now - and the two differ in exactly
  * the two places where the protection lives.
  *
  * Foreign content is dropped. computeContentHashes() reads the whole tree, so recording
  * it verbatim makes the manifest claim every hand-written skill sitting there, and the
- * next run reads that claim as "Arcane installed this" and removes it.
+ * next run reads that claim as "skill-issue installed this" and removes it.
  *
  * Customized content keeps the hash it was installed with. A file skipped as
  * `skip-customized` was skipped *because* it no longer matches what shipped; storing its
- * current bytes tells the next run that your edit is what Arcane installed, and the
+ * current bytes tells the next run that your edit is what skill-issue installed, and the
  * comparison flips from "you changed this" to "the source changed, overwrite it" - with
  * no backup, since only conflicts get one. The protection lasted exactly one update.
  * Keeping the prior hash holds `skip-customized` for as long as the source stays put,
@@ -921,7 +921,7 @@ function printUpdateSummary(items: UpdateItem[], isDryRun: boolean, agent: Agent
   }
 
   if (foreign.length > 0) {
-    console.log(`\n${chalk.cyan("Left alone")} ${chalk.dim("(not installed by Arcane)")}:`);
+    console.log(`\n${chalk.cyan("Left alone")} ${chalk.dim("(not installed by skill-issue)")}:`);
     for (const item of foreign) {
       console.log(`  ${chalk.dim("=")} ${item.type}: ${item.name}`);
     }
@@ -1054,7 +1054,7 @@ function syncUnhashedFiles(
 
   const changed: string[] = [];
 
-  // Nothing records which _templates/ files are Arcane's, so retiring one needs a
+  // Nothing records which _templates/ files are skill-issue's, so retiring one needs a
   // name here, like RETIRED_DOCS; otherwise every game project keeps the stale copy.
   for (const name of RETIRED_TEMPLATES) {
     const dst = path.join(claudeDir, "skills", "_templates", name);
@@ -1201,7 +1201,7 @@ function applyItem(item: UpdateItem, root: string, claudeDir: string): void {
  *
  * Never in place. A `<name>.bak` next to the original is invisible for a rule or a hook,
  * but `.claude/skills/foo.bak/` still holds a SKILL.md and `.claude/agents/game.bak/`
- * still holds agent definitions - so the copy Arcane just replaced or removed keeps
+ * still holds agent definitions - so the copy skill-issue just replaced or removed keeps
  * loading, under the same `name:` as the real one. The trash sits outside
  * `.claude/{skills,rules,agents,hooks}`, where neither Claude Code nor
  * computeContentHashes() looks.
