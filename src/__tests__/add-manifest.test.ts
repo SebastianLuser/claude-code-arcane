@@ -44,7 +44,7 @@ describe("add keeps the manifest whole", () => {
 
   function manifest(): ArcaneManifest {
     return JSON.parse(
-      fs.readFileSync(path.join(tmpDir, ".claude", "arcane-manifest.json"), "utf-8"),
+      fs.readFileSync(path.join(tmpDir, ".claude", "skill-issue-manifest.json"), "utf-8"),
     );
   }
 

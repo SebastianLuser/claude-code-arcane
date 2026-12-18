@@ -65,8 +65,8 @@ function legacyHooks(): HookMap {
 
 describe("hookCommand", () => {
   it("is the same text in every install, so Claude Code runs it once when two settings files list it", () => {
-    expect(hookCommand("arcane-hook.mjs", "pre-tool")).toBe(
-      'h=.claude/hooks/arcane-hook.mjs; [ -f "$HOME/$h" ] && h="$HOME/$h" || h="$CLAUDE_PROJECT_DIR/$h"; node "$h" pre-tool',
+    expect(hookCommand("skill-issue-hook.mjs", "pre-tool")).toBe(
+      'h=.claude/hooks/skill-issue-hook.mjs; [ -f "$HOME/$h" ] && h="$HOME/$h" || h="$CLAUDE_PROJECT_DIR/$h"; node "$h" pre-tool',
     );
     expect(JSON.stringify(defaultHooks(PROJECT))).toBe(JSON.stringify(defaultHooks(os.homedir())));
   });
@@ -104,7 +104,7 @@ describe("defaultHooks", () => {
     const hooks = defaultHooks(PROJECT);
     expect(hooks.PreToolUse).toHaveLength(1);
     expect(hooks.PreToolUse[0].matcher).toBe(GUARDED_TOOLS_MATCHER);
-    expect(entries(hooks, "PreToolUse").map((h) => h.command)).toEqual([hookCommand("arcane-hook.mjs", "pre-tool")]);
+    expect(entries(hooks, "PreToolUse").map((h) => h.command)).toEqual([hookCommand("skill-issue-hook.mjs", "pre-tool")]);
     for (const event of ["SessionStart", "PostToolUse", "PreCompact", "PostCompact"]) {
       expect(entries(hooks, event), event).toHaveLength(1);
     }
@@ -138,7 +138,7 @@ describe("healHooks", () => {
   it("replaces the one-script-per-hook wiring with one handler per event", () => {
     const hooks = scriptHooks();
     const changes = healHooks(hooks, PROJECT);
-    expect(changes).toEqual(expect.arrayContaining(["replaced hook: guard.sh", "replaced hook: session-watch.sh", "hook: arcane-hook.mjs pre-tool"]));
+    expect(changes).toEqual(expect.arrayContaining(["replaced hook: guard.sh", "replaced hook: session-watch.sh", "hook: skill-issue-hook.mjs pre-tool"]));
     expect(commands(hooks).sort()).toEqual(commands(defaultHooks(PROJECT)).sort());
   });
 
@@ -146,7 +146,7 @@ describe("healHooks", () => {
     const hooks = scriptHooks("C:/Users/someone/.claude/hooks");
     healHooks(hooks, os.homedir());
     expect(commands(hooks).some((c) => c.includes("C:/Users/someone"))).toBe(false);
-    expect(commands(hooks)).toContain(hookCommand("arcane-hook.mjs", "pre-tool"));
+    expect(commands(hooks)).toContain(hookCommand("skill-issue-hook.mjs", "pre-tool"));
   });
 
   it("replaces legacy relative commands and drops retired scripts", () => {
@@ -188,14 +188,14 @@ describe("healHooks", () => {
     const post = entries(hooks, "PostToolUse")[0];
     delete post.async;
     post.timeout = 5;
-    expect(healHooks(hooks, PROJECT)).toEqual(["hook settings: arcane-hook.mjs post-tool"]);
+    expect(healHooks(hooks, PROJECT)).toEqual(["hook settings: skill-issue-hook.mjs post-tool"]);
     expect(post).toMatchObject({ async: true, timeout: 30 });
   });
 
   it("moves a handler left in another matcher group instead of wiring it twice", () => {
-    const hooks: HookMap = { PreToolUse: [{ matcher: "Bash", hooks: [{ type: "command", command: hookCommand("arcane-hook.mjs", "pre-tool") }] }] };
+    const hooks: HookMap = { PreToolUse: [{ matcher: "Bash", hooks: [{ type: "command", command: hookCommand("skill-issue-hook.mjs", "pre-tool") }] }] };
     healHooks(hooks, PROJECT);
-    expect(entries(hooks, "PreToolUse").map((h) => h.command)).toEqual([hookCommand("arcane-hook.mjs", "pre-tool")]);
+    expect(entries(hooks, "PreToolUse").map((h) => h.command)).toEqual([hookCommand("skill-issue-hook.mjs", "pre-tool")]);
     expect(hooks.PreToolUse[0].matcher).toBe(GUARDED_TOOLS_MATCHER);
   });
 
@@ -253,10 +253,10 @@ describe("an install and its update", () => {
 
   it("ships the dispatcher with the modules it imports, and writes the hook list", () => {
     install();
-    for (const file of ["arcane-hook.mjs", "guard.mjs", "session-watch.mjs", "session-start.sh"]) {
+    for (const file of ["skill-issue-hook.mjs", "arcane-hook.mjs", "guard.mjs", "session-watch.mjs", "session-start.sh"]) {
       expect(fs.existsSync(path.join(tmpDir, ".claude", "hooks", file)), file).toBe(true);
     }
-    expect(JSON.stringify(settingsOf(tmpDir).hooks)).toContain("arcane-hook.mjs");
+    expect(JSON.stringify(settingsOf(tmpDir).hooks)).toContain("skill-issue-hook.mjs");
     const list = JSON.parse(fs.readFileSync(path.join(tmpDir, ".claude", HOOK_LIST_FILE), "utf-8"));
     expect(list.hooks).toContain("guard.sh");
   });
@@ -275,7 +275,7 @@ describe("an install and its update", () => {
     const healed = JSON.stringify(settingsOf(tmpDir).hooks);
     expect(healed).not.toContain("bash .claude/hooks/");
     expect(healed).not.toContain("guard.sh");
-    expect(healed).toContain("arcane-hook.mjs");
+    expect(healed).toContain("skill-issue-hook.mjs");
     expect(fs.existsSync(path.join(tmpDir, ".claude", HOOK_LIST_FILE))).toBe(true);
   });
 });
@@ -284,7 +284,7 @@ describe("hooks come from the profiles", () => {
   const profiles = listProfiles(PROFILES_DIR).concat(parseProfile(path.join(PROFILES_DIR, "core.yaml")));
   const idsOf = (...names: string[]) => mergeProfiles(PROFILES_DIR, names).hooks;
   const listOf = (...names: string[]) => JSON.parse(hookList(idsOf(...names))).hooks as string[];
-  const typeCheck = hookCommand("arcane-hook.mjs", "stop-check");
+  const typeCheck = hookCommand("skill-issue-hook.mjs", "stop-check");
 
   it("every hook a profile lists is known, and every known hook has a profile", () => {
     const listed = new Set(profiles.flatMap((p) => p.hooks));
@@ -293,7 +293,7 @@ describe("hooks come from the profiles", () => {
   });
 
   it("a project without code gets the guard and no coding hook", () => {
-    expect(commands(defaultHooks(PROJECT, idsOf("agile")))).toContain(hookCommand("arcane-hook.mjs", "pre-tool"));
+    expect(commands(defaultHooks(PROJECT, idsOf("agile")))).toContain(hookCommand("skill-issue-hook.mjs", "pre-tool"));
     expect(commands(defaultHooks(PROJECT, idsOf("agile")))).not.toContain(typeCheck);
     const list = listOf("agile");
     expect(list).toContain("session-watch.sh post-tool");
@@ -314,8 +314,8 @@ describe("hooks come from the profiles", () => {
     hooks.Stop[0].hooks.push({ type: "command", command: "bash scripts/my-stop.sh" });
 
     const changes = healHooks(hooks, PROJECT, idsOf("agile"));
-    expect(changes).toEqual(["unwired hook: arcane-hook.mjs stop-check"]);
-    expect(commands(hooks)).toContain(hookCommand("arcane-hook.mjs", "pre-tool"));
+    expect(changes).toEqual(["unwired hook: skill-issue-hook.mjs stop-check"]);
+    expect(commands(hooks)).toContain(hookCommand("skill-issue-hook.mjs", "pre-tool"));
     expect(commands(hooks)).toContain("bash scripts/my-stop.sh");
     expect(healHooks(hooks, PROJECT, idsOf("agile"))).toEqual([]);
 
@@ -324,6 +324,6 @@ describe("hooks come from the profiles", () => {
   });
 
   it("the guard is wired even for a list without it", () => {
-    expect(commands(defaultHooks(PROJECT, []))).toEqual([hookCommand("arcane-hook.mjs", "pre-tool")]);
+    expect(commands(defaultHooks(PROJECT, []))).toEqual([hookCommand("skill-issue-hook.mjs", "pre-tool")]);
   });
 });

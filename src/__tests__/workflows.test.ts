@@ -141,7 +141,7 @@ describe("commands with workflows", () => {
   it("update gives code-flow to a code project installed only with non-code profiles", async () => {
     install("agile");
     fs.writeFileSync(path.join(tmpDir, "go.mod"), "module x\n");
-    const manifestFile = path.join(tmpDir, ".claude", "arcane-manifest.json");
+    const manifestFile = path.join(tmpDir, ".claude", "skill-issue-manifest.json");
     const manifest = JSON.parse(fs.readFileSync(manifestFile, "utf-8"));
     manifest.source_version = manifest.arcane_version = "0.0.1";
     fs.writeFileSync(manifestFile, JSON.stringify(manifest));

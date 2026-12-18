@@ -20,8 +20,8 @@ describe("agent target", () => {
   it("keeps what a Claude Code install has always written", () => {
     expect(configDir("/proj")).toBe(path.join("/proj", ".claude"));
     expect(RELATIVE_STATUSLINE_COMMAND).toBe("bash .claude/statusline.sh");
-    expect(hookCommand("arcane-hook.mjs", "pre-tool")).toBe(
-      'h=.claude/hooks/arcane-hook.mjs; [ -f "$HOME/$h" ] && h="$HOME/$h" || h="$CLAUDE_PROJECT_DIR/$h"; node "$h" pre-tool',
+    expect(hookCommand("skill-issue-hook.mjs", "pre-tool")).toBe(
+      'h=.claude/hooks/skill-issue-hook.mjs; [ -f "$HOME/$h" ] && h="$HOME/$h" || h="$CLAUDE_PROJECT_DIR/$h"; node "$h" pre-tool',
     );
   });
 

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { CLAUDE, regexLiteral } from "./targets/index.js";
+import { dropLegacy, LEGACY_NAMES, NAMES } from "./names.js";
 
 export interface HookEntry {
   type: string;
@@ -33,13 +34,13 @@ export const GUARDED_TOOLS_MATCHER = `${SHELL_TOOLS_MATCHER}|${FILE_TOOLS_MATCHE
  * The settings.json command is the same in every install, so the hooks read this
  * file to know what to run: the project's when it has one, else their own install's.
  */
-export const HOOK_LIST_FILE = "arcane-hooks.json";
+export const HOOK_LIST_FILE = NAMES.hookList;
 
 /**
  * One handler per event. Claude Code starts a process for every hook it runs, and on
  * Windows each start costs 0.2-1.5 s at rest and several seconds on a loaded machine;
  * a Bash command used to start seven. `ids` are the profile hook ids a handler
- * serves: it is wired when the install wants any of them, and arcane-hook.mjs or
+ * serves: it is wired when the install wants any of them, and the hook dispatcher or
  * session-start.sh runs only the parts the install wants.
  */
 interface Handler {
@@ -62,12 +63,12 @@ const HANDLERS: readonly Handler[] = [
   },
   // The guard is the one hook that protects, so it is wired whatever the profiles say.
   {
-    event: "PreToolUse", matcher: GUARDED_TOOLS_MATCHER, file: "arcane-hook.mjs", args: "pre-tool", timeout: 15,
+    event: "PreToolUse", matcher: GUARDED_TOOLS_MATCHER, file: NAMES.hookFile, args: "pre-tool", timeout: 15,
     ids: ["guard.sh", "validate-commit.sh"], always: true,
   },
   // Warnings only: the tool already ran, so nothing here is worth waiting for.
   {
-    event: "PostToolUse", matcher: "", file: "arcane-hook.mjs", args: "post-tool", timeout: 30, async: true,
+    event: "PostToolUse", matcher: "", file: NAMES.hookFile, args: "post-tool", timeout: 30, async: true,
     ids: ["session-watch.sh post-tool", "validate-skill-change.sh"],
   },
   { event: "PreCompact", matcher: "", file: "pre-compact.sh", timeout: 10, async: true, ids: ["pre-compact.sh"] },
@@ -76,11 +77,11 @@ const HANDLERS: readonly Handler[] = [
   // Claude edits in the next turn. The type check does not write, so it waits for
   // nobody and wakes Claude only when the files it edited have errors.
   {
-    event: "Stop", matcher: "", file: "arcane-hook.mjs", args: "stop", timeout: 120,
+    event: "Stop", matcher: "", file: NAMES.hookFile, args: "stop", timeout: 120,
     ids: ["session-stop.sh", "worktree-stop.sh", "session-watch.sh stop"],
   },
   {
-    event: "Stop", matcher: "", file: "arcane-hook.mjs", args: "stop-check", timeout: 300, asyncRewake: true,
+    event: "Stop", matcher: "", file: NAMES.hookFile, args: "stop-check", timeout: 300, asyncRewake: true,
     ids: ["session-watch.sh stop"],
   },
 ];
@@ -102,7 +103,7 @@ function wantedIds(ids: readonly string[]): Set<string> {
  * one, and the project's only on a machine without a global install: the global
  * settings must never run code a cloned repository ships, which would also let the
  * repository replace the guard. What runs still follows the project, through its
- * arcane-hooks.json, read as data. `$CLAUDE_PROJECT_DIR` names the directory the
+ * the hook list, read as data. `$CLAUDE_PROJECT_DIR` names the directory the
  * session started in, so a worktree finds the scripts too. Hooks run under Git Bash
  * on Windows and sh elsewhere; `[` is a builtin there, so choosing starts no process.
  */
@@ -149,18 +150,20 @@ export function defaultHooks(_target: string, ids: readonly string[] = HOOK_IDS)
   return hooks;
 }
 
-/** The content of arcane-hooks.json for `ids`. */
+/** The content of the hook list for `ids`. */
 export function hookList(ids: readonly string[] = HOOK_IDS): string {
   const known = [...wantedIds(ids)].filter((id) => HOOK_IDS.includes(id)).sort();
   return `${JSON.stringify({ hooks: known }, null, 2)}\n`;
 }
 
-/** Writes arcane-hooks.json into `claudeDir`; true when its content changed. */
+/** Writes the hook list into `claudeDir`; true when its content changed. */
 export function writeHookList(claudeDir: string, ids: readonly string[] = HOOK_IDS): boolean {
   const file = path.join(claudeDir, HOOK_LIST_FILE);
   const content = hookList(ids);
+  const hadLegacy = fs.existsSync(path.join(claudeDir, LEGACY_NAMES.hookList));
+  dropLegacy(claudeDir, LEGACY_NAMES.hookList);
   try {
-    if (fs.readFileSync(file, "utf-8") === content) return false;
+    if (fs.readFileSync(file, "utf-8") === content) return hadLegacy;
   } catch {
     // Not written yet.
   }

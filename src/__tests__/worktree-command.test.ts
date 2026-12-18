@@ -222,7 +222,7 @@ describe("worktreeCommand", () => {
         path.join(
           worktreePath,
           ".claude",
-          "arcane-manifest.json",
+          "skill-issue-manifest.json",
         ),
       ),
     ).toBe(true);

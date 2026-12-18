@@ -29,7 +29,7 @@ afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
 
 function install(version: string) {
   fs.mkdirSync(path.join(dir, ".claude"), { recursive: true });
-  fs.writeFileSync(path.join(dir, ".claude", "arcane-manifest.json"), JSON.stringify({ source_version: version }));
+  fs.writeFileSync(path.join(dir, ".claude", "skill-issue-manifest.json"), JSON.stringify({ source_version: version }));
 }
 
 function cache(at: number, available: boolean) {

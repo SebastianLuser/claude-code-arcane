@@ -21,7 +21,7 @@ function installTestingProfile(tmpDir: string): void {
 }
 
 function downgradeManifest(tmpDir: string): void {
-  const manifestPath = path.join(tmpDir, ".claude", "arcane-manifest.json");
+  const manifestPath = path.join(tmpDir, ".claude", "skill-issue-manifest.json");
   const manifest: ArcaneManifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
   manifest.source_version = "0.0.1";
   manifest.arcane_version = "0.0.1";
@@ -81,7 +81,7 @@ describe("updateCommand (general orchestration)", () => {
     cleanup.push(good, broken);
     installTestingProfile(good);
     installTestingProfile(broken);
-    fs.writeFileSync(path.join(broken, ".claude", "arcane-manifest.json"), "{ not json");
+    fs.writeFileSync(path.join(broken, ".claude", "skill-issue-manifest.json"), "{ not json");
 
     const { registerInstallation } = await import("../registry.js");
     registerInstallation(good);
@@ -130,7 +130,7 @@ describe("updateCommand (general orchestration)", () => {
     expect(output).toContain("2 installations processed");
     // Dry-run must not bump the manifest version.
     const manifestA = JSON.parse(
-      fs.readFileSync(path.join(repoA, ".claude", "arcane-manifest.json"), "utf-8"),
+      fs.readFileSync(path.join(repoA, ".claude", "skill-issue-manifest.json"), "utf-8"),
     ) as ArcaneManifest;
     expect(manifestA.source_version).toBe("0.0.1");
   });

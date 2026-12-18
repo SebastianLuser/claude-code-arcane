@@ -171,11 +171,11 @@ describe("findMainArcaneInstall", () => {
     }
   });
 
-  it("should return true when arcane-manifest.json exists", () => {
+  it("should return true when skill-issue-manifest.json exists", () => {
     tmpDir = makeTmpDir();
     const claudeDir = path.join(tmpDir, ".claude");
     fs.mkdirSync(claudeDir, { recursive: true });
-    fs.writeFileSync(path.join(claudeDir, "arcane-manifest.json"), "{}");
+    fs.writeFileSync(path.join(claudeDir, "skill-issue-manifest.json"), "{}");
 
     expect(findMainArcaneInstall(tmpDir)).toBe(true);
   });

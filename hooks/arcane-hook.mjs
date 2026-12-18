@@ -15,7 +15,7 @@
  * The settings.json command is the same text in the global install and in every
  * project, so Claude Code runs it once when both list it. It runs the global copy
  * whenever there is one, so a cloned repository never gets its own code run by the
- * user's global hooks. What to run follows the project: its .claude/arcane-hooks.json
+ * user's global hooks. What to run follows the project: its .claude/skill-issue-hooks.json
  * when it has one (data, never code), else this install's; the hook ids its profiles
  * list. Without either list only the guard runs.
  */
@@ -32,8 +32,11 @@ const FILE_TOOLS = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"]);
 
 /** The hook ids to run: the project's list when it has one, else this install's. */
 export function enabledHooks(hooksDir = HERE, project = process.env.CLAUDE_PROJECT_DIR) {
-  const lists = [project && path.join(project, ".claude", "arcane-hooks.json"), path.join(hooksDir, "..", "arcane-hooks.json")];
-  for (const file of lists.filter(Boolean)) {
+  const names = ["skill-issue-hooks.json", "arcane-hooks.json"];
+  const lists = [project && path.join(project, ".claude"), path.join(hooksDir, "..")]
+    .filter(Boolean)
+    .flatMap((dir) => names.map((name) => path.join(dir, name)));
+  for (const file of lists) {
     try {
       const data = JSON.parse(fs.readFileSync(file, "utf-8"));
       if (Array.isArray(data.hooks)) return new Set(data.hooks.filter((id) => typeof id === "string"));
@@ -271,7 +274,7 @@ async function stopCheck(payload, enabled, project) {
 
 const MODES = { "pre-tool": preTool, "post-tool": postTool, stop, "stop-check": stopCheck };
 
-async function main() {
+export async function main() {
   const handler = MODES[process.argv[2] ?? ""];
   if (!handler) return;
   let payload;

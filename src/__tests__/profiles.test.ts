@@ -153,7 +153,7 @@ describe("mergeProfiles", () => {
 });
 
 /**
- * Installs record profile names in arcane-manifest.json and `arcane update`
+ * Installs record profile names in skill-issue-manifest.json and `arcane update`
  * reads them back, so a renamed profile has to keep answering to its old name.
  */
 describe("profile renames", () => {

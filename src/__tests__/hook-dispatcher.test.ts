@@ -5,10 +5,10 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-/** Specs for hooks/arcane-hook.mjs: one process per event, doing only what the install's hook list asks for. */
+/** Specs for hooks/skill-issue-hook.mjs: one process per event, doing only what the install's hook list asks for. */
 
 const HOOKS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "hooks");
-const dispatcher = (await import(pathToFileURL(path.join(HOOKS, "arcane-hook.mjs")).href)) as {
+const dispatcher = (await import(pathToFileURL(path.join(HOOKS, "skill-issue-hook.mjs")).href)) as {
   enabledHooks(hooksDir: string, project: string | null): Set<string>;
   commitProblem(command: string, cwd: string): Promise<string | null>;
   skillWarning(payload: object): string | null;
@@ -21,18 +21,18 @@ let project: string;
 beforeEach(() => {
   project = fs.mkdtempSync(path.join(os.tmpdir(), "arcane dispatch "));
   fs.mkdirSync(path.join(project, ".claude", "hooks"), { recursive: true });
-  for (const file of ["arcane-hook.mjs", "guard.mjs", "session-watch.mjs"]) {
+  for (const file of ["skill-issue-hook.mjs", "arcane-hook.mjs", "guard.mjs", "session-watch.mjs"]) {
     fs.copyFileSync(path.join(HOOKS, file), path.join(project, ".claude", "hooks", file));
   }
 });
 afterEach(() => fs.rmSync(project, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 }));
 
 function list(...ids: string[]) {
-  fs.writeFileSync(path.join(project, ".claude", "arcane-hooks.json"), JSON.stringify({ hooks: ids }));
+  fs.writeFileSync(path.join(project, ".claude", "skill-issue-hooks.json"), JSON.stringify({ hooks: ids }));
 }
 
 function hook(mode: string, payload: object, env: Record<string, string> = {}) {
-  const result = spawnSync(process.execPath, [path.join(project, ".claude", "hooks", "arcane-hook.mjs"), mode], {
+  const result = spawnSync(process.execPath, [path.join(project, ".claude", "hooks", "skill-issue-hook.mjs"), mode], {
     input: JSON.stringify({ cwd: project, ...payload }),
     cwd: project,
     encoding: "utf-8",
@@ -257,7 +257,7 @@ describe("the hook list", () => {
     const other = fs.mkdtempSync(path.join(os.tmpdir(), "arcane other "));
     try {
       fs.mkdirSync(path.join(other, ".claude"));
-      fs.writeFileSync(path.join(other, ".claude", "arcane-hooks.json"), JSON.stringify({ hooks: ["guard.sh", "validate-commit.sh"] }));
+      fs.writeFileSync(path.join(other, ".claude", "skill-issue-hooks.json"), JSON.stringify({ hooks: ["guard.sh", "validate-commit.sh"] }));
       expect([...dispatcher.enabledHooks(hooksDir(), other)].sort()).toEqual(["guard.sh", "validate-commit.sh"]);
       expect([...dispatcher.enabledHooks(hooksDir(), path.join(other, "missing"))]).toEqual(["guard.sh"]);
     } finally {
@@ -274,12 +274,12 @@ describe("Codex", () => {
   /** The hooks laid out as a Codex install has them, run the way .codex/hooks.json runs them. */
   function codexHook(payload: object, cwd = project, extraEnv: Record<string, string> = {}) {
     fs.mkdirSync(path.join(project, ".codex", "hooks"), { recursive: true });
-    for (const file of ["arcane-hook.mjs", "guard.mjs", "session-watch.mjs"]) {
+    for (const file of ["skill-issue-hook.mjs", "arcane-hook.mjs", "guard.mjs", "session-watch.mjs"]) {
       fs.copyFileSync(path.join(HOOKS, file), path.join(project, ".codex", "hooks", file));
     }
     const env: Record<string, string | undefined> = { ...process.env, ...extraEnv };
     if (!extraEnv.CLAUDE_PROJECT_DIR) delete env.CLAUDE_PROJECT_DIR;
-    const result = spawnSync(process.execPath, [path.join(project, ".codex", "hooks", "arcane-hook.mjs"), "pre-tool", "--codex"], {
+    const result = spawnSync(process.execPath, [path.join(project, ".codex", "hooks", "skill-issue-hook.mjs"), "pre-tool", "--codex"], {
       input: JSON.stringify({ cwd, ...payload }),
       cwd,
       encoding: "utf-8",
@@ -329,7 +329,7 @@ describe("Codex", () => {
 
   it("reads the hook list beside its hooks, not a Claude Code project's", () => {
     fs.mkdirSync(path.join(project, ".codex"), { recursive: true });
-    fs.writeFileSync(path.join(project, ".codex", "arcane-hooks.json"), JSON.stringify({ hooks: ["guard.sh", "validate-commit.sh"] }));
+    fs.writeFileSync(path.join(project, ".codex", "skill-issue-hooks.json"), JSON.stringify({ hooks: ["guard.sh", "validate-commit.sh"] }));
     list("guard.sh");
     const decision = codexHook(bash('git commit -m ""'), project, { CLAUDE_PROJECT_DIR: project });
     expect(decision.permissionDecisionReason).toContain("empty commit message");
@@ -337,7 +337,7 @@ describe("Codex", () => {
 
   it("runs the 3D export check from the skill in .agents", () => {
     fs.mkdirSync(path.join(project, ".codex"), { recursive: true });
-    fs.writeFileSync(path.join(project, ".codex", "arcane-hooks.json"), JSON.stringify({ hooks: ["guard.sh", "validate-commit.sh"] }));
+    fs.writeFileSync(path.join(project, ".codex", "skill-issue-hooks.json"), JSON.stringify({ hooks: ["guard.sh", "validate-commit.sh"] }));
     const scripts = path.join(project, ".agents", "skills", "blender-export", "scripts");
     fs.mkdirSync(scripts, { recursive: true });
     fs.writeFileSync(path.join(scripts, "validate_gltf.py"), "import sys\nprint('bad mesh')\nsys.exit(1)\n");
@@ -350,7 +350,7 @@ describe("Codex", () => {
 
   it("logs no edit, which would write into .claude", () => {
     fs.mkdirSync(path.join(project, ".codex"), { recursive: true });
-    fs.writeFileSync(path.join(project, ".codex", "arcane-hooks.json"), JSON.stringify({ hooks: ["guard.sh", "session-watch.sh post-tool"] }));
+    fs.writeFileSync(path.join(project, ".codex", "skill-issue-hooks.json"), JSON.stringify({ hooks: ["guard.sh", "session-watch.sh post-tool"] }));
     codexHook(patch("*** Add File: src/ok.ts", "+x"));
     expect(fs.existsSync(path.join(project, ".claude", "session-state"))).toBe(false);
   });

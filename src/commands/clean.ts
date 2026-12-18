@@ -5,6 +5,7 @@ import { manifestPath, readManifest } from "../manifest.js";
 import { CLAUDE, CODEX } from "../targets/index.js";
 import { cleanCodex, RULES_BLOCK } from "../targets/codex.js";
 import { TRASH_DIR } from "../utils.js";
+import { NAMES } from "../names.js";
 
 interface CleanOpts {
   force?: boolean;
@@ -29,11 +30,11 @@ export async function cleanCommand(opts: CleanOpts): Promise<void> {
     );
     console.log("  - hooks/ directory");
     console.log("  - settings.json");
-    console.log("  - arcane-manifest.json");
+    console.log(`  - ${NAMES.manifest}`);
   }
   if (codex) {
     console.log(`  - Codex: ${codex.total_skills} skills in .agents/skills/, the Arcane block of ${RULES_BLOCK}, agents, docs and hooks in ${CODEX.configDir}/`);
-    console.log(`  - Codex: the guard in ${CODEX.configDir}/hooks.json and ${CODEX.configDir}/arcane-manifest.json`);
+    console.log(`  - Codex: the guard in ${CODEX.configDir}/hooks.json and ${CODEX.configDir}/${NAMES.manifest}`);
   }
 
   if (!opts.force) {

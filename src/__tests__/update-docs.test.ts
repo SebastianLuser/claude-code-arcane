@@ -31,7 +31,7 @@ function install(tmpDir: string): void {
 }
 
 function manifestPath(tmpDir: string): string {
-  return path.join(tmpDir, ".claude", "arcane-manifest.json");
+  return path.join(tmpDir, ".claude", "skill-issue-manifest.json");
 }
 
 function readManifest(tmpDir: string): ArcaneManifest {
@@ -54,7 +54,7 @@ function docPath(tmpDir: string, rel: string): string {
 }
 
 function trashPath(tmpDir: string, rel: string): string {
-  return path.join(tmpDir, ".claude", ".arcane-trash", "docs", rel);
+  return path.join(tmpDir, ".claude", ".skill-issue-trash", "docs", rel);
 }
 
 function writeDoc(tmpDir: string, rel: string, text: string): void {

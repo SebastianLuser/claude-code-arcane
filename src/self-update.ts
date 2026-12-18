@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { getPackageRoot, getPackageVersion } from "./utils.js";
+import { envVar } from "./names.js";
 
 const PACKAGE_NAME = "claude-code-arcane";
 
@@ -81,7 +82,7 @@ export async function selfUpdateNpm(
   if (opts.selfUpdate === false) {
     return { updated: false, skipped: true, reason: "disabled (--no-self-update)", fromVersion };
   }
-  if (process.env.VITEST || process.env.ARCANE_SOURCE) {
+  if (process.env.VITEST || envVar("SOURCE")) {
     return { updated: false, skipped: true, reason: "dev/test environment", fromVersion };
   }
   if (!isGloballyInstalled()) {

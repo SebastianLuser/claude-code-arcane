@@ -4,11 +4,11 @@
 #
 # The one SessionStart hook in settings.json: it also sources detect-unreal.sh,
 # detect-gaps.sh and check-update.sh when the hook list names them: the project's
-# .claude/arcane-hooks.json, else this install's. On Windows every process a hook
+# .claude/skill-issue-hooks.json, else this install's. On Windows every process a hook
 # starts costs up to seconds.
 set +e
 # The real folder of this file, found before any cd and with builtins only: in a
-# worktree hooks/ is a symlink, and arcane-hooks.json sits next to the real one.
+# worktree hooks/ is a symlink, and the hook list sits next to the real one.
 HOOKS_DIR=.
 SELF=${BASH_SOURCE[0]//\\//}
 [[ $SELF == */* ]] && HOOKS_DIR=${SELF%/*}
@@ -19,8 +19,15 @@ START_DIR=$PWD
 
 # The other SessionStart hooks this list names run in this same process. Without a list
 # (an install whose settings.json still runs them one by one) none runs here.
-LIST="$CLAUDE_PROJECT_DIR/.claude/arcane-hooks.json"
-[[ -n $CLAUDE_PROJECT_DIR && -f $LIST ]] || LIST="$HOOKS_DIR/../arcane-hooks.json"
+DIRS=("$HOOKS_DIR/..")
+[[ -n $CLAUDE_PROJECT_DIR ]] && DIRS=("$CLAUDE_PROJECT_DIR/.claude" "$HOOKS_DIR/..")
+LIST="$HOOKS_DIR/../skill-issue-hooks.json"
+FOUND=""
+for DIR in "${DIRS[@]}"; do
+  for NAME in skill-issue-hooks.json arcane-hooks.json; do
+    [[ -z $FOUND && -f $DIR/$NAME ]] && LIST="$DIR/$NAME" FOUND=1
+  done
+done
 ENABLED=""
 read -r -d '' ENABLED 2>/dev/null < "$LIST"
 listed() { [[ $ENABLED == *"\"$1\""* && -f "$HOOKS_DIR/$1" ]]; }

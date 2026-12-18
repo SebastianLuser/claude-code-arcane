@@ -14,6 +14,7 @@ import { doctorCommand } from "./commands/doctor.js";
 import { portabilityCommand } from "./commands/portability.js";
 import { getPackageVersion } from "./utils.js";
 import { checkForUpdates } from "./update-check.js";
+import { envVar } from "./names.js";
 
 const program = new Command();
 
@@ -160,6 +161,6 @@ program
 
 program.parse();
 
-if (!process.env.ARCANE_SOURCE && !process.env.VITEST) {
+if (!envVar("SOURCE") && !process.env.VITEST) {
   checkForUpdates({ quiet: false }).catch(() => {});
 }
