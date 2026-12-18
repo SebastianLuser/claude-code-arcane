@@ -1,18 +1,18 @@
 ---
-name: arcane-list
+name: skill-issue-list
 description: "List all available Arcane profiles and skills from the source repo, marking installed ones."
 argument-hint: ""
-category: "arcane"
+category: "skill-issue"
 user-invocable: true
 allowed-tools: Read, Bash, Glob, Grep
 ---
-# /arcane-list — List available profiles and skills
+# /skill-issue-list — List available profiles and skills
 
 List all profiles and skills available in the Arcane source repo, so you can see what's available to add.
 
 ## Steps
 
-1. Read `.claude/arcane-manifest.json` to find the `source` path (Arcane repo location)
+1. Read `.claude/skill-issue-manifest.json` (`.claude/arcane-manifest.json` in an install made before the rename) to find the `source` path (Arcane repo location)
 2. If no manifest, ask the user for the Arcane repo path
 3. From the source repo, list:
    - **Profiles** from `profiles/*.yaml`, skipping bridge files (those with a `renamed_to` field), grouped by their `category` field (backend, frontend, mobile, gamedev, platform, management, business, personal, utilities)
@@ -35,8 +35,8 @@ Project Management:
   ...
 
 === Skills by Category ===
-arcane (5):
-  arcane-add [installed], arcane-clean [installed], arcane-list [installed], ...
+skill-issue (5):
+  skill-issue-add [installed], skill-issue-clean [installed], skill-issue-list [installed], ...
 workflow (12):
   commit [installed], create-pr [installed], changelog [installed], ...
 testing (4):
@@ -48,4 +48,4 @@ COMPLETE — 37 profiles, 427 skills, 52 installed
 
 ## Next steps
 
-If the user wants something from the list, suggest `/arcane-add <skill>` or `/arcane-add +<profile>` to install it.
+If the user wants something from the list, suggest `/skill-issue-add <skill>` or `/skill-issue-add +<profile>` to install it.

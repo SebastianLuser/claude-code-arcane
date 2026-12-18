@@ -14,7 +14,7 @@ model: haiku
 
 - Stage: !`cat production/stage.txt 2>/dev/null | tr -d '[:space:]' || echo 'not set'`
 - Latest sprint: !`ls -t production/sprints/*.md 2>/dev/null | head -1 || echo 'none'`
-- Session state: !`head -5 .arcane/session-state/active.md 2>/dev/null || echo 'none'`
+- Session state: !`head -5 .skill-issue/session-state/active.md 2>/dev/null || echo 'none'`
 
 Read-only skill — reports findings, writes no files. Lightweight orientation; for a formal readiness check use `/gate-check`.
 
@@ -29,7 +29,7 @@ Glob `.claude/skills/*/SKILL.md` and extract `name:` and `description:`. These a
 
 ## Step 3: Read Session Context
 
-Read `.arcane/session-state/active.md` — what was most recently worked on, in-progress tasks, open questions.
+Read `.skill-issue/session-state/active.md` — what was most recently worked on, in-progress tasks, open questions.
 
 ## Step 4: Check Step Completion
 
@@ -57,7 +57,7 @@ If `active.md` shows active task → surface prominently, suggest continuing or 
 
 ## Step 7: Present Output
 
-Skills you suggest that ship with other profiles may not be installed: check `.claude/skills/<name>/` first, and if it is missing offer `/arcane-add <name>` instead of running it.
+Skills you suggest that ship with other profiles may not be installed: check `.claude/skills/<name>/` first, and if it is missing offer `/skill-issue-add <name>` instead of running it.
 
 Short and direct. Format: phase label, in-progress work, done steps (✓), next required step (→, only one), optional steps (~), coming up after. Commands as backtick code. MANUAL steps → ask user. Gate approach → mention `/gate-check`.
 

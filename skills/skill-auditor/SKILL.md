@@ -1,7 +1,7 @@
 ---
 name: skill-auditor
 description: "Audit, grade, and auto-fix skills for frontmatter compliance, lazy-loading weight, and quality standards. Modes: scan (diagnostic), fix (single), batch-fix (mass)."
-category: "arcane"
+category: "skill-issue"
 argument-hint: "scan <dir> | fix <path> | batch-fix <dir>"
 user-invocable: true
 allowed-tools: Read, Write, Edit, Bash, Glob, Grep

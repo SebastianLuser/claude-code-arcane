@@ -39,7 +39,7 @@ None. `/what-next` is a read-only navigation skill. No director gates apply.
 **Fixture:**
 - `production/stage.txt` contains `Production`
 - `production/sprints/sprint-004.md` exists with in-progress stories
-- `.arcane/session-state/active.md` has a recent checkpoint
+- `.skill-issue/session-state/active.md` has a recent checkpoint
 
 **Input:** `/what-next`
 

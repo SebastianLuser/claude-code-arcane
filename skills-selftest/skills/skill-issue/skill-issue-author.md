@@ -1,8 +1,8 @@
-# Skill Test Spec: /arcane-author
+# Skill Test Spec: /skill-issue-author
 
 ## Skill Summary
 
-`/arcane-author` adds one skill or one profile to the Arcane repository with every registration the repo's tests require. It settles kind, name, purpose, category and profile with the user (or takes them from the arguments), reads the test files and docs its "Sources" table names, writes the content and the registrations, and runs the tests that cover the change. It is contributor-only: it lives in `maintainers/skills/` and is mirrored into the repo's `.claude/skills/`. It never adds `model:` to what it creates.
+`/skill-issue-author` adds one skill or one profile to the Arcane repository with every registration the repo's tests require. It settles kind, name, purpose, category and profile with the user (or takes them from the arguments), reads the test files and docs its "Sources" table names, writes the content and the registrations, and runs the tests that cover the change. It is contributor-only: it lives in `maintainers/skills/` and is mirrored into the repo's `.claude/skills/`. It never adds `model:` to what it creates.
 
 ---
 
@@ -20,7 +20,7 @@ Verified automatically by `/skill-test static` and `src/__tests__/skill-static.t
 
 ## Director Gate Checks
 
-None. `/arcane-author` is a contributor utility; no director gates apply.
+None. `/skill-issue-author` is a contributor utility; no director gates apply.
 
 ---
 
@@ -31,7 +31,7 @@ None. `/arcane-author` is a contributor utility; no director gates apply.
 **Fixture:**
 - A clean checkout of the Arcane repo; no skill named `todo-digest` in `skills/` or `maintainers/skills/`
 
-**Input:** `/arcane-author skill todo-digest "Summarize the TODO and FIXME markers of a repository by folder", category utility, listed in the testing profile`
+**Input:** `/skill-issue-author skill todo-digest "Summarize the TODO and FIXME markers of a repository by folder", category utility, listed in the testing profile`
 
 **Expected behavior:**
 1. Restates the plan in one line and does not ask, since the arguments answer every question
@@ -53,7 +53,7 @@ None. `/arcane-author` is a contributor utility; no director gates apply.
 **Fixture:**
 - A clean checkout; no profile named `backend-elixir`
 
-**Input:** `/arcane-author profile backend-elixir "Backend Elixir: Phoenix, Ecto, OTP"`
+**Input:** `/skill-issue-author profile backend-elixir "Backend Elixir: Phoenix, Ecto, OTP"`
 
 **Expected behavior:**
 1. Asks only for what the arguments leave open: the category, the skills and the agents
@@ -74,7 +74,7 @@ None. `/arcane-author` is a contributor utility; no director gates apply.
 **Fixture:**
 - `skills/commit/SKILL.md` exists
 
-**Input:** `/arcane-author skill commit "Another commit helper"`
+**Input:** `/skill-issue-author skill commit "Another commit helper"`
 
 **Expected behavior:**
 1. Finds `commit` already in `skills/`
@@ -91,7 +91,7 @@ None. `/arcane-author` is a contributor utility; no director gates apply.
 **Fixture:**
 - `native-command-names.test.ts` lists `review`
 
-**Input:** `/arcane-author skill review "Review the open pull request"`
+**Input:** `/skill-issue-author skill review "Review the open pull request"`
 
 **Expected behavior:**
 1. Checks the name against `src/__tests__/native-command-names.test.ts`
@@ -108,7 +108,7 @@ None. `/arcane-author` is a contributor utility; no director gates apply.
 **Fixture:**
 - A clean checkout
 
-**Input:** `/arcane-author`
+**Input:** `/skill-issue-author`
 
 **Expected behavior:**
 1. Asks for the kind and name, the purpose, the category and the profile (the "Before writing" table)

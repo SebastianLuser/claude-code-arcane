@@ -168,7 +168,7 @@ export function postTool(payload, project) {
       if (used >= level && !state.warned.has(`context:${level}`)) {
         events.push({ t: "warn", k: `context:${level}` });
         warnings.push(`Context is at ${used.toFixed(0)}% of the window. At the next logical point `
-          + "(a commit, a finished step), update .arcane/session-state/active.md if this "
+          + "(a commit, a finished step), update .skill-issue/session-state/active.md if this "
           + "task has one, then suggest the user run /compact.");
         break;
       }

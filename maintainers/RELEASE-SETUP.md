@@ -77,11 +77,11 @@ semantic-release commits the changelog automatically with `[skip ci]` to avoid a
 Besides the automatic release, Arcane supports hybrid distribution:
 
 - **GitHub source:** `npx claude-code-arcane install backend-typescript --source github` downloads content straight from the repo
-- **Local cache:** downloaded content is cached in `~/.arcane/cache/`
+- **Local cache:** downloaded content is cached in `~/.skill-issue/cache/`
 - **Bundled fallback:** if GitHub is unavailable, it uses the content packaged in npm
 - **Auto:** `--source auto` (default) tries GitHub → cache → bundled
 
-Environment variable: `ARCANE_SOURCE=bundled|github|auto`
+Environment variable: `SKILL_ISSUE_SOURCE=bundled|github|auto`
 
 ## Smart Update
 

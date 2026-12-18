@@ -2,7 +2,7 @@
 name: status
 description: "Memory health dashboard showing line counts, topic files, capacity, stale entries, and recommendations."
 argument-hint: ""
-category: "arcane"
+category: "skill-issue"
 user-invocable: false
 allowed-tools: Read, Glob, Grep, Bash
 ---

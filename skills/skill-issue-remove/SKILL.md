@@ -1,32 +1,32 @@
 ---
-name: arcane-remove
+name: skill-issue-remove
 description: "Remove skills, profiles, or agents from the current Arcane installation."
-category: "arcane"
+category: "skill-issue"
 argument-hint: "<skill|+profile> [item2] ..."
 user-invocable: true
 allowed-tools: Read, Write, Edit, Bash
 ---
-# /arcane-remove — Remove skills, profiles or agents
+# /skill-issue-remove — Remove skills, profiles or agents
 
 Remove items from the current Arcane installation. Supports individual skills, entire profiles (with `+` prefix), or specific agent directories.
 
 ## Arguments
 
-`/arcane-remove <item> [item2] [item3] ...`
+`/skill-issue-remove <item> [item2] [item3] ...`
 
 Items can be:
 - **Skill name** — removes a single skill directory
 - **+profileName** — removes the profile and all its exclusive skills, agents, and rules (keeps anything shared with other active profiles)
 
 Examples:
-- `/arcane-remove docker-setup` — remove a single skill
-- `/arcane-remove slack postman` — remove multiple skills
-- `/arcane-remove +agile` — remove the agile profile and its exclusive skills/agents
-- `/arcane-remove +testing api-design` — remove a profile and a skill in one command
+- `/skill-issue-remove docker-setup` — remove a single skill
+- `/skill-issue-remove slack postman` — remove multiple skills
+- `/skill-issue-remove +agile` — remove the agile profile and its exclusive skills/agents
+- `/skill-issue-remove +testing api-design` — remove a profile and a skill in one command
 
 ## Steps
 
-1. Read `.claude/arcane-manifest.json` — error if not found
+1. Read `.claude/skill-issue-manifest.json` (`.claude/arcane-manifest.json` in an install made before the rename) — error if not found
 2. For each item:
 
 ### If item starts with `+` (profile removal):
@@ -45,7 +45,7 @@ Examples:
    b. Delete `.claude/skills/<skill-name>/` if it exists
    c. Remove from `manifest.installed_skills`
 
-3. Update `arcane-manifest.json` with new counts
+3. Update `skill-issue-manifest.json` with new counts
 4. Report results:
 
 ```
@@ -57,13 +57,13 @@ Removed 12 items:
   [ok] product (agent dir)
   [skip] commit (core skill)
 
-Updated arcane-manifest.json
+Updated skill-issue-manifest.json
 ```
 
 ## Safety
 
 - NEVER remove the `core` profile — it's always required
-- Core skills (19) cannot be removed: commit, create-pr, changelog, check, quality-review, context-prime, what-next, start, fix-issue, hotfix, brainstorm, scope-check, reverse-document, tech-debt, arcane-status, arcane-list, arcane-add, arcane-remove, arcane-clean
+- Core skills (19) cannot be removed: commit, create-pr, changelog, check, quality-review, context-prime, what-next, start, fix-issue, hotfix, brainstorm, scope-check, reverse-document, tech-debt, skill-issue-status, skill-issue-list, skill-issue-add, skill-issue-remove, skill-issue-clean
 - A workflow that came with another profile (`code-flow` with `backend-go`) goes when that profile goes; `remove +code-flow` only works if it was added on its own
 - When removing a profile, only delete assets that are NOT shared with other active profiles
 - Always verify the profile is actually installed before attempting removal

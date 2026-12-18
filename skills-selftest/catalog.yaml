@@ -14,7 +14,7 @@ skills:
   # =====================================================
   # Stack: general (99 skills --- cross-stack, workflow, agile, arcane)
   # =====================================================
-  - name: arcane-add
+  - name: skill-issue-add
     spec: null
     stack: general
     last_static: ""
@@ -24,11 +24,11 @@ skills:
     last_category: ""
     last_category_result: ""
     priority: critical
-    category: arcane
+    category: skill-issue
 
   # Contributor-only: lives in maintainers/skills/, which npm never ships.
-  - name: arcane-author
-    spec: skills-selftest/skills/arcane/arcane-author.md
+  - name: skill-issue-author
+    spec: skills-selftest/skills/skill-issue/skill-issue-author.md
     stack: general
     last_static: "2026-11-05"
     last_static_result: "COMPLIANT"
@@ -37,9 +37,9 @@ skills:
     last_category: ""
     last_category_result: ""
     priority: medium
-    category: arcane
+    category: skill-issue
 
-  - name: arcane-clean
+  - name: skill-issue-clean
     spec: null
     stack: general
     last_static: ""
@@ -49,9 +49,9 @@ skills:
     last_category: ""
     last_category_result: ""
     priority: critical
-    category: arcane
+    category: skill-issue
 
-  - name: arcane-list
+  - name: skill-issue-list
     spec: null
     stack: general
     last_static: ""
@@ -61,9 +61,9 @@ skills:
     last_category: ""
     last_category_result: ""
     priority: critical
-    category: arcane
+    category: skill-issue
 
-  - name: arcane-remove
+  - name: skill-issue-remove
     spec: null
     stack: general
     last_static: ""
@@ -73,9 +73,9 @@ skills:
     last_category: ""
     last_category_result: ""
     priority: critical
-    category: arcane
+    category: skill-issue
 
-  - name: arcane-status
+  - name: skill-issue-status
     spec: null
     stack: general
     last_static: ""
@@ -85,7 +85,7 @@ skills:
     last_category: ""
     last_category_result: ""
     priority: critical
-    category: arcane
+    category: skill-issue
 
   - name: architecture-decision
     spec: skills-selftest/skills/authoring/architecture-decision.md
@@ -910,7 +910,7 @@ skills:
     last_category: ""
     last_category_result: ""
     priority: medium
-    category: arcane
+    category: skill-issue
 
   - name: senior-pm
     spec: null
@@ -934,7 +934,7 @@ skills:
     last_category: ""
     last_category_result: ""
     priority: high
-    category: arcane
+    category: skill-issue
 
   - name: skill-improve
     spec: skills-selftest/skills/utility/skill-improve.md

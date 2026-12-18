@@ -5,7 +5,7 @@ import { MAINTAINER_SKILLS, REPO_ROOT, skillDirs } from "./skill-roots.js";
 
 /**
  * Contributor-only skills send Claude to the repo files that hold the rules
- * (arcane-author's "Sources" table) instead of copying them, so they never go stale
+ * (skill-issue-author's "Sources" table) instead of copying them, so they never go stale
  * in silence. That only works while the files exist: a test or doc renamed or
  * deleted would leave the skill pointing at nothing, and Claude would fall back on
  * memory. Every repo path a contributor skill names in backticks has to exist.
@@ -31,9 +31,9 @@ const skills = skillDirs([MAINTAINER_SKILLS]).map((s) => {
 });
 
 describe("contributor-only skills", () => {
-  it("arcane-author still names its sources", () => {
+  it("skill-issue-author still names its sources", () => {
     // A format change that hid every path from the pattern would make the next test pass on nothing.
-    const author = skills.find((s) => s.name === "arcane-author");
+    const author = skills.find((s) => s.name === "skill-issue-author");
     expect(author?.paths.length ?? 0).toBeGreaterThanOrEqual(10);
   });
 

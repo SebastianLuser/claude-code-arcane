@@ -40,7 +40,7 @@ If output file exists → read it, show section status table (Complete/Empty/Pla
 
 ## Skeleton Creation
 
-Create output file with `[To be designed]` placeholders for all sections, starting from the full skeleton for the mode: `.claude/docs/templates/ux-spec.md` (screen/flow), `.claude/skills/_templates/hud-design.md` (hud), `.claude/docs/templates/interaction-pattern-library.md` (patterns). Update `.arcane/session-state/active.md`.
+Create output file with `[To be designed]` placeholders for all sections, starting from the full skeleton for the mode: `.claude/docs/templates/ux-spec.md` (screen/flow), `.claude/skills/_templates/hud-design.md` (hud), `.claude/docs/templates/interaction-pattern-library.md` (patterns). Update `.skill-issue/session-state/active.md`.
 
 > → Read references/spec-sections.md for [section inventories for UX spec, HUD, pattern library, and key section guidance]
 

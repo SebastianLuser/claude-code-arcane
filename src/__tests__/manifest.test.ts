@@ -16,7 +16,7 @@ const SAMPLE_MERGED: MergedProfile = {
   rules: { universal: ["data-files"], gamedev: [] },
   agents: ["quality"],
   hooks: ["session-start.sh"],
-  output_styles: ["arcane"],
+  output_styles: ["skill-issue"],
   permissions: {
     allow: ["Bash(git status*)"],
     deny: ["Bash(rm -rf *)"],

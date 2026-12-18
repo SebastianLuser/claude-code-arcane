@@ -1,7 +1,7 @@
 ---
-name: arcane-author
+name: skill-issue-author
 description: "Creates a new Arcane skill or profile with every registration the repo's tests require: catalogs, doc counts, links, English. Use it whenever a skill or profile is added to this repo."
-category: "arcane"
+category: "skill-issue"
 argument-hint: "skill <name> [purpose] | profile <name> [purpose]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, Bash

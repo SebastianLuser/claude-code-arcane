@@ -104,13 +104,13 @@ class SessionStart(HookTestCase):
 
     def test_moves_a_legacy_active_md_and_shows_it(self):
         # production/ was the first home, .claude/ the second: Claude Code asks before
-        # every edit under .claude/, so the progress file now lives in .arcane/.
-        for legacy in (self.project / "production" / "session-state", self.project / ".claude" / "session-state"):
+        # every edit under .claude/, so the progress file lives in .skill-issue/ (.arcane/ before the rename).
+        for legacy in (self.project / ".arcane" / "session-state", self.project / "production" / "session-state", self.project / ".claude" / "session-state"):
             with self.subTest(legacy=legacy.relative_to(self.project).as_posix()):
                 legacy.mkdir(parents=True, exist_ok=True)
                 (legacy / "active.md").write_text("# Goal: ship the login\n")
                 out = run_hook("session-start.sh", self.project)
-                progress = self.project / ".arcane" / "session-state"
+                progress = self.project / ".skill-issue" / "session-state"
                 self.assertTrue((progress / "active.md").exists())
                 self.assertFalse((legacy / "active.md").exists())
                 self.assertIn("ship the login", out)
@@ -118,7 +118,7 @@ class SessionStart(HookTestCase):
                 (progress / "active.md").unlink()
 
     def test_never_overwrites_a_current_active_md(self):
-        progress = self.project / ".arcane" / "session-state"
+        progress = self.project / ".skill-issue" / "session-state"
         progress.mkdir(parents=True)
         (progress / "active.md").write_text("current\n")
         legacy = self.project / ".claude" / "session-state"
@@ -129,20 +129,20 @@ class SessionStart(HookTestCase):
         self.assertTrue((legacy / "active.md").exists())
 
     def test_progress_folder_stays_out_of_git(self):
-        progress = self.project / ".arcane" / "session-state"
+        progress = self.project / ".skill-issue" / "session-state"
         progress.mkdir(parents=True)
         (progress / "active.md").write_text("goal\n")
         run_hook("session-start.sh", self.project)
-        self.assertEqual(git(self.project, "status", "--porcelain", "--untracked-files=all", ".arcane"), "")
+        self.assertEqual(git(self.project, "status", "--porcelain", "--untracked-files=all", ".skill-issue"), "")
 
     def test_finds_active_md_from_a_subdirectory(self):
-        progress = self.project / ".arcane" / "session-state"
+        progress = self.project / ".skill-issue" / "session-state"
         progress.mkdir(parents=True)
         (progress / "active.md").write_text("# Goal: ship the login\n")
         (self.project / "src" / "deep").mkdir(parents=True)
         out = run_hook("session-start.sh", self.project / "src" / "deep")
         self.assertIn("ship the login", out)
-        self.assertFalse((self.project / "src" / "deep" / ".arcane").exists())
+        self.assertFalse((self.project / "src" / "deep" / ".skill-issue").exists())
 
     def test_tells_a_session_started_in_a_worktree_where_it_is(self):
         worktree = self.add_worktree("feat")

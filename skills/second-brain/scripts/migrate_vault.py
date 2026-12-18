@@ -24,7 +24,7 @@ Usage:
     python migrate_vault.py <vault> --apply    # backs up each file it changes, then rewrites it
 
 --apply first copies every file it is about to change into
-<vault>/.arcane-migration-backup/<timestamp>/, keeping relative paths. Running it
+<vault>/.skill-issue-migration-backup/<timestamp>/, keeping relative paths. Running it
 again plans nothing. Skips .obsidian/, .git/, .trash/ and the backups.
 Stdlib only. Compatible with Python 3.9.
 """
@@ -40,7 +40,7 @@ import unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEGACY_FILE = os.path.join(HERE, "legacy_contract.es.json")
-BACKUP_DIR = ".arcane-migration-backup"
+BACKUP_DIR = ".skill-issue-migration-backup"
 SKIP_DIRS = {".obsidian", ".git", ".trash", BACKUP_DIR}
 DEFAULT_TEMPLATES = "Templates"
 PATHS_HEADING = "## Paths"

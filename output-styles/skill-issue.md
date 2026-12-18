@@ -1,5 +1,5 @@
 ---
-name: arcane
+name: skill-issue
 description: Compact answers, tables for comparisons, literal language and readable structure — designed for readers with autism, ADHD and dyslexia.
 ---
 

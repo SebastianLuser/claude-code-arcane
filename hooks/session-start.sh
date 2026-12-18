@@ -31,7 +31,7 @@ done
 ENABLED=""
 read -r -d '' ENABLED 2>/dev/null < "$LIST"
 listed() { [[ $ENABLED == *"\"$1\""* && -f "$HOOKS_DIR/$1" ]]; }
-ARCANE_SOURCED=1
+SKILL_ISSUE_SOURCED=1
 # The update check can wait seconds on the network: it runs alongside the rest, and the
 # `wait` at the end keeps its line in this hook's output.
 listed check-update.sh && ( . "$HOOKS_DIR/check-update.sh" ) &
@@ -44,8 +44,8 @@ TOP=$(git rev-parse --show-toplevel 2>/dev/null) && cd "$TOP"
 STATE_DIR=".claude/session-state"
 # The progress file Claude itself writes. Claude Code asks before every edit under
 # .claude/, even in acceptEdits and with an allow rule, so it lives outside it.
-PROGRESS_DIR=".arcane/session-state"
-LEGACY_PROGRESS_DIRS="production/session-state .claude/session-state"
+PROGRESS_DIR=".skill-issue/session-state"
+LEGACY_PROGRESS_DIRS=".arcane/session-state production/session-state .claude/session-state"
 
 # Both folders hold session notes, never project files: a .gitignore with `*` keeps
 # them out of every commit without touching the project's own .gitignore.

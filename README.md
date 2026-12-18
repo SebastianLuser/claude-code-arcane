@@ -179,7 +179,7 @@ A workflow is a process with a starting point. Other profiles bring it with `wor
 | `clean --force` | Remove Arcane from the project |
 | `worktree <branch>` | Create a git worktree with Arcane already installed |
 
-Prefix each with `npx claude-code-arcane`. Inside Claude Code, `/arcane-status`, `/arcane-add`, `/arcane-remove`, `/arcane-list` and `/arcane-clean` do the same. Every option is in the [commands reference](docs/USER-GUIDE.md#commands-reference).
+Prefix each with `npx claude-code-arcane`. Inside Claude Code, `/skill-issue-status`, `/skill-issue-add`, `/skill-issue-remove`, `/skill-issue-list` and `/skill-issue-clean` do the same. Every option is in the [commands reference](docs/USER-GUIDE.md#commands-reference).
 
 ## Documentation
 
@@ -205,7 +205,7 @@ claude-code-arcane/
 │   ├── profiles.ts            # YAML profile parser + merge
 │   ├── installer.ts           # Copy logic (skills, hooks, rules, agents, docs)
 │   ├── worktree.ts            # Git worktree detection, creation, sharing
-│   ├── manifest.ts            # Read/write arcane-manifest.json
+│   ├── manifest.ts            # Read/write skill-issue-manifest.json
 │   ├── types.ts               # TypeScript interfaces
 │   └── utils.ts               # Cross-platform helpers
 ├── skills/                    # 454 skills (flat, one dir per skill)
