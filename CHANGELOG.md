@@ -1,3 +1,19 @@
+# [5.0.0](https://github.com/SebastianLuser/claude-code-arcane/compare/v4.0.0...v5.0.0) (2026-12-22)
+
+
+### Code Refactoring
+
+* rename the package to not-a-skill-issue and the command to skill-issue ([ccbab45](https://github.com/SebastianLuser/claude-code-arcane/commit/ccbab45255b6e8be80a2f6996acd9edbc795f609))
+
+
+### BREAKING CHANGES
+
+* the package is now not-a-skill-issue and the command is
+skill-issue. Run npx not-a-skill-issue instead of npx claude-code-arcane.
+Existing installations keep working and migrate on the next update.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
 # [4.0.0](https://github.com/SebastianLuser/claude-code-arcane/compare/v3.7.0...v4.0.0) (2026-12-07)
 
 
