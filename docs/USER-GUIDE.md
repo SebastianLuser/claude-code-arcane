@@ -163,7 +163,7 @@ npx claude-code-arcane remove +testing api-design
 npx claude-code-arcane remove +testing --source bundled
 ```
 
-When removing a profile, Arcane only removes assets **exclusive** to that profile, and moves them to `.claude/.arcane-trash/` instead of deleting them. Skills, agents, and rules shared with other active profiles are preserved. Core skills and the core profile cannot be removed.
+When removing a profile, Arcane only removes assets **exclusive** to that profile, and moves them to `.claude/.skill-issue-trash/` instead of deleting them. Skills, agents, and rules shared with other active profiles are preserved. Core skills and the core profile cannot be removed.
 
 What gets deleted is read from that profile's definition, so `remove` uses the content of the version recorded in your manifest. If that version is no longer cached it falls back to the current one and says so: a profile whose skill or agent list changed between the two can leave files behind, and `--source` is the escape hatch. The known limit is that two builds sharing a version number (a local checkout and the published release, say) are indistinguishable, so removing content installed from an unreleased source needs `--source bundled` explicitly.
 
@@ -234,7 +234,7 @@ npx claude-code-arcane update --to v3.6.0
 **Going back with `--to`.** It runs the same update against the content of the version
 you name, so `--here`, `--dry-run` and `--force` mean what they always mean. Files you edited
 follow the rules of any update: one that both versions ship unchanged is left alone, and one
-they ship differently is replaced, with your copy moved to `.claude/.arcane-trash/`. It never
+they ship differently is replaced, with your copy moved to `.claude/.skill-issue-trash/`. It never
 updates the npm package, and `--source` does not apply to it. The
 version is a release (`v3.6.0`), a commit that is in the history of `main`, or `previous`;
 `arcane doctor` shows the version an installation came from. Without `--here`, `previous`
@@ -249,7 +249,7 @@ is reported as `Left alone (not installed by Arcane)` and never modified — inc
 under `--force`, which only exists to overwrite *Arcane's* files that you edited
 locally. Files you edited that Arcane does own are skipped as `customized`.
 
-When a skill really does leave the profile, it is moved to `.claude/.arcane-trash/`
+When a skill really does leave the profile, it is moved to `.claude/.skill-issue-trash/`
 rather than deleted, so a wrong call is recoverable. The trash sits outside
 `.claude/skills/`, so a removed skill stops loading immediately.
 
@@ -325,7 +325,7 @@ Every installation automatically loads `core.yaml` first:
 
 | Category | Contents |
 |----------|----------|
-| **Skills (19)** | commit, create-pr, changelog, check, quality-review, context-prime, what-next, start, fix-issue, hotfix, brainstorm, scope-check, reverse-document, tech-debt, arcane-status, arcane-list, arcane-add, arcane-remove, arcane-clean |
+| **Skills (19)** | commit, create-pr, changelog, check, quality-review, context-prime, what-next, start, fix-issue, hotfix, brainstorm, scope-check, reverse-document, tech-debt, skill-issue-status, skill-issue-list, skill-issue-add, skill-issue-remove, skill-issue-clean |
 | **Rules (4)** | verification, agent-delegation, user-language, shell-commands. The coding rules (implementation-workflow, test-standards, code-comments, prototype-code, data-files, git-worktrees) and `/kickoff` come with the `code-flow` workflow |
 | **Hooks (7)** | session-start, check-update, guard, session-watch (post-tool), pre-compact, post-compact, session-stop. `code-flow` adds detect-gaps, validate-commit, worktree-stop and the format/type check on stop; `improve-skill-flow` adds validate-skill-change; `unreal-dev` adds detect-unreal |
 | **Agents** | none: a profile like `job-hunt` has no use for QA agents, so they ship with `+testing`, and the security architect with `+security` |
@@ -462,7 +462,7 @@ npx claude-code-arcane worktree feat/api --no-share
 | `agents/` | Independent (copy) | Agent definitions could vary |
 | `rules/` | Independent (copy) | Rules may differ per profile |
 | `settings.json` | Independent (generated) | Permissions/hooks config per profile |
-| `arcane-manifest.json` | Independent | Tracks this worktree's installation |
+| `skill-issue-manifest.json` | Independent | Tracks this worktree's installation |
 
 ---
 
@@ -531,7 +531,7 @@ When you run `npx claude-code-arcane install`, the following structure is create
 ```
 my-project/.claude/
 ├── settings.json          # Permissions + hooks + optional statusline
-├── arcane-manifest.json   # Installation metadata (tracks what's installed)
+├── skill-issue-manifest.json   # Installation metadata (tracks what's installed)
 ├── statusline.sh          # Only if you used +statusline
 ├── hooks/                 # 13 lifecycle hooks
 ├── skills/                # Only your profile's skills
@@ -579,7 +579,7 @@ Generated automatically with merged permissions from all selected profiles. Incl
 
 ## Manifest & Tracking
 
-Every installation creates `.claude/arcane-manifest.json`:
+Every installation creates `.claude/skill-issue-manifest.json`:
 
 ```json
 {
@@ -607,17 +607,17 @@ Once installed, manage the installation from within a Claude Code session:
 
 | Skill | Description |
 |-------|-------------|
-| `/arcane-status` | Show installed profiles, skills, rules, and agents |
-| `/arcane-list` | List everything available in Arcane (profiles + skills) |
-| `/arcane-add <skill\|+profile>` | Add skills or profiles without reinstalling |
-| `/arcane-remove <skill\|+profile>` | Remove skills, profiles and their agents/rules |
-| `/arcane-clean` | Uninstall Arcane from the project (asks confirmation) |
+| `/skill-issue-status` | Show installed profiles, skills, rules, and agents |
+| `/skill-issue-list` | List everything available in Arcane (profiles + skills) |
+| `/skill-issue-add <skill\|+profile>` | Add skills or profiles without reinstalling |
+| `/skill-issue-remove <skill\|+profile>` | Remove skills, profiles and their agents/rules |
+| `/skill-issue-clean` | Uninstall Arcane from the project (asks confirmation) |
 
 ```
-/arcane-add docker-setup              Add one skill
-/arcane-add +security                 Add entire security profile
-/arcane-remove +agile                 Remove agile profile + its exclusive skills/agents
-/arcane-status                        See what's installed
+/skill-issue-add docker-setup              Add one skill
+/skill-issue-add +security                 Add entire security profile
+/skill-issue-remove +agile                 Remove agile profile + its exclusive skills/agents
+/skill-issue-status                        See what's installed
 ```
 
 ---
@@ -664,7 +664,7 @@ Arcane leaves out what these already do well. Install them once, at user level, 
 | [Cloudflare `security-audit`](https://github.com/cloudflare/security-audit-skill) | Security audit for any codebase. Arcane's `/game-security-audit` only covers games (saves, cheats, netcode) | `npx skills add https://github.com/cloudflare/security-audit-skill --skill security-audit --global` |
 | [ponytail](https://github.com/DietrichGebert/ponytail) | Plugin that makes Claude write the least code that fully solves the task | `/plugin marketplace add DietrichGebert/ponytail`, then `/plugin install ponytail@ponytail` |
 
-Arcane used to ship its own `security-audit`, so a project installed before the rename would end up with two skills under that name. Run `npx claude-code-arcane update` there first: it moves the old one to `.claude/.arcane-trash/`.
+Arcane used to ship its own `security-audit`, so a project installed before the rename would end up with two skills under that name. Run `npx claude-code-arcane update` there first: it moves the old one to `.claude/.skill-issue-trash/`.
 
 ---
 

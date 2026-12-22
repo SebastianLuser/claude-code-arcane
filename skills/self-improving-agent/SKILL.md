@@ -2,7 +2,7 @@
 name: self-improving-agent
 description: "Curate Claude Code's auto-memory into durable project knowledge. Analyze MEMORY.md for patterns, promote proven learnings to CLAUDE.md and .claude/rules/, extract recurring solutions into reusable skills."
 argument-hint: "[extract|promote|remember|review|status] [args]"
-category: "arcane"
+category: "skill-issue"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 ---

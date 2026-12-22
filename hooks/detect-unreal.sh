@@ -81,7 +81,7 @@ main() {
 
   # Sourced by session-start.sh, the output joins its plain text: a JSON line there
   # would reach Claude as text, not as a field.
-  if [[ -n "$ARCANE_SOURCED" ]]; then
+  if [[ -n "$SKILL_ISSUE_SOURCED" ]]; then
     printf '%s\n' "$context"
     return 0
   fi

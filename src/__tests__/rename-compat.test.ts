@@ -72,6 +72,16 @@ describe("an install made before the rename", () => {
     expect(guard("skill-issue-hook.mjs")).toBe("deny");
   });
 
+  it("moves the old output style to the trash and selects the new one", async () => {
+    legacyInstall();
+    const styles = path.join(dir, ".claude", "output-styles");
+    fs.writeFileSync(path.join(styles, "arcane.md"), "old style");
+    await updateTarget(dir, {});
+    expect(fs.existsSync(path.join(styles, "arcane.md"))).toBe(false);
+    expect(fs.existsSync(path.join(dir, ".claude", ".skill-issue-trash", "output-styles", "arcane.md"))).toBe(true);
+    expect(JSON.parse(fs.readFileSync(path.join(dir, ".claude", "settings.json"), "utf-8")).outputStyle).toBe("skill-issue");
+  });
+
   it("keeps the guard when a CLI that only knows the old hook name runs it", async () => {
     legacyInstall();
     expect(guard("arcane-hook.mjs")).toBe("deny");

@@ -128,7 +128,7 @@ python .claude/skills/second-brain/scripts/migrate_vault.py "<vault>" --apply   
 It rewrites only: heading lines that match a mapped heading exactly, the `status:` of project notes (`active | paused | closed`), the "why I saved it" label in clips, the vault `CLAUDE.md` section names with its unused-role marker and project status list, and the view names, labels and status filters of `.base` files. The user's templates (the `templates` role, default `Templates/`) are migrated too and listed as such. Any other body text, `.obsidian/`, `.git/` and `.trash/` are never touched.
 
 1. Run the dry run and show the plan, including what it reports as not recognized (a project status or a heading it does not know is left as is, never guessed).
-2. Recommend a clean git tree, then run `--apply` with approval. It copies every file it changes into `<vault>/.arcane-migration-backup/<timestamp>/` first (the audit and the index skip that folder; delete it once the vault looks right); a second run plans nothing.
+2. Recommend a clean git tree, then run `--apply` with approval. It copies every file it changes into `<vault>/.skill-issue-migration-backup/<timestamp>/` first (the audit and the index skip that folder; delete it once the vault looks right); a second run plans nothing.
 3. Rebuild the index (`vault_index.py refresh`). Placeholder text inside the old templates stays Spanish: offer to copy the English ones from `references/templates/` if the user wants them.
 
 ## The bridge to code (`repos:`)

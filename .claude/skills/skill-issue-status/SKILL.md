@@ -1,18 +1,18 @@
 ---
-name: arcane-status
-description: "Show installed Arcane profiles, skills, rules and agents from arcane-manifest.json."
+name: skill-issue-status
+description: "Show installed Arcane profiles, skills, rules and agents from skill-issue-manifest.json."
 argument-hint: ""
-category: "arcane"
+category: "skill-issue"
 user-invocable: true
 allowed-tools: Read, Bash, Glob
 ---
-# /arcane-status — Show Arcane installation status
+# /skill-issue-status — Show Arcane installation status
 
 Show what profiles, skills, rules, and agents are installed in the current project.
 
 ## Steps
 
-1. Read `.claude/arcane-manifest.json` in the project root
+1. Read `.claude/skill-issue-manifest.json` (`.claude/arcane-manifest.json` in an install made before the rename) in the project root
 2. If it doesn't exist, report "No Arcane installation found"
 3. Display:
    - **Profiles:** list of installed profiles

@@ -35,7 +35,8 @@ import time
 SKIP_DIRS = {
     ".obsidian", ".git", ".trash", ".stfolder", ".stversions",
     "node_modules", "__pycache__", ".smart-env",
-    ".arcane-migration-backup",  # migrate_vault.py backups: copies of notes, not notes
+    ".skill-issue-migration-backup",  # migrate_vault.py backups: copies of notes, not notes
+    ".arcane-migration-backup",  # the same backups, made before the rename
 }
 
 # Scanned so links into them resolve, but excluded from the findings that would

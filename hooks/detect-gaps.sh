@@ -4,7 +4,7 @@
 set +e
 # Claude may have cd'd into a subdirectory; the session files live at the checkout root.
 # Sourced by session-start.sh, which already moved there.
-[[ -n "$ARCANE_SOURCED" ]] || { TOP=$(git rev-parse --show-toplevel 2>/dev/null) && cd "$TOP"; }
+[[ -n "$SKILL_ISSUE_SOURCED" ]] || { TOP=$(git rev-parse --show-toplevel 2>/dev/null) && cd "$TOP"; }
 
 main() {
 echo "=== Checking for Documentation Gaps ==="

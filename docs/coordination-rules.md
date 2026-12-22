@@ -71,7 +71,7 @@ No agent commits without an explicit instruction from the user. Not even the gsd
 
 ## Rule #9 — Session State
 
-Update `.arcane/session-state/active.md` when:
+Update `.skill-issue/session-state/active.md` when:
 - A section/phase is completed
 - A significant decision is made
 - The division/agent changes

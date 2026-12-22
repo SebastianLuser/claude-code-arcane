@@ -197,7 +197,7 @@ describe("core skills", () => {
         [...fs.readFileSync(f, "utf-8").matchAll(/(?<![\w/.-])\/([a-z][a-z0-9-]+)/g)].map((m) => m[1]),
       );
       const foreign = named.some((n) => all.has(n) && !core.includes(n));
-      return foreign && !fs.readFileSync(path.join(SKILLS, skill, "SKILL.md"), "utf-8").includes("/arcane-add");
+      return foreign && !fs.readFileSync(path.join(SKILLS, skill, "SKILL.md"), "utf-8").includes("/skill-issue-add");
     });
     expect(unguarded).toEqual([]);
   });
@@ -207,7 +207,7 @@ describe("skills in every other profile", () => {
   // 155 references named a skill the profile never installs: game skills shipped
   // in the Figma profile, test-setup writing a file only smoke-check reads. These
   // stay as pointers to another profile, which agent-delegation.md tells Claude to
-  // offer with /arcane-add. The list only shrinks: a new one belongs in the profile.
+  // offer with /skill-issue-add. The list only shrinks: a new one belongs in the profile.
   const POINTERS = new Set(CROSS_PROFILE_POINTERS);
 
   it("name another profile's skill only as a known pointer", () => {

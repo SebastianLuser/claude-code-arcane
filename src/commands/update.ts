@@ -645,6 +645,9 @@ const RETIRED_DOCS: ReadonlySet<string> = new Set([
   "presentations/build_arcane_deck_12.py",
 ]);
 
+/** Output styles no longer shipped; update moves an installed copy to the trash. */
+const RETIRED_STYLES: readonly string[] = ["arcane"];
+
 /** Files templates/gamedev/ shipped to .claude/skills/_templates/ and no longer does. */
 const RETIRED_TEMPLATES: readonly string[] = [
   "architecture-decision-record.md",
@@ -1057,6 +1060,13 @@ function syncUnhashedFiles(
     const dst = path.join(claudeDir, "skills", "_templates", name);
     if (!fs.existsSync(dst) || fs.existsSync(path.join(root, "templates", "gamedev", name))) continue;
     changed.push(`skills/_templates/${name} (retired, moved to ${TRASH_DIR}/)`);
+    if (dryRun) continue;
+    moveToTrash(claudeDir, path.relative(claudeDir, dst));
+  }
+  for (const name of RETIRED_STYLES) {
+    const dst = path.join(claudeDir, "output-styles", `${name}.md`);
+    if (!fs.existsSync(dst) || fs.existsSync(path.join(root, "output-styles", `${name}.md`))) continue;
+    changed.push(`output-styles/${name}.md (retired, moved to ${TRASH_DIR}/)`);
     if (dryRun) continue;
     moveToTrash(claudeDir, path.relative(claudeDir, dst));
   }
