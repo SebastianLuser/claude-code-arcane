@@ -541,7 +541,7 @@ describe("versions fetched by name", () => {
     // Assert: the first page of a comparison lists every changed file
     const compare = stub.mock.calls.map((call) => String(call[0])).find((url) => url.includes("/compare/"));
     expect(compare).toBe(
-      `https://api.github.com/repos/SebastianLuser/Claude-Code-Arcane/compare/${NAMED}${"0".repeat(28)}...main?per_page=1&page=2`,
+      `https://api.github.com/repos/SebastianLuser/not-a-skill-issue/compare/${NAMED}${"0".repeat(28)}...main?per_page=1&page=2`,
     );
   });
 });

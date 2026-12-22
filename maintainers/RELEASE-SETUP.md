@@ -34,7 +34,7 @@ semantic-release analyzes the commits (conventional commits) to determine the ve
 
 ## Step 2: Add the secret on GitHub
 
-1. Go to [Settings > Secrets > Actions](https://github.com/SebastianLuser/Claude-Code-Arcane/settings/secrets/actions)
+1. Go to [Settings > Secrets > Actions](https://github.com/SebastianLuser/not-a-skill-issue/settings/secrets/actions)
 2. Click **New repository secret**
 3. Fill in:
    - **Name:** `NPM_TOKEN`
@@ -46,9 +46,9 @@ semantic-release analyzes the commits (conventional commits) to determine the ve
 ## Step 3: Verify
 
 1. Push to `main` with a `feat:` or `fix:` commit
-2. Go to [Actions](https://github.com/SebastianLuser/Claude-Code-Arcane/actions) and verify that the **Release** workflow runs successfully
+2. Go to [Actions](https://github.com/SebastianLuser/not-a-skill-issue/actions) and verify that the **Release** workflow runs successfully
 3. Verify on npm that the new version shows up: `npm view not-a-skill-issue version`
-4. Verify that a [GitHub Release](https://github.com/SebastianLuser/Claude-Code-Arcane/releases) was created with an automatic changelog
+4. Verify that a [GitHub Release](https://github.com/SebastianLuser/not-a-skill-issue/releases) was created with an automatic changelog
 
 ## Configuration files
 

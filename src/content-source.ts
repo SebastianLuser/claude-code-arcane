@@ -14,7 +14,7 @@ import {
 } from "./cache.js";
 
 const GITHUB_OWNER = "SebastianLuser";
-const GITHUB_REPO = "Claude-Code-Arcane";
+const GITHUB_REPO = "not-a-skill-issue";
 const GITHUB_BRANCH = "main";
 
 export interface ContentSource {

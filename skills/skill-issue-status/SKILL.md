@@ -29,7 +29,7 @@ Show what profiles, skills, rules, and agents are installed in the current proje
 === Not a Skill Issue Status ===
 Profiles:  backend-typescript + agile + testing
 Installed: 2026-05-01T12:00:00Z
-Source:    /path/to/Claude-Code-Arcane
+Source:    /path/to/not-a-skill-issue
 
 Skills (74):
   commit, create-pr, changelog, check, ...
