@@ -1,9 +1,10 @@
 {
-  "name": "claude-code-arcane",
+  "name": "not-a-skill-issue",
   "version": "4.0.0",
-  "description": "Skills, agents, hooks and rules for Claude Code — installable via npx claude-code-arcane",
+  "description": "Skills, agents, hooks and rules for Claude Code — installable via npx not-a-skill-issue",
   "type": "module",
   "bin": {
+    "skill-issue": "./dist/cli.js",
     "arcane": "./dist/cli.js"
   },
   "files": [
@@ -31,7 +32,7 @@
     "claude-code",
     "ai-skills",
     "coding-agent",
-    "arcane"
+    "skill-issue"
   ],
   "author": "Educabot",
   "license": "MIT",

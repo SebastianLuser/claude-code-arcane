@@ -63,4 +63,4 @@ With the architecture defined → `/dotnet-scaffold` to generate the project, an
 
 ---
 
-_Inspired by [ardalis/CleanArchitecture](https://github.com/ardalis/CleanArchitecture), [nadirbad/VerticalSliceArchitecture](https://github.com/nadirbad/VerticalSliceArchitecture) and [Milan Jovanović](https://www.milanjovanovic.tech/blog/vertical-slice-architecture-dotnet)'s Vertical Slice guide. Adapted to the Arcane format._
+_Inspired by [ardalis/CleanArchitecture](https://github.com/ardalis/CleanArchitecture), [nadirbad/VerticalSliceArchitecture](https://github.com/nadirbad/VerticalSliceArchitecture) and [Milan Jovanović](https://www.milanjovanovic.tech/blog/vertical-slice-architecture-dotnet)'s Vertical Slice guide. Adapted to the Not a Skill Issue format._

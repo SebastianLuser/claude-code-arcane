@@ -58,7 +58,7 @@ describe("resolveContentSource", () => {
     expect(fs.existsSync(path.join(root, "skills"))).toBe(true);
   });
 
-  it("should return bundled source when ARCANE_SOURCE env is bundled", async () => {
+  it("should return bundled source when SKILL_ISSUE_SOURCE env is bundled", async () => {
     // Arrange — env already set to "bundled" by vitest.config.ts
 
     // Act

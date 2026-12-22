@@ -19,7 +19,7 @@ another time. Here the key is a pure function of company + title:
     as "1": there the identity comes from the numeric id in the URL, or a hash.
 
 Adapted from tools/job_key.py of ai-job-search (MIT, (c) 2026 Mads Lorentzen;
-see ATTRIBUTION.md) to the `company|title` key and Arcane's schema.
+see ATTRIBUTION.md) to the `company|title` key and Not a Skill Issue's schema.
 
 Usage:
   python .claude/skills/job-scrape/scripts/job_key.py --company "Acme Inc." --title "Backend Dev (Remote)" [--url URL]

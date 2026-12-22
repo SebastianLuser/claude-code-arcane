@@ -1,4 +1,4 @@
-# Skills Catalog — Claude Code Arcane
+# Skills Catalog — Not a Skill Issue
 
 The 454 skills available to consumer projects, organized by division.
 
@@ -10,7 +10,7 @@ The table covers 402: there are 52 installable skills not cataloged here yet. A 
 /skill-name [arguments]
 ```
 
-From any project with Arcane configured, type `/` followed by the skill name in Claude Code.
+From any project with Not a Skill Issue configured, type `/` followed by the skill name in Claude Code.
 
 ---
 
@@ -221,7 +221,7 @@ Installed with the `unreal-dev` profile. Provenance and licenses in `ATTRIBUTION
 | `/skill-test` | Validates skills (structure + behavior) | `static [name\|all] \| spec [name] \| audit` |
 | `/slack` | Manages Slack: messages, channels, files | `[send\|channel\|file\|search] <args>` |
 | `/smoke-check` | Smoke test of critical paths | `[sprint \| quick \| --platform]` |
-| `/start` | Adaptive onboarding to Arcane | `[project hint]` |
+| `/start` | Adaptive onboarding to Not a Skill Issue | `[project hint]` |
 | `/tech-debt` | Tracks and prioritizes technical debt | `[scan\|add\|prioritize\|report]` |
 | `/test-flakiness` | Detects flaky tests in CI | `[ci-log-path \| scan \| registry]` |
 | `/test-helpers` | Generates test helpers per engine | `[system-name \| all \| scaffold]` |
@@ -611,9 +611,9 @@ Anyone who gets their own API key turns it on by setting an environment variable
 
 ---
 
-## Arcane's internal skills
+## Not a Skill Issue's internal skills
 
-`/skill-test` and `/skill-improve` (in General) also serve to maintain the Arcane repo itself.
+`/skill-test` and `/skill-improve` (in General) also serve to maintain the Not a Skill Issue repo itself.
 
 ---
 
@@ -627,7 +627,7 @@ Many skills support these optional flags:
 
 ## Notes
 
-- Skills run in the context of the current project, not Arcane's
+- Skills run in the context of the current project, not Not a Skill Issue's
 - Some skills require configured integrations (ClickUp, Jira, Figma, Slack, Google)
 - The `team-*` skills orchestrate multiple specialized agents in parallel
 - The `scaffold-*` skills create projects from scratch with the Educabot structure

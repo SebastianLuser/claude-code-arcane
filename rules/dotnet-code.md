@@ -67,4 +67,4 @@ Production-ready rules for ASP.NET Core (.NET 10), ordered by impact. Full catal
 
 ---
 
-_Derived from [github/awesome-copilot](https://github.com/github/awesome-copilot) (dotnet-best-practices), [dotnet/skills](https://github.com/dotnet/skills) and [ardalis/CleanArchitecture](https://github.com/ardalis/CleanArchitecture). Condensed into the Arcane format._
+_Derived from [github/awesome-copilot](https://github.com/github/awesome-copilot) (dotnet-best-practices), [dotnet/skills](https://github.com/dotnet/skills) and [ardalis/CleanArchitecture](https://github.com/ardalis/CleanArchitecture). Condensed into the Not a Skill Issue format._

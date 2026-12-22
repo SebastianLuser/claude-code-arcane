@@ -37,7 +37,7 @@ def run_hook(script: str, cwd: Path, payload: dict | None = None, project: Path 
 @unittest.skipUnless(BASH and shutil.which("git"), "needs bash and git")
 class HookTestCase(unittest.TestCase):
     def setUp(self):
-        self.project = Path(tempfile.mkdtemp(prefix="arcane hooks "))  # a space, like real paths
+        self.project = Path(tempfile.mkdtemp(prefix="skill-issue hooks "))  # a space, like real paths
         git(self.project, "init", "-q")
         (self.project / "README.md").write_text("x\n")
         git(self.project, "add", ".")

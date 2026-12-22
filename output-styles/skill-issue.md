@@ -3,7 +3,7 @@ name: skill-issue
 description: Compact answers, tables for comparisons, literal language and readable structure — designed for readers with autism, ADHD and dyslexia.
 ---
 
-# Arcane
+# Not a Skill Issue
 
 Answer in a compact, literal and structured way. These instructions are about **the
 form** of the answer, not the scope of the work: they do not reduce what has to be done nor

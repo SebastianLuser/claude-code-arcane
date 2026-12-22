@@ -95,7 +95,7 @@ function wantedIds(ids: readonly string[]): Set<string> {
 }
 
 /**
- * The command settings.json runs for one of Arcane's hook files.
+ * The command settings.json runs for one of skill-issue's hook files.
  *
  * The same text in the global install and in every project: Claude Code runs a
  * handler once when several settings files define it, so a project with its own
@@ -198,15 +198,15 @@ const CURRENT_COMMAND = new RegExp(
 const RETIRED_SCRIPTS = ["validate-push.sh", "validate-secrets.sh", "validate-assets.sh", "detect-division.sh", "notify.sh", "log-agent.sh", "log-agent-stop.sh"];
 
 /** Every script an earlier version wired one by one; a user's own .claude/hooks script is none of these. */
-const ARCANE_SCRIPTS = new Set([...HOOK_IDS.map((id) => id.split(" ")[0]), ...RETIRED_SCRIPTS]);
+const OWN_SCRIPTS = new Set([...HOOK_IDS.map((id) => id.split(" ")[0]), ...RETIRED_SCRIPTS]);
 
 /** What an entry is: a handler of this version, one an earlier version wrote, or the user's own (null). */
-function arcaneEntry(command: unknown): { current: true; file: string; args: string } | { current: false; script: string } | null {
+function ownedEntry(command: unknown): { current: true; file: string; args: string } | { current: false; script: string } | null {
   if (typeof command !== "string") return null;
   const current = command.match(CURRENT_COMMAND);
   if (current) return { current: true, file: current[1], args: current[2] ?? "" };
   const script = command.match(SCRIPT_COMMAND) ?? command.match(LEGACY_COMMAND);
-  if (script && ARCANE_SCRIPTS.has(script[1])) return { current: false, script: script[1] };
+  if (script && OWN_SCRIPTS.has(script[1])) return { current: false, script: script[1] };
   if (PYTHON_WATCH.test(command)) return { current: false, script: "run-py.sh session_watch.py" };
   return null;
 }
@@ -230,7 +230,7 @@ export function healHooks(hooks: HookMap, _target: string, ids: readonly string[
     if (!Array.isArray(groups)) continue;
     for (const group of groups) {
       const kept = (group.hooks ?? []).filter((entry) => {
-        const found = arcaneEntry(entry.command);
+        const found = ownedEntry(entry.command);
         if (!found) return true;
         if (found.current && isWanted(event, group.matcher ?? "", found.file, found.args)) return true;
         changes.push(found.current ? `unwired hook: ${found.file}${found.args ? ` ${found.args}` : ""}` : `replaced hook: ${found.script}`);

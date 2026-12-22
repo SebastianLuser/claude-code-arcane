@@ -2,7 +2,7 @@
 
 ## Skill Summary
 
-`/skill-issue-author` adds one skill or one profile to the Arcane repository with every registration the repo's tests require. It settles kind, name, purpose, category and profile with the user (or takes them from the arguments), reads the test files and docs its "Sources" table names, writes the content and the registrations, and runs the tests that cover the change. It is contributor-only: it lives in `maintainers/skills/` and is mirrored into the repo's `.claude/skills/`. It never adds `model:` to what it creates.
+`/skill-issue-author` adds one skill or one profile to the Not a Skill Issue repository with every registration the repo's tests require. It settles kind, name, purpose, category and profile with the user (or takes them from the arguments), reads the test files and docs its "Sources" table names, writes the content and the registrations, and runs the tests that cover the change. It is contributor-only: it lives in `maintainers/skills/` and is mirrored into the repo's `.claude/skills/`. It never adds `model:` to what it creates.
 
 ---
 
@@ -29,7 +29,7 @@ None. `/skill-issue-author` is a contributor utility; no director gates apply.
 ### Case 1: New skill with full arguments — writes every registration without asking
 
 **Fixture:**
-- A clean checkout of the Arcane repo; no skill named `todo-digest` in `skills/` or `maintainers/skills/`
+- A clean checkout of the Not a Skill Issue repo; no skill named `todo-digest` in `skills/` or `maintainers/skills/`
 
 **Input:** `/skill-issue-author skill todo-digest "Summarize the TODO and FIXME markers of a repository by folder", category utility, listed in the testing profile`
 

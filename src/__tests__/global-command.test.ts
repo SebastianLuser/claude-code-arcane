@@ -14,7 +14,7 @@ describe("globalCommand", () => {
 
   beforeEach(() => {
     tmpDir = fs.mkdtempSync(
-      path.join(os.tmpdir(), "arcane-global-test-"),
+      path.join(os.tmpdir(), "skill-issue-global-test-"),
     );
     process.env.HOME = tmpDir;
     process.env.USERPROFILE = tmpDir;

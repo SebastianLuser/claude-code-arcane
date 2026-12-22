@@ -1,6 +1,6 @@
 ---
 name: skill-issue-add
-description: "Add individual skills or entire profiles to the current Arcane installation without reinstalling."
+description: "Add individual skills or entire profiles to the current Not a Skill Issue installation without reinstalling."
 category: "skill-issue"
 argument-hint: "[skill-name|+profile]"
 user-invocable: true
@@ -8,7 +8,7 @@ allowed-tools: Read, Write, Edit, Bash, Glob, Grep
 ---
 # /skill-issue-add — Add skills or profiles to current project
 
-Add individual skills or entire profiles to the current Arcane installation without reinstalling everything.
+Add individual skills or entire profiles to the current Not a Skill Issue installation without reinstalling everything.
 
 ## Arguments
 
@@ -23,7 +23,7 @@ Examples:
 
 ## No arguments
 
-Same criteria as the `arcane install` picker: show only what is **not** installed and let the
+Same criteria as the `skill-issue install` picker: show only what is **not** installed and let the
 user choose. Don't list all 400 skills.
 
 1. Read `.claude/skill-issue-manifest.json` (`.claude/arcane-manifest.json` in an install made before the rename) (`profiles`, `installed_skills`)
@@ -34,13 +34,13 @@ user choose. Don't list all 400 skills.
 4. Say how many individual skills are available on top of that (`/skill-issue-list` shows them)
 5. Ask which profiles or skills to add, then continue with the steps below
 
-The CLI does the same thing interactively: `arcane add` with no args opens the wizard
+The CLI does the same thing interactively: `skill-issue add` with no args opens the wizard
 (`src/wizard.ts` → `runAddWizard`).
 
 ## Steps
 
 1. Read `.claude/skill-issue-manifest.json` to find the `source` path
-2. If no manifest, error: "Run `npx claude-code-arcane install` first"
+2. If no manifest, error: "Run `npx not-a-skill-issue install` first"
 3. For each argument:
    - If it starts with `+`, it's a profile name:
      - Read `profiles/<name>.yaml` from source

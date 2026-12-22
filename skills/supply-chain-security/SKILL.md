@@ -37,7 +37,7 @@ Other ecosystems: Python `pip install --require-hashes -r requirements.txt` or a
 
 ## Phase 3: Before adding a dependency
 
-Arcane's guard asks before `npm install <pkg>`, `pip install <pkg>` or `go get`. Before saying yes:
+Not a Skill Issue's guard asks before `npm install <pkg>`, `pip install <pkg>` or `go get`. Before saying yes:
 
 - **Exact name:** compare letter by letter with the official docs; typosquats differ by one character (`expresss`), a separator (`python-dateutil` vs `dateutil`) or a scope.
 - **Evidence:** `npm view <pkg> time.created maintainers repository dist-tags`. A package created last week, with one maintainer and no repository, needs a reason.

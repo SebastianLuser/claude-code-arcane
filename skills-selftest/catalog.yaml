@@ -12,7 +12,7 @@ last_updated: "2026-08-12"
 #     Previous test history preserved for entries that still exist.
 skills:
   # =====================================================
-  # Stack: general (99 skills --- cross-stack, workflow, agile, arcane)
+  # Stack: general (99 skills --- cross-stack, workflow, agile, skill-issue)
   # =====================================================
   - name: skill-issue-add
     spec: null

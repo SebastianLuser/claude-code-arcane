@@ -30,11 +30,11 @@ describe("listSkills", () => {
   });
 
   it("returns an empty list for a missing directory", () => {
-    expect(listSkills(path.join(os.tmpdir(), "arcane-no-such-dir"))).toEqual([]);
+    expect(listSkills(path.join(os.tmpdir(), "skill-issue-no-such-dir"))).toEqual([]);
   });
 
   it("ignores directories without SKILL.md and underscore-prefixed ones", () => {
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-catalog-"));
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-catalog-"));
     try {
       fs.mkdirSync(path.join(tmp, "real"));
       fs.writeFileSync(

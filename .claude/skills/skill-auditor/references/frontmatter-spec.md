@@ -1,6 +1,6 @@
-# Frontmatter Specification -- Arcane Skills
+# Frontmatter Specification -- Not a Skill Issue Skills
 
-Frontmatter format for every skill in the Claude Code Arcane repo.
+Frontmatter format for every skill in the Not a Skill Issue repo.
 
 **Source of truth:** the list of fields Claude Code actually reads lives at
 `code.claude.com/docs/en/skills`. This document mirrors it and adds the repo's
@@ -21,10 +21,10 @@ allowed-tools: Read, Glob, Grep, Bash
 
 ## Official Claude Code fields
 
-All are optional for the runtime; the "Arcane" column marks what this repo
+All are optional for the runtime; the "Not a Skill Issue" column marks what this repo
 requires by its own convention.
 
-| Field | Arcane | What it does |
+| Field | Not a Skill Issue | What it does |
 |-------|--------|----------|
 | `name` | **required** | Label shown in listings. In personal or project skills the command comes from the directory name, not from this field. |
 | `description` | **required** | What it does and when to use it. Claude uses this to decide whether to apply the skill. `description` + `when_to_use` are truncated together at 1,536 characters. |
@@ -49,7 +49,7 @@ requires by its own convention.
 
 ### `category` — local convention, not an official field
 
-`category` does not exist in the Claude Code docs: the runtime ignores it. Arcane
+`category` does not exist in the Claude Code docs: the runtime ignores it. Not a Skill Issue
 requires it anyway because `src/skills-catalog.ts` and the profiles use it for
 grouping. It is harmless. If `src/` ever stops using it, move it under
 `metadata:` instead of leaving it loose.
@@ -113,7 +113,7 @@ command goes between backticks. `!echo foo` without backticks is literal text.
 
 If the frontmatter has `version`, `author`, `updated`, `python-tools` or
 `tech-stack`, it is an imported format and must be converted: those fields exist
-neither in the official docs nor in Arcane.
+neither in the official docs nor in Not a Skill Issue.
 
 **`license` and `metadata` are NOT part of this group** — both are official
 Claude Code fields and must be left alone.

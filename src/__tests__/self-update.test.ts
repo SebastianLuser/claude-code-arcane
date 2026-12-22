@@ -20,7 +20,7 @@ describe("npmInstallCommand", () => {
     // args array alongside shell:true is deprecated (DEP0190), so it goes inline.
     const npm = npmInstallCommand("win32");
     expect(npm.shell).toBe(true);
-    expect(npm.command).toBe("npm install -g claude-code-arcane@latest");
+    expect(npm.command).toBe("npm install -g not-a-skill-issue@latest");
     expect(npm.args).toEqual([]);
   });
 
@@ -32,7 +32,7 @@ describe("npmInstallCommand", () => {
   it("installs the package globally at latest", () => {
     const { command, args } = npmInstallCommand("linux");
     expect(command).toBe("npm");
-    expect(args).toEqual(["install", "-g", "claude-code-arcane@latest"]);
+    expect(args).toEqual(["install", "-g", "not-a-skill-issue@latest"]);
   });
 });
 
@@ -50,23 +50,23 @@ const installCalls = () =>
 describe("isGloballyInstalled", () => {
   it("is false for an npx run", () => {
     getPackageRoot.mockReturnValue(
-      "C:\\Users\\x\\AppData\\Local\\npm-cache\\_npx\\abc\\node_modules\\claude-code-arcane",
+      "C:\\Users\\x\\AppData\\Local\\npm-cache\\_npx\\abc\\node_modules\\not-a-skill-issue",
     );
     expect(isGloballyInstalled(GLOBAL_ROOT)).toBe(false);
   });
 
   it("is false for a dev checkout", () => {
-    getPackageRoot.mockReturnValue("C:\\repos\\claude-code-arcane");
+    getPackageRoot.mockReturnValue("C:\\repos\\not-a-skill-issue");
     expect(isGloballyInstalled(GLOBAL_ROOT)).toBe(false);
   });
 
   it("is false for a project's own node_modules", () => {
-    getPackageRoot.mockReturnValue("C:\\repos\\app\\node_modules\\claude-code-arcane");
+    getPackageRoot.mockReturnValue("C:\\repos\\app\\node_modules\\not-a-skill-issue");
     expect(isGloballyInstalled(GLOBAL_ROOT)).toBe(false);
   });
 
   it("is true for a global install", () => {
-    getPackageRoot.mockReturnValue(`${GLOBAL_ROOT}\\claude-code-arcane`);
+    getPackageRoot.mockReturnValue(`${GLOBAL_ROOT}\\not-a-skill-issue`);
     expect(isGloballyInstalled(GLOBAL_ROOT)).toBe(true);
   });
 });
@@ -77,7 +77,7 @@ describe("selfUpdateNpm", () => {
   beforeEach(() => {
     spawnSync.mockReset();
     getPackageRoot.mockReturnValue(
-      "C:\\Users\\x\\AppData\\Roaming\\npm\\node_modules\\claude-code-arcane",
+      "C:\\Users\\x\\AppData\\Roaming\\npm\\node_modules\\not-a-skill-issue",
     );
   });
 
@@ -102,7 +102,7 @@ describe("selfUpdateNpm", () => {
 
   it("skips a dry run before installing", async () => {
     delete process.env.VITEST;
-    delete process.env.ARCANE_SOURCE;
+    delete process.env.SKILL_ISSUE_SOURCE;
     fakeNpm({ status: 0 });
     const result = await selfUpdateNpm({ dryRun: true });
     expect(result.reason).toBe("dry-run");
@@ -111,7 +111,7 @@ describe("selfUpdateNpm", () => {
 
   it("passes the shell flag through to spawnSync", async () => {
     delete process.env.VITEST;
-    delete process.env.ARCANE_SOURCE;
+    delete process.env.SKILL_ISSUE_SOURCE;
     fakeNpm({ status: 0 });
 
     const result = await selfUpdateNpm();
@@ -123,12 +123,12 @@ describe("selfUpdateNpm", () => {
     expect(args).toEqual(expected.args);
     expect(options.shell).toBe(expected.shell);
     // Whatever the platform, the invocation has to name the package at latest.
-    expect([command, ...args].join(" ")).toContain("claude-code-arcane@latest");
+    expect([command, ...args].join(" ")).toContain("not-a-skill-issue@latest");
   });
 
   it("reports the spawn error instead of claiming success", async () => {
     delete process.env.VITEST;
-    delete process.env.ARCANE_SOURCE;
+    delete process.env.SKILL_ISSUE_SOURCE;
     fakeNpm({ status: null, error: new Error("spawnSync npm.cmd EINVAL") });
 
     const result = await selfUpdateNpm();

@@ -11,7 +11,7 @@ This README explains **how worktree isolation works under the hood**. For usage,
 Ships with the `infra` and backend profiles. Elsewhere:
 
 ```bash
-npx claude-code-arcane add worktree-isolation
+npx not-a-skill-issue add worktree-isolation
 ```
 
 Then invoke with phrases like:
@@ -23,7 +23,7 @@ Then invoke with phrases like:
 If you also want it to run automatically on every Claude Code session start, install the SessionStart hook once per machine:
 
 ```bash
-npx claude-code-arcane global
+npx not-a-skill-issue global
 ```
 
 ---

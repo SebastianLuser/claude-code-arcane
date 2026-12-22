@@ -19,7 +19,7 @@ const dispatcher = (await import(pathToFileURL(path.join(HOOKS, "skill-issue-hoo
 
 let project: string;
 beforeEach(() => {
-  project = fs.mkdtempSync(path.join(os.tmpdir(), "arcane dispatch "));
+  project = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue dispatch "));
   fs.mkdirSync(path.join(project, ".claude", "hooks"), { recursive: true });
   for (const file of ["skill-issue-hook.mjs", "arcane-hook.mjs", "guard.mjs", "session-watch.mjs"]) {
     fs.copyFileSync(path.join(HOOKS, file), path.join(project, ".claude", "hooks", file));
@@ -141,7 +141,7 @@ describe("stop", () => {
 
   it("the type check gives up when no formatting of its turn arrives", () => {
     list("session-watch.sh stop");
-    expect(hook("stop-check", { session_id: "s1" }, { ARCANE_FORMAT_WAIT_MS: "300" }).code).toBe(0);
+    expect(hook("stop-check", { session_id: "s1" }, { SKILL_ISSUE_FORMAT_WAIT_MS: "300" }).code).toBe(0);
   });
 });
 
@@ -254,7 +254,7 @@ describe("the hook list", () => {
 
   it("the project's list wins over the one of the install that runs", () => {
     list("guard.sh");
-    const other = fs.mkdtempSync(path.join(os.tmpdir(), "arcane other "));
+    const other = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue other "));
     try {
       fs.mkdirSync(path.join(other, ".claude"));
       fs.writeFileSync(path.join(other, ".claude", "skill-issue-hooks.json"), JSON.stringify({ hooks: ["guard.sh", "validate-commit.sh"] }));

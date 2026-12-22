@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { arcaneHome, ensureDir, fileExists, readJsonSync, writeJsonSync } from "./utils.js";
+import { skillIssueHome, ensureDir, fileExists, readJsonSync, writeJsonSync } from "./utils.js";
 import { manifestPath } from "./manifest.js";
 import { CODEX } from "./targets/index.js";
 
@@ -17,10 +17,10 @@ interface Registry {
 }
 
 // Re-exported so the existing importers keep working; utils.ts owns the definition.
-export { arcaneHome };
+export { skillIssueHome };
 
 function registryPath(): string {
-  return path.join(arcaneHome(), "installations.json");
+  return path.join(skillIssueHome(), "installations.json");
 }
 
 function readRegistryFile(): Registry {
@@ -39,7 +39,7 @@ function readRegistryFile(): Registry {
     const aside = `${p}.corrupt-${Date.now()}`;
     try {
       fs.renameSync(p, aside);
-      console.warn(`Arcane registry was not valid JSON; moved to ${aside}`);
+      console.warn(`skill-issue registry was not valid JSON; moved to ${aside}`);
     } catch {
       // Best-effort, like every registry write.
     }
@@ -49,7 +49,7 @@ function readRegistryFile(): Registry {
 
 function writeRegistryFile(registry: Registry): void {
   try {
-    ensureDir(arcaneHome());
+    ensureDir(skillIssueHome());
     writeJsonSync(registryPath(), registry);
   } catch {
     // Registry is best-effort; never fail a command because it can't be written.
@@ -62,7 +62,7 @@ export function readRegistry(): RegistryEntry[] {
 }
 
 /**
- * Record an Arcane installation directory. Resolves to an absolute path and
+ * Record an skill-issue installation directory. Resolves to an absolute path and
  * deduplicates — no-op if the path is already registered. Best-effort: silently
  * ignores write failures.
  */
@@ -82,8 +82,8 @@ export function registerInstallation(target: string): void {
 }
 
 /**
- * Drop registered paths that no longer have an Arcane manifest (deleted repos,
- * uninstalled Arcane), persist the pruned list, and return the survivors.
+ * Drop registered paths that no longer have an skill-issue manifest (deleted repos,
+ * uninstalled skill-issue), persist the pruned list, and return the survivors.
  */
 export function pruneRegistry(): RegistryEntry[] {
   const registry = readRegistryFile();

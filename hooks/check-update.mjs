@@ -27,7 +27,7 @@ export function cached(checkFile, now = Date.now()) {
 async function remoteSha() {
   try {
     const res = await fetch(GITHUB_API, {
-      headers: { "User-Agent": "arcane-cli", Accept: "application/vnd.github.v3+json" },
+      headers: { "User-Agent": "skill-issue-cli", Accept: "application/vnd.github.v3+json" },
       signal: AbortSignal.timeout(5000),
     });
     return res.ok ? String((await res.json()).sha).slice(0, 12) : "";
@@ -40,7 +40,7 @@ async function remoteSha() {
 export async function check({
   cwd = process.cwd(),
   checkFile = path.join(os.homedir(), ".skill-issue", "last-check.json"),
-  cmd = "npx claude-code-arcane",
+  cmd = "npx not-a-skill-issue",
   now = Date.now(),
   fetchSha = remoteSha,
 } = {}) {
@@ -48,7 +48,7 @@ export async function check({
   if (!manifest) return "";
 
   const state = cached(checkFile, now);
-  if (state === "available") return `Arcane update available. Run: ${cmd} update`;
+  if (state === "available") return `skill-issue update available. Run: ${cmd} update`;
   if (state === "current") return "";
 
   const remote = await fetchSha();
@@ -58,7 +58,7 @@ export async function check({
 
   // Parity with isContentUpdateAvailable() in src/update-check.ts: the remote content
   // identity is a commit SHA, so only a SHA-shaped local version can be compared against
-  // it. A bundled install — which is every `npx claude-code-arcane install` — records a
+  // it. A bundled install — which is every `npx not-a-skill-issue install` — records a
   // semver instead, and "2.9.6" never equals a SHA. The CLI got this guard; the hook did
   // not, so it announced an update on every single session no matter how current the
   // install was, and pointed at a command npx users do not have.
@@ -80,7 +80,7 @@ export async function check({
       ) + "\n",
     );
   } catch {}
-  return available ? `Arcane update available: ${local} → ${remote}. Run: ${cmd} update` : "";
+  return available ? `skill-issue update available: ${local} → ${remote}. Run: ${cmd} update` : "";
 }
 
 if (process.argv[1] && path.basename(process.argv[1]) === path.basename(fileURLToPath(import.meta.url))) {

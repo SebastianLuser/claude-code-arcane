@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Claude Code Arcane - Status Line
+# Not a Skill Issue - Status Line
 # Reads Claude Code session JSON from stdin and prints a status line.
 
 INPUT=$(cat)

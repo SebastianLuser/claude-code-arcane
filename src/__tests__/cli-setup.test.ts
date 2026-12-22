@@ -24,7 +24,7 @@ describe("CLI setup", () => {
   });
 
   it("should register all commands and show help", async () => {
-    process.argv = ["node", "arcane", "--help"];
+    process.argv = ["node", "skill-issue", "--help"];
 
     try {
       await import("../cli.js");
@@ -35,7 +35,7 @@ describe("CLI setup", () => {
     const output = stdoutSpy.mock.calls
       .map((c: unknown[]) => String(c[0]))
       .join("");
-    expect(output).toContain("arcane");
+    expect(output).toContain("skill-issue");
     expect(output).toContain("install");
     expect(output).toContain("add");
     expect(output).toContain("remove");
@@ -48,7 +48,7 @@ describe("CLI setup", () => {
   });
 
   it("should show version number", async () => {
-    process.argv = ["node", "arcane", "--version"];
+    process.argv = ["node", "skill-issue", "--version"];
 
     try {
       await import("../cli.js");

@@ -13,7 +13,7 @@ const PROFILES_DIR = path.join(REPO_ROOT, "profiles");
 
 function makeTmpDir(): string {
   return fs.mkdtempSync(
-    path.join(os.tmpdir(), "arcane-inst-extra-test-"),
+    path.join(os.tmpdir(), "skill-issue-inst-extra-test-"),
   );
 }
 
@@ -124,7 +124,7 @@ describe("Installer advanced scenarios", () => {
       .mockImplementation(() => {});
 
     const shareDir = fs.mkdtempSync(
-      path.join(os.tmpdir(), "arcane-share-src-"),
+      path.join(os.tmpdir(), "skill-issue-share-src-"),
     );
 
     try {

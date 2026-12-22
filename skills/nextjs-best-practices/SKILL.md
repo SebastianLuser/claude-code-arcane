@@ -61,4 +61,4 @@ If the whole checklist passes → optimization **COMPLETE**. Before writing sign
 
 ---
 
-_Adapted from [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) (react-best-practices, MIT, © Vercel). 64 rules prioritized by impact, reorganized into Arcane's skill+references format._
+_Adapted from [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) (react-best-practices, MIT, © Vercel). 64 rules prioritized by impact, reorganized into Not a Skill Issue's skill+references format._

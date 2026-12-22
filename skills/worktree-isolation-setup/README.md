@@ -11,7 +11,7 @@ This README explains **what setup does and why**. For step-by-step instructions,
 Ships with the `infra` and backend profiles, next to `worktree-isolation`. Elsewhere:
 
 ```bash
-npx claude-code-arcane add worktree-isolation-setup
+npx not-a-skill-issue add worktree-isolation-setup
 ```
 
 Then run the skill once per repo:
@@ -80,7 +80,7 @@ After setup, both work in parallel.
 │                                                                     │
 │    user → "setup worktree isolation in this project"                │
 │      → this skill runs                                              │
-│        ├─ arcane global          (one-time per machine; idempotent) │
+│        ├─ skill-issue global          (one-time per machine; idempotent) │
 │        ├─ rewrites compose files (port + container_name params)     │
 │        ├─ updates .gitignore                                        │
 │        └─ amends CLAUDE.md                                          │
@@ -130,4 +130,4 @@ skills/worktree-isolation-setup/
 └── README.md            # this file
 ```
 
-This skill has no scripts of its own. The runtime scripts live in [`worktree-isolation`](../worktree-isolation/scripts/), and `npx claude-code-arcane global` copies them from there into `~/.claude/scripts/`.
+This skill has no scripts of its own. The runtime scripts live in [`worktree-isolation`](../worktree-isolation/scripts/), and `npx not-a-skill-issue global` copies them from there into `~/.claude/scripts/`.

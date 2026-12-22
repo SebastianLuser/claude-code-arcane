@@ -7,7 +7,7 @@ import {
   sanitizeBranchForPath,
   defaultWorktreePath,
   detectPackageManager,
-  findMainArcaneInstall,
+  findMainInstall,
   linkOrCopyDir,
   getWorktreeInfo,
   createGitWorktree,
@@ -15,7 +15,7 @@ import {
 import { isSymlinkOrJunction } from "../utils.js";
 
 function makeTmpDir(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), "arcane-worktree-test-"));
+  return fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-worktree-test-"));
 }
 
 describe("sanitizeBranchForPath", () => {
@@ -162,7 +162,7 @@ describe("detectPackageManager", () => {
   });
 });
 
-describe("findMainArcaneInstall", () => {
+describe("findMainInstall", () => {
   let tmpDir: string;
 
   afterEach(() => {
@@ -177,20 +177,20 @@ describe("findMainArcaneInstall", () => {
     fs.mkdirSync(claudeDir, { recursive: true });
     fs.writeFileSync(path.join(claudeDir, "skill-issue-manifest.json"), "{}");
 
-    expect(findMainArcaneInstall(tmpDir)).toBe(true);
+    expect(findMainInstall(tmpDir)).toBe(true);
   });
 
   it("should return false when .claude directory does not exist", () => {
     tmpDir = makeTmpDir();
 
-    expect(findMainArcaneInstall(tmpDir)).toBe(false);
+    expect(findMainInstall(tmpDir)).toBe(false);
   });
 
   it("should return false when .claude exists but manifest is missing", () => {
     tmpDir = makeTmpDir();
     fs.mkdirSync(path.join(tmpDir, ".claude"), { recursive: true });
 
-    expect(findMainArcaneInstall(tmpDir)).toBe(false);
+    expect(findMainInstall(tmpDir)).toBe(false);
   });
 });
 
@@ -275,7 +275,7 @@ describe("getWorktreeInfo", { timeout: 15000 }, () => {
   });
 
   it("should return null for a non-git directory", () => {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-worktree-test-"));
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-worktree-test-"));
     try {
       const info = getWorktreeInfo(tmpDir);
       expect(info).toBeNull();

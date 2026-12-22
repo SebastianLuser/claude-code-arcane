@@ -11,7 +11,7 @@ import {
 import { moveToTrash, TRASH_DIR } from "../utils.js";
 import { CLAUDE, CODEX, configDir } from "../targets/index.js";
 import { RULES_BLOCK, shrinkCodex, stageCodex, wireCodexHooks } from "../targets/codex.js";
-import type { ArcaneManifest } from "../types.js";
+import type { SkillIssueManifest } from "../types.js";
 import type { ContentHashes } from "../content-hash.js";
 import {
   resolveContentSource,
@@ -40,7 +40,7 @@ export async function removeCommand(
   if (!manifest && !codex) {
     console.error(
       chalk.red(
-        "No skill-issue-manifest.json found. Run `npx claude-code-arcane install` first.",
+        "No skill-issue-manifest.json found. Run `npx not-a-skill-issue install` first.",
       ),
     );
     process.exit(1);
@@ -66,7 +66,7 @@ function removeFromClaude(
   root: string,
   target: string,
   items: string[],
-  manifest: ArcaneManifest,
+  manifest: SkillIssueManifest,
 ): void {
 
   const removedSkills: string[] = [];
@@ -117,7 +117,7 @@ function removeFromClaude(
  * The same removal for a Codex install: render what stays and take out what the
  * install had beyond it, so docs only a removed skill named go with it.
  */
-function removeFromCodex(root: string, target: string, items: string[], manifest: ArcaneManifest): void {
+function removeFromCodex(root: string, target: string, items: string[], manifest: SkillIssueManifest): void {
   let command = manifest.profile_command.split("+").filter(Boolean);
   const core = new Set(coreSkills(root));
   const installedSkills = new Set(manifest.installed_skills);

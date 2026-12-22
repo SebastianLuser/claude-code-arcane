@@ -57,4 +57,4 @@ Performance and architecture rules for the Next.js App Router (RSC, data fetchin
 
 ---
 
-_Derived from [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) (react-best-practices, MIT). Condensed into the Arcane format._
+_Derived from [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) (react-best-practices, MIT). Condensed into the Not a Skill Issue format._

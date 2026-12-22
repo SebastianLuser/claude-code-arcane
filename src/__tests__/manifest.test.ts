@@ -7,7 +7,7 @@ import { getPackageVersion } from "../utils.js";
 import type { MergedProfile } from "../types.js";
 
 function makeTmpDir(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), "arcane-manifest-test-"));
+  return fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-manifest-test-"));
 }
 
 const SAMPLE_MERGED: MergedProfile = {

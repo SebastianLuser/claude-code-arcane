@@ -229,9 +229,9 @@ analytics-engineer, economy-designer, localization-lead
 
 ---
 
-## Arcane-Specific Categories
+## Skill-issue-specific Categories
 
-These categories were added when CCGS was imported into Arcane to cover the 147
+These categories were added when CCGS was imported into Not a Skill Issue to cover the 147
 universal/software skills and the non-gamedev agents. They extend (do not replace)
 the CCGS rubrics above.
 
@@ -320,7 +320,7 @@ content. Must respect age-appropriateness and learning-science grounding.
 
 ---
 
-## Arcane-Specific Agent Tiers
+## Skill-issue-specific Agent Tiers
 
 ### `software` (agents)
 

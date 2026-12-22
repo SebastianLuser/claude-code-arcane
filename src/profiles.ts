@@ -71,12 +71,12 @@ export function groupByCategory(
 
 /**
  * Old profile name -> current name. A project installed before a rename keeps
- * the old name in arcane-manifest.json, and `arcane update` reads it back from
+ * the old name in arcane-manifest.json, and `skill-issue update` reads it back from
  * there, so dropping an entry breaks every install made before that rename.
  *
  * Each old name also keeps a bridge file, `profiles/<old>.yaml`, that mirrors the
  * current profile and carries `renamed_to`. It is for CLIs released before the
- * rename: `arcane update` downloads the latest content but keeps running the old
+ * rename: `skill-issue update` downloads the latest content but keeps running the old
  * code for that run, and the old code only knows the old file name. Without the
  * bridge it would treat the profile as gone and move its skills to the trash.
  * Bridges stay until no pre-rename CLI can still be running an update.

@@ -33,7 +33,7 @@ The **runtime context** picks the language, not preference. There are four conte
 | Context | Language | Why | CI guarantee |
 |---|---|---|---|
 | Installer (`src/`) | **TypeScript** | It is the published npm package: the only code with a build (`tsup`) and a typechecker | `npm run build`, `tsc --noEmit`, `vitest` |
-| Lifecycle hooks (`hooks/`, `skills/*/hooks/`) | **Bash**; logic that does not fit Bash goes in **JavaScript `.mjs`** behind a `.sh` wrapper | Claude Code invokes them by path. Node is guaranteed because Arcane installs through npx; Python is not, and without it the guard did nothing | `bash -n` and `node --check` on all of them; specs in `src/__tests__/hook-*.test.ts` |
+| Lifecycle hooks (`hooks/`, `skills/*/hooks/`) | **Bash**; logic that does not fit Bash goes in **JavaScript `.mjs`** behind a `.sh` wrapper | Claude Code invokes them by path. Node is guaranteed because Not a Skill Issue installs through npx; Python is not, and without it the guard did nothing | `bash -n` and `node --check` on all of them; specs in `src/__tests__/hook-*.test.ts` |
 | Skill scripts (`skills/*/scripts/`) | **Python 3, stdlib only** | Copied into the user's project and run there: no build, no `package.json`, no `node_modules` | Specs in `tests/` (see Testing) |
 | Templates (`*/templates/`) | **The target project's** | Content emitted into the user's project; the repo never runs it | N/A |
 
@@ -47,7 +47,7 @@ Another language **only when a required dependency imposes it** — never by tas
 
 - `pdf-generator/scripts/render_cover.js` → Node, because **Playwright is a Node library**.
 - `docx-generator/scripts/` (`.cs`, `.slnx`, `setup.ps1`) → .NET, because it **vendors a .NET project** (MiniMaxAIDocx); the `.ps1` is its Windows setup.
-- `worktree-isolation/scripts/apply.mjs` → Node, because **it is also a hook**: `arcane global` installs it as a global `SessionStart` and `arcane worktree --isolate` runs it, and Python with PyYAML is guaranteed in neither. Spec in `src/__tests__/worktree-isolation.test.ts`.
+- `worktree-isolation/scripts/apply.mjs` → Node, because **it is also a hook**: `skill-issue global` installs it as a global `SessionStart` and `skill-issue worktree --isolate` runs it, and Python with PyYAML is guaranteed in neither. Spec in `src/__tests__/worktree-isolation.test.ts`.
 
 If the Python stdlib can do it, the escape hatch does not apply.
 

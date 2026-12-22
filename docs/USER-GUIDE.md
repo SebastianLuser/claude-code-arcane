@@ -1,8 +1,8 @@
-# Claude Code Arcane — User Guide
+# Not a Skill Issue — User Guide
 
-## What is Arcane?
+## What is Not a Skill Issue?
 
-Arcane is a configuration harness for [Claude Code](https://docs.anthropic.com/en/docs/claude-code) and [Codex CLI](https://github.com/openai/codex). It provides a curated library of **454 skills**, **115 agents**, **13 hooks**, and **39 rules** that you selectively deploy into any project. Instead of shipping everything to every project (wasting tokens and degrading performance), you pick a **profile** that matches your stack and only the relevant tools get installed.
+Not a Skill Issue is a configuration harness for [Claude Code](https://docs.anthropic.com/en/docs/claude-code) and [Codex CLI](https://github.com/openai/codex). It provides a curated library of **454 skills**, **115 agents**, **13 hooks**, and **39 rules** that you selectively deploy into any project. Instead of shipping everything to every project (wasting tokens and degrading performance), you pick a **profile** that matches your stack and only the relevant tools get installed.
 
 ## Table of Contents
 
@@ -31,25 +31,25 @@ Arcane is a configuration harness for [Claude Code](https://docs.anthropic.com/e
 
 ## Requirements
 
-- **Node.js 20+** and **npm 7+**: `npx` needs npm 7 to resolve the package name to its `arcane` bin
+- **Node.js 20+** and **npm 7+**: `npx` needs npm 7 to resolve the package name to its `skill-issue` bin
 - **Claude Code** ([installation guide](https://docs.anthropic.com/en/docs/claude-code)) or **Codex CLI** ([repository](https://github.com/openai/codex))
 - The target project directory must already exist
 
 ## Installation
 
-No installation needed — Arcane runs via `npx`:
+No installation needed — Not a Skill Issue runs via `npx`:
 
 ```bash
-npx claude-code-arcane install backend-typescript+agile
+npx not-a-skill-issue install backend-typescript+agile
 ```
 
 That's it. `npx` downloads and runs the latest version automatically.
 
-Bare `arcane` is the *bin* name and only reaches your `PATH` after a global install. If you prefer the shorter form, install it first:
+Bare `skill-issue` is the *bin* name (`arcane`, the name before the rename, still works) and only reaches your `PATH` after a global install. If you prefer the shorter form, install it first:
 
 ```bash
-npm install -g claude-code-arcane
-arcane install backend-typescript+agile      # same as the npx line above
+npm install -g not-a-skill-issue
+skill-issue install backend-typescript+agile      # same as the npx line above
 ```
 
 Do not install from a downloaded copy of this repo: `install` targets the current directory, so running it inside a `claude-code-arcane-*` folder from the Releases page deploys the profile into that folder instead of your project.
@@ -61,7 +61,7 @@ Do not install from a downloaded copy of this repo: `install` targets the curren
 cd ~/projects/my-app
 
 # 2. Install a profile
-npx claude-code-arcane install backend-typescript+agile
+npx not-a-skill-issue install backend-typescript+agile
 
 # 3. Open Claude Code
 claude
@@ -78,7 +78,7 @@ Your project now has skills, agents, hooks, rules, and permissions tailored for 
 Since 4.0.0 the same profiles install for [Codex CLI](https://github.com/openai/codex). Add `--agent codex` to `install`:
 
 ```bash
-npx claude-code-arcane install backend-typescript+agile --agent codex
+npx not-a-skill-issue install backend-typescript+agile --agent codex
 ```
 
 - **Skills** go to `.agents/skills/`, where Codex reads them. Paths to `.claude/` and `CLAUDE.md` are rewritten. Where a skill relies on something only Claude Code has (asking with options, subagents, `$ARGUMENTS`, `` !`command` ``), it says what to do without it.
@@ -93,92 +93,92 @@ npx claude-code-arcane install backend-typescript+agile --agent codex
 
 ## Commands Reference
 
-### `npx claude-code-arcane install` — Install profiles
+### `npx not-a-skill-issue install` — Install profiles
 
 ```bash
 # Interactive picker: detects your stack, pre-selects matching profiles,
 # and lets you add more from a menu grouped by category
-npx claude-code-arcane install
+npx not-a-skill-issue install
 
 # Install a specific profile
-npx claude-code-arcane install backend-typescript
+npx not-a-skill-issue install backend-typescript
 
 # Combine profiles with +
-npx claude-code-arcane install backend-typescript+agile+testing
+npx not-a-skill-issue install backend-typescript+agile+testing
 
 # Install to a specific directory (default: current dir)
-npx claude-code-arcane install unity-dev --target ~/projects/my-game
+npx not-a-skill-issue install unity-dev --target ~/projects/my-game
 
 # Preview without installing
-npx claude-code-arcane install unity-dev --dry-run
+npx not-a-skill-issue install unity-dev --dry-run
 
 # Force overwrite without backup
-npx claude-code-arcane install unity-dev --force
+npx not-a-skill-issue install unity-dev --force
 
 # Install for Codex CLI instead of Claude Code
-npx claude-code-arcane install backend-typescript --agent codex
+npx not-a-skill-issue install backend-typescript --agent codex
 ```
 
 The picker detects Unity, Unreal, Flutter, Go, NestJS, Next.js, React Native, React, .NET and native Android/iOS projects. Press Enter to accept the detected profiles as they are, or pick more from the menu; the `a+b+c` form skips the menu entirely.
 
-If `.claude/` already exists, it is moved to `.claude.bak/` (or `.claude.bak-<time>/` when that one exists; no backup is ever deleted) and replaced. What Arcane did not write moves back into the new `.claude/`: `settings.local.json`, session state, worktrees, the trash, and the skills, rules and agents you added yourself.
+If `.claude/` already exists, it is moved to `.claude.bak/` (or `.claude.bak-<time>/` when that one exists; no backup is ever deleted) and replaced. What Not a Skill Issue did not write moves back into the new `.claude/`: `settings.local.json`, session state, worktrees, the trash, and the skills, rules and agents you added yourself.
 
-### `npx claude-code-arcane add` — Add skills or profiles
+### `npx not-a-skill-issue add` — Add skills or profiles
 
 ```bash
 # Add a single skill
-npx claude-code-arcane add api-design
+npx not-a-skill-issue add api-design
 
 # Add multiple skills
-npx claude-code-arcane add owasp-top10-check secret-management
+npx not-a-skill-issue add owasp-top10-check secret-management
 
 # Add an entire profile
-npx claude-code-arcane add +security
+npx not-a-skill-issue add +security
 
 # Add multiple profiles
-npx claude-code-arcane add +database +testing
+npx not-a-skill-issue add +database +testing
 
 # Interactive picker
-npx claude-code-arcane add
+npx not-a-skill-issue add
 ```
 
 Without arguments, `add` opens the same picker as `install`, restricted to what is **not** installed yet: profiles grouped by category, or individual skills searchable by name. Outside a terminal (no TTY) it prints the addable catalog instead.
 
-### `npx claude-code-arcane remove` — Remove skills, profiles, or agents
+### `npx not-a-skill-issue remove` — Remove skills, profiles, or agents
 
 ```bash
 # Remove a single skill
-npx claude-code-arcane remove api-design
+npx not-a-skill-issue remove api-design
 
 # Remove multiple skills
-npx claude-code-arcane remove slack postman
+npx not-a-skill-issue remove slack postman
 
 # Remove entire profile (exclusive skills + agents + rules)
-npx claude-code-arcane remove +agile
+npx not-a-skill-issue remove +agile
 
 # Mix: remove a profile and a skill
-npx claude-code-arcane remove +testing api-design
+npx not-a-skill-issue remove +testing api-design
 
 # Remove using a specific content source instead of the installed version
-npx claude-code-arcane remove +testing --source bundled
+npx not-a-skill-issue remove +testing --source bundled
 ```
 
-When removing a profile, Arcane only removes assets **exclusive** to that profile, and moves them to `.claude/.skill-issue-trash/` instead of deleting them. Skills, agents, and rules shared with other active profiles are preserved. Core skills and the core profile cannot be removed.
+When removing a profile, Not a Skill Issue only removes assets **exclusive** to that profile, and moves them to `.claude/.skill-issue-trash/` instead of deleting them. Skills, agents, and rules shared with other active profiles are preserved. Core skills and the core profile cannot be removed.
 
 What gets deleted is read from that profile's definition, so `remove` uses the content of the version recorded in your manifest. If that version is no longer cached it falls back to the current one and says so: a profile whose skill or agent list changed between the two can leave files behind, and `--source` is the escape hatch. The known limit is that two builds sharing a version number (a local checkout and the published release, say) are indistinguishable, so removing content installed from an unreleased source needs `--source bundled` explicitly.
 
-### `npx claude-code-arcane list` — List available profiles and skills
+### `npx not-a-skill-issue list` — List available profiles and skills
 
 ```bash
-npx claude-code-arcane list
+npx not-a-skill-issue list
 ```
 
 Shows all profiles grouped by category, with descriptions, and marks which are currently installed.
 
-### `npx claude-code-arcane status` — Check current installation
+### `npx not-a-skill-issue status` — Check current installation
 
 ```bash
-npx claude-code-arcane status
+npx not-a-skill-issue status
 ```
 
 Shows installed profiles, skill count, rules, agents, installation date, and worktree info.
@@ -186,18 +186,18 @@ Shows installed profiles, skill count, rules, agents, installation date, and wor
 Inside a worktree it also says where the main checkout is and what is shared:
 
 ```
-=== Arcane Status ===
+=== Not a Skill Issue Status ===
   Profiles:  backend-typescript + agile
   Worktree:  yes (main: /path/to/main/checkout)
   Shared:    hooks, docs (symlinked)
   ...
 ```
 
-### `npx claude-code-arcane doctor` — Check that the install works
+### `npx not-a-skill-issue doctor` — Check that the install works
 
 ```bash
-npx claude-code-arcane doctor
-npx claude-code-arcane doctor --target ../other-project
+npx not-a-skill-issue doctor
+npx not-a-skill-issue doctor --target ../other-project
 ```
 
 Read-only. Each check prints ✓, `!` (warning) or ✗ (failure) with a fix:
@@ -210,25 +210,25 @@ Read-only. Each check prints ✓, `!` (warning) or ✗ (failure) with a fix:
 
 It exits with code 1 when a check fails.
 
-### `npx claude-code-arcane update` — Check for updates
+### `npx not-a-skill-issue update` — Check for updates
 
 ```bash
-npx claude-code-arcane update
+npx not-a-skill-issue update
 
 # Only this repo, instead of every registered installation
-npx claude-code-arcane update --here
+npx not-a-skill-issue update --here
 
 # Preview
-npx claude-code-arcane update --dry-run
+npx not-a-skill-issue update --dry-run
 
 # Quiet mode (for hooks — fails silently)
-npx claude-code-arcane update --quiet
+npx not-a-skill-issue update --quiet
 
 # Go back to the version each installation was on before its last update
-npx claude-code-arcane update --to previous
+npx not-a-skill-issue update --to previous
 
 # Go to a release or a commit
-npx claude-code-arcane update --to v3.6.0
+npx not-a-skill-issue update --to v3.6.0
 ```
 
 **Going back with `--to`.** It runs the same update against the content of the version
@@ -237,63 +237,63 @@ follow the rules of any update: one that both versions ship unchanged is left al
 they ship differently is replaced, with your copy moved to `.claude/.skill-issue-trash/`. It never
 updates the npm package, and `--source` does not apply to it. The
 version is a release (`v3.6.0`), a commit that is in the history of `main`, or `previous`;
-`arcane doctor` shows the version an installation came from. Without `--here`, `previous`
+`skill-issue doctor` shows the version an installation came from. Without `--here`, `previous`
 takes every registered installation to its own earlier version, including the ones the last
 update did not change: prefer `--here`, or name the version. A version that is neither cached nor reachable on GitHub stops
 the command without touching the installed content. The next `update` without `--to` returns to the
 newest version.
 
-**What it will and will not touch.** Arcane only updates or removes content its own
+**What it will and will not touch.** Not a Skill Issue only updates or removes content its own
 manifest records having installed. A skill or agent you wrote by hand in `.claude/`
-is reported as `Left alone (not installed by Arcane)` and never modified — including
-under `--force`, which only exists to overwrite *Arcane's* files that you edited
-locally. Files you edited that Arcane does own are skipped as `customized`.
+is reported as `Left alone (not installed by Not a Skill Issue)` and never modified — including
+under `--force`, which only exists to overwrite *Not a Skill Issue's* files that you edited
+locally. Files you edited that Not a Skill Issue does own are skipped as `customized`.
 
 When a skill really does leave the profile, it is moved to `.claude/.skill-issue-trash/`
 rather than deleted, so a wrong call is recoverable. The trash sits outside
 `.claude/skills/`, so a removed skill stops loading immediately.
 
-### `npx claude-code-arcane clean` — Remove Arcane from a project
+### `npx not-a-skill-issue clean` — Remove Not a Skill Issue from a project
 
 ```bash
-npx claude-code-arcane clean --force
+npx not-a-skill-issue clean --force
 ```
 
 Removes `.claude/` and every `.claude.bak*/` backup from the current directory. Requires `--force` flag.
 
-### `npx claude-code-arcane worktree` — Create worktrees with Arcane
+### `npx not-a-skill-issue worktree` — Create worktrees with Not a Skill Issue
 
 ```bash
-# Create worktree + install Arcane in one step
-npx claude-code-arcane worktree feat/new-api --profile backend-typescript+agile
+# Create worktree + install Not a Skill Issue in one step
+npx not-a-skill-issue worktree feat/new-api --profile backend-typescript+agile
 
 # Inherits profile from current installation
-npx claude-code-arcane worktree feat/new-api
+npx not-a-skill-issue worktree feat/new-api
 
 # With dependency install and Docker port isolation
-npx claude-code-arcane worktree feat/new-api --install-deps --isolate
+npx not-a-skill-issue worktree feat/new-api --install-deps --isolate
 
 # Custom path and base branch
-npx claude-code-arcane worktree feat/new-api --path ../my-api-worktree --base develop
+npx not-a-skill-issue worktree feat/new-api --path ../my-api-worktree --base develop
 
 # Preview without creating
-npx claude-code-arcane worktree feat/new-api --dry-run
+npx not-a-skill-issue worktree feat/new-api --dry-run
 
 # Don't share hooks/docs from current installation
-npx claude-code-arcane worktree feat/new-api --no-share
+npx not-a-skill-issue worktree feat/new-api --no-share
 ```
 
-### `npx claude-code-arcane global` — Manage global hooks
+### `npx not-a-skill-issue global` — Manage global hooks
 
 ```bash
 # Install global SessionStart hook (worktree-isolation auto-apply)
-npx claude-code-arcane global
+npx not-a-skill-issue global
 
 # Show global hooks status
-npx claude-code-arcane global --status
+npx not-a-skill-issue global --status
 
 # Remove global hooks
-npx claude-code-arcane global --remove
+npx not-a-skill-issue global --remove
 ```
 
 ---
@@ -338,7 +338,7 @@ Every installation automatically loads `core.yaml` first:
 Profiles are combined using the `+` separator. The system deduplicates skills automatically.
 
 ```bash
-npx claude-code-arcane install <profile>[+<profile>][+<profile>...]
+npx not-a-skill-issue install <profile>[+<profile>][+<profile>...]
 ```
 
 Each profile is a YAML file that bundles skills, agents, rules, and permissions:
@@ -377,7 +377,7 @@ A **workflow** is a process with a starting point and an end: implement a featur
 
 **Who runs the loop.** The main session. It does the work or delegates a bounded part, launches the reviewer with a clean context, reads the verdict, counts the rounds and stops at the limit. A subagent cannot start another one, so a loop never lives inside a subagent. The round count goes into `active.md` (`Review: round N — verdict`), so a compaction does not reset it.
 
-**How you get one.** Code profiles bring `code-flow`, `job-hunt` brings `review-flow`, `self-improving` brings `improve-skill-flow`; `install` and `update` add `code-flow` to any project with code in it. Add one by hand with `npx claude-code-arcane add +review-flow`. A workflow brings its rules, skills and hooks, and goes when the last profile that brought it goes.
+**How you get one.** Code profiles bring `code-flow`, `job-hunt` brings `review-flow`, `self-improving` brings `improve-skill-flow`; `install` and `update` add `code-flow` to any project with code in it. Add one by hand with `npx not-a-skill-issue add +review-flow`. A workflow brings its rules, skills and hooks, and goes when the last profile that brought it goes.
 
 **Writing one.** A profile with `category: workflow`, an `entry:` (shown by `list` and the picker), its `rules`, `skills` and `hooks`, and an optional `loops:` that describes each loop (`name`, `until`, `limit`) for people; the rule or skill is what runs it. Other profiles bring it with `workflows: [<name>]`.
 
@@ -391,65 +391,65 @@ After the initial install, you can incrementally add or remove skills and profil
 
 ```bash
 # Start with a profile
-npx claude-code-arcane install backend-typescript
+npx not-a-skill-issue install backend-typescript
 
 # Later, add testing and security
-npx claude-code-arcane add +testing +security
+npx not-a-skill-issue add +testing +security
 
 # Add a specific skill you need
-npx claude-code-arcane add docker-setup
+npx not-a-skill-issue add docker-setup
 
 # Check what you have
-npx claude-code-arcane status
+npx not-a-skill-issue status
 ```
 
 ### Remove workflow
 
 ```bash
 # Remove a profile you no longer need (only exclusive assets are deleted)
-npx claude-code-arcane remove +testing
+npx not-a-skill-issue remove +testing
 
 # Remove a specific skill
-npx claude-code-arcane remove docker-setup
+npx not-a-skill-issue remove docker-setup
 
 # Start over completely
-npx claude-code-arcane clean --force
-npx claude-code-arcane install backend-typescript+agile
+npx not-a-skill-issue clean --force
+npx not-a-skill-issue install backend-typescript+agile
 ```
 
 ---
 
 ## Worktree Support
 
-Work on multiple features in parallel using git worktrees, each with its own Arcane installation.
+Work on multiple features in parallel using git worktrees, each with its own Not a Skill Issue installation.
 
-### Create a worktree with Arcane
+### Create a worktree with Not a Skill Issue
 
 ```bash
-# Create worktree + install Arcane in one step
-npx claude-code-arcane worktree feat/new-api --profile backend-typescript+agile
+# Create worktree + install Not a Skill Issue in one step
+npx not-a-skill-issue worktree feat/new-api --profile backend-typescript+agile
 
 # Inherits profile from current installation
-npx claude-code-arcane worktree feat/new-api
+npx not-a-skill-issue worktree feat/new-api
 
 # With dependency install and Docker port isolation
-npx claude-code-arcane worktree feat/new-api --install-deps --isolate
+npx not-a-skill-issue worktree feat/new-api --install-deps --isolate
 ```
 
 ### Worktree-aware installation
 
-When you run `npx claude-code-arcane install` inside a git worktree, Arcane automatically:
+When you run `npx not-a-skill-issue install` inside a git worktree, Not a Skill Issue automatically:
 - Detects it's in a worktree
-- Finds the main worktree's Arcane installation
+- Finds the main worktree's Not a Skill Issue installation
 - **Shares** hooks/ and docs/ via symlink (read-only, identical across worktrees)
 - **Copies** skills/, agents/, and rules/ independently (can diverge per worktree)
 
 ```bash
 # Manual: share from a specific installation
-npx claude-code-arcane install backend-typescript --share-from /path/to/main/worktree
+npx not-a-skill-issue install backend-typescript --share-from /path/to/main/worktree
 
 # Disable sharing
-npx claude-code-arcane worktree feat/api --no-share
+npx not-a-skill-issue worktree feat/api --no-share
 ```
 
 ### What gets shared vs independent
@@ -472,13 +472,13 @@ Install worktree-isolation scripts that auto-apply on every new Claude Code sess
 
 ```bash
 # Install global hooks
-npx claude-code-arcane global
+npx not-a-skill-issue global
 
 # Check status
-npx claude-code-arcane global --status
+npx not-a-skill-issue global --status
 
 # Remove
-npx claude-code-arcane global --remove
+npx not-a-skill-issue global --remove
 ```
 
 This copies scripts to `~/.claude/scripts/worktree-isolation/` and adds a `SessionStart` hook to `~/.claude/settings.json`.
@@ -489,44 +489,44 @@ This copies scripts to `~/.claude/scripts/worktree-isolation/` and adds a `Sessi
 
 ```bash
 # Unity dev only
-npx claude-code-arcane install unity-dev
+npx not-a-skill-issue install unity-dev
 
 # Unity with team and management
-npx claude-code-arcane install unity-dev+unity-design+agile+clickup
+npx not-a-skill-issue install unity-dev+unity-design+agile+clickup
 
 # Go microservice with infra
-npx claude-code-arcane install backend-go+infra+agile+jira
+npx not-a-skill-issue install backend-go+infra+agile+jira
 
 # Full-stack monorepo
-npx claude-code-arcane install backend-typescript+frontend-react-vite+testing+database
+npx not-a-skill-issue install backend-typescript+frontend-react-vite+testing+database
 
 # Mobile app with CI/CD
-npx claude-code-arcane install mobile-react-native+agile+clickup+testing
+npx not-a-skill-issue install mobile-react-native+agile+clickup+testing
 
 # Secure backend with docs
-npx claude-code-arcane install backend-typescript+security+docs+database
+npx not-a-skill-issue install backend-typescript+security+docs+database
 
 # AI/ML project with data pipelines
-npx claude-code-arcane install backend-go+ai+infra
+npx not-a-skill-issue install backend-go+ai+infra
 
 # SaaS with full marketing stack
-npx claude-code-arcane install backend-typescript+marketing+business+finance
+npx not-a-skill-issue install backend-typescript+marketing+business+finance
 
 # Regulated medical device
-npx claude-code-arcane install backend-typescript+regulatory+security+testing
+npx not-a-skill-issue install backend-typescript+regulatory+security+testing
 
 # Founder advisory setup
-npx claude-code-arcane install clevel+business+finance+marketing
+npx not-a-skill-issue install clevel+business+finance+marketing
 
 # With status bar
-npx claude-code-arcane install backend-typescript+agile+statusline
+npx not-a-skill-issue install backend-typescript+agile+statusline
 ```
 
 ---
 
 ## What Gets Installed
 
-When you run `npx claude-code-arcane install`, the following structure is created inside your project:
+When you run `npx not-a-skill-issue install`, the following structure is created inside your project:
 
 ```
 my-project/.claude/
@@ -593,7 +593,7 @@ Every installation creates `.claude/skill-issue-manifest.json`:
   "installed_skills": ["commit", "create-pr", "..."],
   "installed_rules": ["backend-code", "api-code", "..."],
   "installed_agents": ["engineering/backend-architect", "engineering/node-engineer"],
-  "source": "/path/to/arcane/package"
+  "source": "/path/to/not-a-skill-issue/package"
 }
 ```
 
@@ -608,10 +608,10 @@ Once installed, manage the installation from within a Claude Code session:
 | Skill | Description |
 |-------|-------------|
 | `/skill-issue-status` | Show installed profiles, skills, rules, and agents |
-| `/skill-issue-list` | List everything available in Arcane (profiles + skills) |
+| `/skill-issue-list` | List everything available in Not a Skill Issue (profiles + skills) |
 | `/skill-issue-add <skill\|+profile>` | Add skills or profiles without reinstalling |
 | `/skill-issue-remove <skill\|+profile>` | Remove skills, profiles and their agents/rules |
-| `/skill-issue-clean` | Uninstall Arcane from the project (asks confirmation) |
+| `/skill-issue-clean` | Uninstall Not a Skill Issue from the project (asks confirmation) |
 
 ```
 /skill-issue-add docker-setup              Add one skill
@@ -624,7 +624,7 @@ Once installed, manage the installation from within a Claude Code session:
 
 ## Recommended MCPs
 
-Several profiles ship skills that drive an external tool over MCP. **Arcane does not bundle any
+Several profiles ship skills that drive an external tool over MCP. **Not a Skill Issue does not bundle any
 MCP server** — install the ones your stack needs and Claude Code connects to them.
 
 ### Game engines
@@ -641,7 +641,7 @@ client does not start the server.
 For Unreal, Epic also publishes a companion plugin:
 [unreal-engine-skills-for-claude-code-plugin](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin).
 It ships the in-editor skills that operate and extend the MCP (`unreal-mcp`, `create-toolset`,
-`unreal-skill`), which Arcane deliberately does **not** duplicate — see `ATTRIBUTION.md`.
+`unreal-skill`), which Not a Skill Issue deliberately does **not** duplicate — see `ATTRIBUTION.md`.
 
 ### Other integrations
 
@@ -657,14 +657,14 @@ Building your own server? `/mcp-server-builder` scaffolds one.
 
 ### Recommended complements
 
-Arcane leaves out what these already do well. Install them once, at user level, next to any profile:
+Not a Skill Issue leaves out what these already do well. Install them once, at user level, next to any profile:
 
 | Complement | What it adds | Install |
 |------------|--------------|---------|
-| [Cloudflare `security-audit`](https://github.com/cloudflare/security-audit-skill) | Security audit for any codebase. Arcane's `/game-security-audit` only covers games (saves, cheats, netcode) | `npx skills add https://github.com/cloudflare/security-audit-skill --skill security-audit --global` |
+| [Cloudflare `security-audit`](https://github.com/cloudflare/security-audit-skill) | Security audit for any codebase. Not a Skill Issue's `/game-security-audit` only covers games (saves, cheats, netcode) | `npx skills add https://github.com/cloudflare/security-audit-skill --skill security-audit --global` |
 | [ponytail](https://github.com/DietrichGebert/ponytail) | Plugin that makes Claude write the least code that fully solves the task | `/plugin marketplace add DietrichGebert/ponytail`, then `/plugin install ponytail@ponytail` |
 
-Arcane used to ship its own `security-audit`, so a project installed before the rename would end up with two skills under that name. Run `npx claude-code-arcane update` there first: it moves the old one to `.claude/.skill-issue-trash/`.
+Not a Skill Issue used to ship its own `security-audit`, so a project installed before the rename would end up with two skills under that name. Run `npx not-a-skill-issue update` there first: it moves the old one to `.claude/.skill-issue-trash/`.
 
 ---
 
@@ -672,7 +672,7 @@ Arcane used to ship its own `security-audit`, so a project installed before the 
 
 ### "Profile not found" error
 
-Check available profiles with `npx claude-code-arcane list`. Profile names are exact: `unity-dev`, not `unity`.
+Check available profiles with `npx not-a-skill-issue list`. Profile names are exact: `unity-dev`, not `unity`.
 
 ### Skills show as "WARN: not found"
 
@@ -712,15 +712,15 @@ Yes. The `.claude/` directory is part of your project. It persists until you run
 
 ### Can I add a single skill without changing profiles?
 
-Yes. Use `npx claude-code-arcane add <skill-name>` to add individual skills. Use `npx claude-code-arcane remove <skill-name>` to remove them. Changes are tracked in the manifest.
+Yes. Use `npx not-a-skill-issue add <skill-name>` to add individual skills. Use `npx not-a-skill-issue remove <skill-name>` to remove them. Changes are tracked in the manifest.
 
-### How do I update Arcane?
+### How do I update Not a Skill Issue?
 
 ```bash
-npx claude-code-arcane update
+npx not-a-skill-issue update
 ```
 
-Since Arcane runs via `npx`, you always get the latest version. Use `npx claude-code-arcane update` to check if a newer version is available.
+Since Not a Skill Issue runs via `npx`, you always get the latest version. Use `npx not-a-skill-issue update` to check if a newer version is available.
 
 ### What's the difference between `+clickup` and `+jira`?
 

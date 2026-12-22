@@ -64,4 +64,4 @@ Verify the index is used (`EXPLAIN ANALYZE` must show Index Scan, not Seq Scan) 
 
 ---
 
-_Inspired by `postgres-semantic-search` from [laguagu/claude-code-nextjs-skills](https://github.com/laguagu/claude-code-nextjs-skills). Adapted to the Arcane format. Related: the `database-indexing` skill._
+_Inspired by `postgres-semantic-search` from [laguagu/claude-code-nextjs-skills](https://github.com/laguagu/claude-code-nextjs-skills). Adapted to the Not a Skill Issue format. Related: the `database-indexing` skill._

@@ -9,7 +9,7 @@ import { Installer } from "../installer.js";
 import { getPackageRoot } from "../utils.js";
 import {
   getWorktreeInfo,
-  findMainArcaneInstall,
+  findMainInstall,
 } from "../worktree.js";
 import { resolveContentSource, type SourcePreference } from "../content-source.js";
 import { registerInstallation } from "../registry.js";
@@ -19,7 +19,7 @@ import { readManifest, writeManifest } from "../manifest.js";
 import { CODEX_LIMITS, profileReport } from "../portability.js";
 import type { MergedProfile } from "../types.js";
 
-const PACKAGE_NAME = "claude-code-arcane";
+const PACKAGE_NAME = "not-a-skill-issue";
 
 interface InstallOpts {
   target?: string;
@@ -31,13 +31,13 @@ interface InstallOpts {
 }
 
 /**
- * Is `dir` a copy of Arcane's own source tree rather than a project to install into?
+ * Is `dir` a copy of skill-issue's own source tree rather than a project to install into?
  *
  * Matched on the package name, not on marker directories: `profiles/` and `skills/`
  * also exist in the content cache and can exist in a user's repo by coincidence,
  * while the name is exact.
  */
-export function isArcaneSourceTree(dir: string): boolean {
+export function isOwnSourceTree(dir: string): boolean {
   try {
     const pkg = JSON.parse(
       fs.readFileSync(path.join(dir, "package.json"), "utf-8"),
@@ -49,7 +49,7 @@ export function isArcaneSourceTree(dir: string): boolean {
 }
 
 /**
- * Stop an install that would land in Arcane's own source tree instead of a project.
+ * Stop an install that would land in skill-issue's own source tree instead of a project.
  *
  * A first-time user downloaded the source zip from the Releases page and ran the
  * install inside the extracted folder. `install` targets the current directory, so
@@ -69,10 +69,10 @@ async function refusesSelfInstall(
   profileExpr: string | undefined,
   opts: InstallOpts,
 ): Promise<boolean> {
-  if (!isArcaneSourceTree(target)) return false;
+  if (!isOwnSourceTree(target)) return false;
 
   console.log(
-    chalk.yellow("\n  This directory is Arcane's own source tree, not a project."),
+    chalk.yellow("\n  This directory is skill-issue's own source tree, not a project."),
   );
   console.log(chalk.dim(`  Target: ${target}`));
 
@@ -136,7 +136,7 @@ export async function installCommand(
         console.log();
       }
       console.log(
-        chalk.dim("  Usage: npx claude-code-arcane install backend-typescript+agile+testing\n"),
+        chalk.dim("  Usage: npx not-a-skill-issue install backend-typescript+agile+testing\n"),
       );
       return;
     }
@@ -161,7 +161,7 @@ export async function installCommand(
       main_worktree: wtInfo.mainWorktreePath,
     };
 
-    if (!shareFrom && findMainArcaneInstall(wtInfo.mainWorktreePath)) {
+    if (!shareFrom && findMainInstall(wtInfo.mainWorktreePath)) {
       shareFrom = wtInfo.mainWorktreePath;
       console.log(
         chalk.blue("  Sharing: hooks + docs from main worktree"),
@@ -179,7 +179,7 @@ export async function installCommand(
     profileNames.push("code-flow");
     profileExpr = `${profileExpr}+code-flow`;
     merged = mergeProfiles(profilesDir, profileNames);
-    console.log(chalk.blue("  Code project detected: adding +code-flow (`arcane remove +code-flow` takes it out)"));
+    console.log(chalk.blue("  Code project detected: adding +code-flow (`skill-issue remove +code-flow` takes it out)"));
   }
 
   console.log(`  Profiles loaded: ${merged.loaded.join(", ")}`);

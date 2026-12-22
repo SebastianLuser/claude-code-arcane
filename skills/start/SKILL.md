@@ -18,7 +18,7 @@ Scan in parallel: Unity (`ProjectSettings/ProjectVersion.txt`), Unreal (`*.uproj
 
 | Stage | Signals |
 |--------|---------|
-| **A) Greenfield** | Empty directory or only the Arcane base |
+| **A) Greenfield** | Empty directory or only the Not a Skill Issue base |
 | **B) Idea/concept** | Preliminary design docs, no implementation |
 | **C) Design** | GDDs, specs, architecture docs, little code |
 | **D) Development** | Existing code, active tickets, sprint in progress |
@@ -29,7 +29,7 @@ Scan in parallel: Unity (`ProjectSettings/ProjectVersion.txt`), Unreal (`*.uproj
 Where AskUserQuestion is not available, ask in the chat with the options as a numbered list and wait for the answer.
 
 Multi-tab AskUserQuestion:
-- **"Project" tab:** Start new / Work on existing / Explore Arcane / Ask about tools
+- **"Project" tab:** Start new / Work on existing / Explore Not a Skill Issue / Ask about tools
 - **"Type" tab:** Game / Web app / API-backend / Mobile app / Internal tool / Other
 - **"Role" tab:** Developer / Product manager / Designer / PM-Scrum Master / Mix
 

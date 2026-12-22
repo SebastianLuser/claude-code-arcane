@@ -14,7 +14,7 @@ The maintainer.
 
 ## Summary
 
-Arcane installs only into Claude Code: the installer writes `.claude/` paths by hand in a
+Not a Skill Issue installs only into Claude Code: the installer writes `.claude/` paths by hand in a
 dozen modules. The installer gains one descriptor per coding agent and the content tree stays
 single, so the same skills, rules, agents and hooks reach Codex CLI, Gemini CLI, Antigravity CLI
 and the DeepSeek harness without a fork per agent.
@@ -30,7 +30,7 @@ what a hook receives. Today a second agent would mean a second copy of 454 skill
 ### Constraints
 
 - A Claude Code install must not change: same files, same bytes, same manifest.
-- `arcane update` downloads content from `main` and applies it with the CLI already installed,
+- `skill-issue update` downloads content from `main` and applies it with the CLI already installed,
   so content on `main` must stay valid for an older CLI.
 - No destination CLI offers every piece. Status line and output style exist only in Claude Code.
 - Hooks fail open in every agent checked, so the guard is advisory outside Claude Code.
@@ -82,7 +82,7 @@ per piece arrive with the first agent that needs them: Codex CLI reads skills fr
 
 ### A plugin per agent
 
-- **Description**: package Arcane as a native plugin of each agent.
+- **Description**: package Not a Skill Issue as a native plugin of each agent.
 - **Pros**: native install and update.
 - **Cons**: a plugin is all or nothing per user; permissions and the guard live in user settings
   a plugin may not touch; two install paths drift apart.

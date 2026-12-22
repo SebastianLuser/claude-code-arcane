@@ -90,7 +90,7 @@ main() {
   [ -d "$PROGRESS_DIR" ] && ensure_ignored_dir "$PROGRESS_DIR"
   [ -d "$STATE_DIR" ] && echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] Session started" >> "$STATE_DIR/sessions.log" 2>/dev/null
 
-  echo "=== Claude Code Arcane — Session Context ==="
+  echo "=== Not a Skill Issue — Session Context ==="
   worktree_notice
 
   BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)

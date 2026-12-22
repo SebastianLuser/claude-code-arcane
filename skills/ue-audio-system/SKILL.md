@@ -520,7 +520,7 @@ Validate before considering the work done:
 
 ## Next Steps
 
-- `/audio-mix` — place the new sounds in the bus hierarchy (install the `audio` profile: `arcane add +audio`)
+- `/audio-mix` — place the new sounds in the bus hierarchy (install the `audio` profile: `skill-issue add +audio`)
 - `/audio-audit` — check voice count, memory and loudness (same profile)
 - `/quality-review` — architectural and quality review of the change
 - `/commit` — conventional commit once the change is verified

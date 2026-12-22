@@ -59,4 +59,4 @@ python .claude/skills/job-scrape/scripts/getonbrd_search.py detail "https://www.
 - Errors go to **stderr** as `{ "error": "...", "code": "..." }` with exit code `1`.
 - Low volume out of courtesy; the API is public but not meant for bulk scraping.
 - Endpoint reference: `getonbrd-urls.md`.
-- Parser tests: `tests/job_scrape/test_getonbrd_search.py` in the Arcane repo.
+- Parser tests: `tests/job_scrape/test_getonbrd_search.py` in the Not a Skill Issue repo.

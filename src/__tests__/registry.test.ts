@@ -21,21 +21,21 @@ function installTestingProfile(tmpDir: string): void {
 
 describe("registry", () => {
   let homeDir: string;
-  let originalArcaneHome: string | undefined;
+  let originalHome: string | undefined;
   const cleanup: string[] = [];
 
   beforeEach(() => {
-    originalArcaneHome = process.env.ARCANE_HOME;
-    homeDir = makeTmpDir("arcane-home-");
-    process.env.ARCANE_HOME = homeDir;
+    originalHome = process.env.SKILL_ISSUE_HOME;
+    homeDir = makeTmpDir("skill-issue-home-");
+    process.env.SKILL_ISSUE_HOME = homeDir;
     cleanup.push(homeDir);
   });
 
   afterEach(() => {
-    if (originalArcaneHome === undefined) {
-      delete process.env.ARCANE_HOME;
+    if (originalHome === undefined) {
+      delete process.env.SKILL_ISSUE_HOME;
     } else {
-      process.env.ARCANE_HOME = originalArcaneHome;
+      process.env.SKILL_ISSUE_HOME = originalHome;
     }
     for (const dir of cleanup) {
       if (fs.existsSync(dir)) {
@@ -49,7 +49,7 @@ describe("registry", () => {
     // Arrange
     const registryFile = path.join(homeDir, "installations.json");
     fs.writeFileSync(registryFile, '{"installations": [{"path": "C:/a"},');
-    const repo = makeTmpDir("arcane-repo-");
+    const repo = makeTmpDir("skill-issue-repo-");
     cleanup.push(repo);
     const { registerInstallation } = await import("../registry.js");
 
@@ -62,9 +62,9 @@ describe("registry", () => {
     expect(fs.readFileSync(path.join(homeDir, aside[0]), "utf-8")).toContain('"C:/a"');
   });
 
-  it("should write the registry under ARCANE_HOME when registering", async () => {
+  it("should write the registry under SKILL_ISSUE_HOME when registering", async () => {
     // Arrange
-    const repo = makeTmpDir("arcane-repo-");
+    const repo = makeTmpDir("skill-issue-repo-");
     cleanup.push(repo);
     const { registerInstallation, readRegistry } = await import("../registry.js");
 
@@ -77,11 +77,11 @@ describe("registry", () => {
     expect(entries.map((e) => e.path)).toContain(path.resolve(repo));
   });
 
-  it("should create the registry dir when ARCANE_HOME does not exist yet", async () => {
-    // Arrange — point ARCANE_HOME at a not-yet-created subdirectory.
-    const freshHome = path.join(homeDir, "nested", "arcane");
-    process.env.ARCANE_HOME = freshHome;
-    const repo = makeTmpDir("arcane-repo-");
+  it("should create the registry dir when SKILL_ISSUE_HOME does not exist yet", async () => {
+    // Arrange — point SKILL_ISSUE_HOME at a not-yet-created subdirectory.
+    const freshHome = path.join(homeDir, "nested", "skill-issue");
+    process.env.SKILL_ISSUE_HOME = freshHome;
+    const repo = makeTmpDir("skill-issue-repo-");
     cleanup.push(repo);
     const { registerInstallation, readRegistry } = await import("../registry.js");
 
@@ -95,7 +95,7 @@ describe("registry", () => {
 
   it("should not create duplicate entries for the same path", async () => {
     // Arrange
-    const repo = makeTmpDir("arcane-repo-");
+    const repo = makeTmpDir("skill-issue-repo-");
     cleanup.push(repo);
     const { registerInstallation, readRegistry } = await import("../registry.js");
 
@@ -110,8 +110,8 @@ describe("registry", () => {
 
   it("should drop paths without a manifest when pruning", async () => {
     // Arrange
-    const live = makeTmpDir("arcane-live-");
-    const dead = makeTmpDir("arcane-dead-");
+    const live = makeTmpDir("skill-issue-live-");
+    const dead = makeTmpDir("skill-issue-dead-");
     cleanup.push(live);
     installTestingProfile(live);
     const { registerInstallation, pruneRegistry } = await import("../registry.js");

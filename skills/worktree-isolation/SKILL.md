@@ -16,7 +16,7 @@ Manually apply or inspect worktree isolation for the current directory. Use this
 
 If you want the SessionStart hook to do this automatically on every session start, **and** you want the repo's compose files + `CLAUDE.md` parameterized so commands "just work" without needing to source `.env.worktree`, run the [`worktree-isolation-setup`](../worktree-isolation-setup/) skill once per repo first.
 
-The script is Node, not Python, because it also runs as a hook: Node is always there where Arcane is installed, and it needs no YAML library.
+The script is Node, not Python, because it also runs as a hook: Node is always there where Not a Skill Issue is installed, and it needs no YAML library.
 
 For an in-depth explanation of how isolation works (hook lifecycle, override generation, port allocation, compose chaining), see [README.md](README.md).
 
@@ -86,7 +86,7 @@ This skill does not auto-rewrite `CLAUDE.md` or scripts (zero-touch on project f
 
 ## Out of scope
 
-- Does not install the SessionStart hook. `npx claude-code-arcane global` does that, once per machine.
+- Does not install the SessionStart hook. `npx not-a-skill-issue global` does that, once per machine.
 - Does not modify the repo's compose files / `CLAUDE.md` / `.gitignore`. Use [`worktree-isolation-setup`](../worktree-isolation-setup/) for that.
 - Does not clean up orphan stacks from deleted worktrees. For now, `docker compose ls` and `docker compose -p <project-name> down -v` manually.
 - Does not handle non-docker dev servers (Next.js, uvicorn directly on host).

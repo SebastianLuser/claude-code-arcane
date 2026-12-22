@@ -3,7 +3,7 @@ import { skillDirs } from "./skill-roots.js";
 
 /**
  * A project skill with the same name as a Claude Code command replaces it:
- * Arcane's `code-review` and `help` hid the native `/code-review` (and its
+ * skill-issue's `code-review` and `help` hid the native `/code-review` (and its
  * `ultra` cloud review) and `/help` in every install. Claude Code's skills docs:
  * "A project `code-review` skill replaces `/code-review`, and the bundled alias
  * `/review` never runs your skill." So no shipped skill may take a native name.

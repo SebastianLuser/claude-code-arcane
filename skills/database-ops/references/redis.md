@@ -46,4 +46,4 @@ A falling hit ratio after a deploy usually means a changed key format or TTL. `c
 
 `INFO replication`: on the primary, `connected_slaves` and each replica's offset; on a replica, `master_link_status:up` and `master_last_io_seconds_ago`. Replication is asynchronous: a failover can lose the last writes, which matters for queues and locks.
 
-Destructive commands (`FLUSHALL`, `FLUSHDB`, `DEL` on patterns, `CONFIG SET maxmemory-policy`) need explicit approval; Arcane's guard asks before `FLUSHALL`.
+Destructive commands (`FLUSHALL`, `FLUSHDB`, `DEL` on patterns, `CONFIG SET maxmemory-policy`) need explicit approval; Not a Skill Issue's guard asks before `FLUSHALL`.

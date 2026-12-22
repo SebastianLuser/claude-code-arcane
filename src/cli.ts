@@ -19,9 +19,9 @@ import { envVar } from "./names.js";
 const program = new Command();
 
 program
-  .name("arcane")
+  .name("skill-issue")
   .description(
-    "Claude Code Arcane — Skills, agents, hooks and rules for Claude Code",
+    "skill-issue — Skills, agents, hooks and rules for Claude Code",
   )
   .version(getPackageVersion());
 
@@ -35,7 +35,7 @@ program
   .option("-f, --force", "Overwrite without backup prompt")
   .option(
     "-s, --share-from <dir>",
-    "Share hooks/docs from an existing Arcane installation (e.g., main worktree)",
+    "Share hooks/docs from an existing skill-issue installation (e.g., main worktree)",
   )
   .option("--source <source>", "Content source: auto, github, or bundled", "auto")
   .option("--agent <agent>", "Coding agent to install for: claude or codex", "claude")
@@ -83,14 +83,14 @@ program
 
 program
   .command("status")
-  .description("Show current Arcane installation status.")
+  .description("Show current skill-issue installation status.")
   .action(async () => {
     await statusCommand();
   });
 
 program
   .command("doctor")
-  .description("Check that this project's Arcane install works: hooks, settings, content, permissions, secrets.")
+  .description("Check that this project's skill-issue install works: hooks, settings, content, permissions, secrets.")
   .option("-t, --target <dir>", "Project directory", process.cwd())
   .action(async (opts) => {
     await doctorCommand(opts);
@@ -99,7 +99,7 @@ program
 program
   .command("update")
   .description(
-    "Update everything: the global npm package + all registered Arcane installations.",
+    "Update everything: the global npm package + all registered skill-issue installations.",
   )
   .option("-q, --quiet", "Quiet mode for hook usage")
   .option("-n, --dry-run", "Show what would change without applying")
@@ -117,7 +117,7 @@ program
 
 program
   .command("clean")
-  .description("Remove Arcane installation from current project.")
+  .description("Remove skill-issue installation from current project.")
   .option("-f, --force", "Skip confirmation")
   .action(async (opts) => {
     await cleanCommand(opts);
@@ -126,7 +126,7 @@ program
 program
   .command("worktree <branch>")
   .description(
-    "Create a git worktree with Arcane pre-installed.",
+    "Create a git worktree with skill-issue pre-installed.",
   )
   .option(
     "-p, --profile <profile>",

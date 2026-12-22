@@ -70,7 +70,7 @@ main() {
     context="$context The project is \`$uproject_filename\`."
   fi
   context="$context Prefer Unreal Engine conventions (C++/UObject patterns, Slate, UHT reflection) when suggesting code."
-  context="$context Arcane ships ue-* skills for this stack; run /ue-project-context first if docs/unreal/project-context.md does not exist yet."
+  context="$context Not a Skill Issue ships ue-* skills for this stack; run /ue-project-context first if docs/unreal/project-context.md does not exist yet."
   context="$context Unreal ships its own MCP server as engine plugins; run /install-mcp to enable and connect it."
 
   if [[ -f "$project_root/.mcp.json" ]]; then

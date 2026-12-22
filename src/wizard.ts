@@ -6,7 +6,7 @@ import type { StackDetection } from "./detect.js";
 import type { SkillEntry } from "./skills-catalog.js";
 
 /**
- * Interactive profile picker for `arcane install` with no arguments.
+ * Interactive profile picker for `skill-issue install` with no arguments.
  * Detected profiles come pre-selected so a power user confirms with a
  * single Enter; everyone else gets the full catalog grouped by category.
  * Returns the chosen profile names, or null if the user cancelled.
@@ -15,7 +15,7 @@ export async function runInstallWizard(
   profiles: ProfileDefinition[],
   detections: StackDetection[],
 ): Promise<string[] | null> {
-  p.intro(chalk.cyan("claude-code-arcane install"));
+  p.intro(chalk.cyan("not-a-skill-issue install"));
 
   const available = new Set(profiles.map((pr) => pr.name));
   const suggested = detections.filter((d) => available.has(d.profile));
@@ -62,7 +62,7 @@ export async function runInstallWizard(
   if (names.length === 0) {
     p.outro(
       chalk.dim(
-        "Nothing selected. Run again, or install directly: npx claude-code-arcane install backend-typescript+testing",
+        "Nothing selected. Run again, or install directly: npx not-a-skill-issue install backend-typescript+testing",
       ),
     );
     return null;
@@ -79,7 +79,7 @@ export async function runInstallWizard(
   }
 
   p.outro(
-    chalk.dim(`Next time, skip the menu: npx claude-code-arcane install ${expr}`),
+    chalk.dim(`Next time, skip the menu: npx not-a-skill-issue install ${expr}`),
   );
   return names;
 }
@@ -92,7 +92,7 @@ export interface AddWizardInput {
 }
 
 /**
- * Interactive picker for `arcane add` with no arguments — the install wizard's
+ * Interactive picker for `skill-issue add` with no arguments — the install wizard's
  * counterpart for an existing installation. Only shows what is not installed
  * yet, so anything selected here is guaranteed to be a real change.
  * Returns items in `add` syntax (`+profile` / `skill`), or null if cancelled.
@@ -107,7 +107,7 @@ export async function runAddWizard(
   );
   const addableSkills = input.skills.filter((s) => !installedSkills.has(s.name));
 
-  p.intro(chalk.cyan("claude-code-arcane add"));
+  p.intro(chalk.cyan("not-a-skill-issue add"));
 
   const current = input.installedProfiles.filter((n) => n !== "core");
   p.note(
@@ -135,7 +135,7 @@ export async function runAddWizard(
   if (items.length === 0) {
     p.outro(
       chalk.dim(
-        "Nothing selected. Run again, or add directly: npx claude-code-arcane add +testing docker-setup",
+        "Nothing selected. Run again, or add directly: npx not-a-skill-issue add +testing docker-setup",
       ),
     );
     return null;
@@ -149,7 +149,7 @@ export async function runAddWizard(
   }
 
   p.outro(
-    chalk.dim(`Next time, skip the menu: npx claude-code-arcane add ${expr}`),
+    chalk.dim(`Next time, skip the menu: npx not-a-skill-issue add ${expr}`),
   );
   return items;
 }

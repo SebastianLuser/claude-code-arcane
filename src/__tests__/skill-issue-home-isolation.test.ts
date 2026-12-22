@@ -5,11 +5,11 @@ import os from "node:os";
 import { fileURLToPath } from "node:url";
 
 /**
- * `~/.arcane` was rebuilt in four modules and only registry.ts read ARCANE_HOME, so the
+ * `~/.arcane` was rebuilt in four modules and only registry.ts read SKILL_ISSUE_HOME, so the
  * isolation vitest.config.ts sets up covered the registry and nothing else. cache.test.ts
  * kept writing fixtures into the developer's real cache, and one of them - a directory
  * holding nothing but `skills/`, stored under the name `v2` - became the newest entry
- * there. The next `arcane update` took it as the offline fallback, found no profiles in
+ * there. The next `skill-issue update` took it as the offline fallback, found no profiles in
  * it, and proposed removing 1038 skills, rules and agents across 13 real projects.
  *
  * Two independent failures had to line up, so both are pinned here: state escaping the
@@ -33,7 +33,7 @@ function sourceFiles(dir: string): string[] {
   return out;
 }
 
-describe("the arcane home has one definition", () => {
+describe("the skill-issue home has one definition", () => {
   it("should be resolved from homedir() in utils.ts and nowhere else", () => {
     // Arrange: the guard. A fifth copy is how the fourth one went unnoticed - each looked
     // reasonable on its own, and nothing made them agree.
@@ -51,33 +51,33 @@ describe("the arcane home has one definition", () => {
     }
 
     // Assert
-    expect(offenders, "use arcaneHome() from utils.ts instead").toEqual([]);
+    expect(offenders, "use skillIssueHome() from utils.ts instead").toEqual([]);
   });
 });
 
-describe("ARCANE_HOME keeps state out of the real home", () => {
+describe("SKILL_ISSUE_HOME keeps state out of the real home", () => {
   let home: string;
   let previousHome: string | undefined;
 
   beforeEach(() => {
-    previousHome = process.env.ARCANE_HOME;
-    home = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-isolation-"));
-    process.env.ARCANE_HOME = home;
+    previousHome = process.env.SKILL_ISSUE_HOME;
+    home = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-isolation-"));
+    process.env.SKILL_ISSUE_HOME = home;
     vi.resetModules();
   });
 
   afterEach(() => {
-    if (previousHome === undefined) delete process.env.ARCANE_HOME;
-    else process.env.ARCANE_HOME = previousHome;
+    if (previousHome === undefined) delete process.env.SKILL_ISSUE_HOME;
+    else process.env.SKILL_ISSUE_HOME = previousHome;
     if (fs.existsSync(home)) {
       fs.rmSync(home, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
     }
     vi.resetModules();
   });
 
-  it("should store cached content under ARCANE_HOME and leave the real cache alone", async () => {
+  it("should store cached content under SKILL_ISSUE_HOME and leave the real cache alone", async () => {
     // Arrange
-    const content = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-content-"));
+    const content = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-content-"));
     fs.mkdirSync(path.join(content, "skills"), { recursive: true });
     fs.mkdirSync(path.join(content, "profiles"), { recursive: true });
     const realEntry = path.join(os.homedir(), ".arcane", "cache", "isolation-probe");
@@ -90,7 +90,7 @@ describe("ARCANE_HOME keeps state out of the real home", () => {
       // Assert: check where the write is headed *before* making it. Test files share a
       // process, so an env restore racing this one would otherwise have this very test
       // write the pollution it exists to catch.
-      expect(target.startsWith(home), `cache path escaped ARCANE_HOME: ${target}`).toBe(true);
+      expect(target.startsWith(home), `cache path escaped SKILL_ISSUE_HOME: ${target}`).toBe(true);
       expect(storeInCache("isolation-probe", content)).toBe(target);
       expect(fs.existsSync(realEntry)).toBe(false);
     } finally {
@@ -98,13 +98,13 @@ describe("ARCANE_HOME keeps state out of the real home", () => {
     }
   });
 
-  it("should keep the update-check stamp under ARCANE_HOME", async () => {
+  it("should keep the update-check stamp under SKILL_ISSUE_HOME", async () => {
     // Arrange: read the module's own idea of where it writes rather than triggering a
     // network check, so the assertion stays about the path and nothing else.
-    const { arcaneHome } = await import("../utils.js");
+    const { skillIssueHome } = await import("../utils.js");
 
     // Act
-    const resolved = arcaneHome();
+    const resolved = skillIssueHome();
 
     // Assert
     expect(resolved).toBe(home);
@@ -127,19 +127,19 @@ describe("a cache entry has to be usable to count", () => {
   }
 
   beforeEach(() => {
-    previousHome = process.env.ARCANE_HOME;
-    previousSource = process.env.ARCANE_SOURCE;
-    home = fs.mkdtempSync(path.join(os.tmpdir(), "arcane-cachepick-"));
-    process.env.ARCANE_HOME = home;
+    previousHome = process.env.SKILL_ISSUE_HOME;
+    previousSource = process.env.SKILL_ISSUE_SOURCE;
+    home = fs.mkdtempSync(path.join(os.tmpdir(), "skill-issue-cachepick-"));
+    process.env.SKILL_ISSUE_HOME = home;
     vi.resetModules();
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
-    if (previousHome === undefined) delete process.env.ARCANE_HOME;
-    else process.env.ARCANE_HOME = previousHome;
-    if (previousSource === undefined) delete process.env.ARCANE_SOURCE;
-    else process.env.ARCANE_SOURCE = previousSource;
+    if (previousHome === undefined) delete process.env.SKILL_ISSUE_HOME;
+    else process.env.SKILL_ISSUE_HOME = previousHome;
+    if (previousSource === undefined) delete process.env.SKILL_ISSUE_SOURCE;
+    else process.env.SKILL_ISSUE_SOURCE = previousSource;
     if (fs.existsSync(home)) {
       fs.rmSync(home, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
     }
@@ -162,7 +162,7 @@ describe("a cache entry has to be usable to count", () => {
     // alone picks it - and every profile lookup against it then fails silently.
     writeEntry("real-content", ["skills", "profiles", "agents"], "2026-09-07T13:11:19.000Z");
     writeEntry("junk-fixture", ["skills"], "2026-09-07T13:34:20.000Z");
-    delete process.env.ARCANE_SOURCE;
+    delete process.env.SKILL_ISSUE_SOURCE;
     vi.stubGlobal(
       "fetch",
       vi.fn(async () => new Response("rate limit exceeded", { status: 403 })),

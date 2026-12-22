@@ -26,13 +26,13 @@ For an in-depth explanation of how isolation works (hook lifecycle, override gen
 The hook is per machine, so check first:
 
 ```bash
-npx claude-code-arcane global --status
+npx not-a-skill-issue global --status
 ```
 
 If the SessionStart hook is not active, install it. It is idempotent — safe to re-run:
 
 ```bash
-npx claude-code-arcane global
+npx not-a-skill-issue global
 ```
 
 What it does:
