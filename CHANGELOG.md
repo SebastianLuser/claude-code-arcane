@@ -1,3 +1,10 @@
+## [5.0.1](https://github.com/SebastianLuser/not-a-skill-issue/compare/v5.0.0...v5.0.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* point the CLI, hooks and docs at the renamed repository ([32ccce8](https://github.com/SebastianLuser/not-a-skill-issue/commit/32ccce8b2718f4f175e54853845a801a9b8e31e5))
+
 # [5.0.0](https://github.com/SebastianLuser/claude-code-arcane/compare/v4.0.0...v5.0.0) (2026-12-22)
 
 
