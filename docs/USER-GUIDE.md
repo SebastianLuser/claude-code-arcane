@@ -52,7 +52,7 @@ npm install -g not-a-skill-issue
 skill-issue install backend-typescript+agile      # same as the npx line above
 ```
 
-Do not install from a downloaded copy of this repo: `install` targets the current directory, so running it inside a `claude-code-arcane-*` folder from the Releases page deploys the profile into that folder instead of your project.
+Do not install from a downloaded copy of this repo: `install` targets the current directory, so running it inside a `not-a-skill-issue-*` folder from the Releases page deploys the profile into that folder instead of your project.
 
 ## Quick Start
 
@@ -73,7 +73,7 @@ Your project now has skills, agents, hooks, rules, and permissions tailored for 
 
 ## Codex CLI
 
-![Where each part goes in Claude Code and in Codex CLI](https://raw.githubusercontent.com/SebastianLuser/claude-code-arcane/main/.github/assets/codex-layout.svg)
+![Where each part goes in Claude Code and in Codex CLI](https://raw.githubusercontent.com/SebastianLuser/not-a-skill-issue/main/.github/assets/codex-layout.svg)
 
 Since 4.0.0 the same profiles install for [Codex CLI](https://github.com/openai/codex). Add `--agent codex` to `install`:
 

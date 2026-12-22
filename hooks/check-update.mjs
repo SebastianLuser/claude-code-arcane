@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const CHECK_INTERVAL_MS = 4 * 3600 * 1000;
-const GITHUB_API = "https://api.github.com/repos/SebastianLuser/Claude-Code-Arcane/commits/main";
+const GITHUB_API = "https://api.github.com/repos/SebastianLuser/not-a-skill-issue/commits/main";
 const MANIFESTS = ["skill-issue-manifest.json", "arcane-manifest.json"].map((name) => path.join(".claude", name));
 
 const readJson = (file) => {

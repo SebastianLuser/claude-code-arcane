@@ -12,7 +12,7 @@ function checkFile(): string {
 const CHECK_INTERVAL_MS = 4 * 60 * 60 * 1000; // 4 hours
 
 const GITHUB_OWNER = "SebastianLuser";
-const GITHUB_REPO = "Claude-Code-Arcane";
+const GITHUB_REPO = "not-a-skill-issue";
 const GITHUB_BRANCH = "main";
 const PACKAGE_NAME = "not-a-skill-issue";
 

@@ -1,6 +1,6 @@
 # Not a Skill Issue
 
-![Not a Skill Issue: 454 skills, 115 agents, 13 hooks and 39 rules for Claude Code and Codex CLI](https://raw.githubusercontent.com/SebastianLuser/claude-code-arcane/main/.github/assets/banner.svg)
+![Not a Skill Issue: 454 skills, 115 agents, 13 hooks and 39 rules for Claude Code and Codex CLI](https://raw.githubusercontent.com/SebastianLuser/not-a-skill-issue/main/.github/assets/banner.svg)
 
 [![npm](https://img.shields.io/npm/v/not-a-skill-issue)](https://www.npmjs.com/package/not-a-skill-issue) [![license](https://img.shields.io/npm/l/not-a-skill-issue)](LICENSE)
 
@@ -19,11 +19,11 @@ npx not-a-skill-issue install backend-typescript+agile --agent codex   # Codex C
 
 Not sure what to pick? `npx not-a-skill-issue install` with no arguments detects your stack and opens a picker.
 
-> **Do not install from a downloaded copy of this repo.** `install` targets the current directory, so running it inside a `claude-code-arcane-*` folder deploys the profile into that folder instead of your project.
+> **Do not install from a downloaded copy of this repo.** `install` targets the current directory, so running it inside a `not-a-skill-issue-*` folder deploys the profile into that folder instead of your project.
 
 ## How it works
 
-![How it works: pick profiles, merge them with core and deduplicate, install for Claude Code or Codex CLI](https://raw.githubusercontent.com/SebastianLuser/claude-code-arcane/main/.github/assets/how-it-works.svg)
+![How it works: pick profiles, merge them with core and deduplicate, install for Claude Code or Codex CLI](https://raw.githubusercontent.com/SebastianLuser/not-a-skill-issue/main/.github/assets/how-it-works.svg)
 
 - **Profiles** are YAML files that list skills, rules, agents, hooks and permissions. Combine any of them with `+`; there is no base profile.
 - **Core** is always loaded first: 19 skills (commit, create-pr, quality-review, what-next…), 7 hooks, 4 rules and security permissions.
@@ -34,7 +34,7 @@ The whole harness (layers, hooks by event, who makes and who checks) is mapped i
 
 ## Supported agents
 
-![Where each part goes in Claude Code and in Codex CLI](https://raw.githubusercontent.com/SebastianLuser/claude-code-arcane/main/.github/assets/codex-layout.svg)
+![Where each part goes in Claude Code and in Codex CLI](https://raw.githubusercontent.com/SebastianLuser/not-a-skill-issue/main/.github/assets/codex-layout.svg)
 
 | Agent | Install | What you get |
 |---|---|---|

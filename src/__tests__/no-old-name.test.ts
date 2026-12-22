@@ -17,14 +17,13 @@ const BRIDGE_FILES = new Set([
   "skills-selftest/agents/specialists/world-builder.md",
 ]);
 
-/** Tokens that stay: names an earlier install wrote, data contracts, and the repository's own name. */
+/** Tokens that stay: names an earlier install wrote and data contracts. */
 const KEPT_TOKENS: readonly RegExp[] = [
   /arcane_version/i,
   /arcane:(start|end)/,
   /arcane-(manifest|hooks?|trash|migration-backup)/,
   /^~?\/?\.arcane(\/.*)?$/,
   /^ARCANE_(HOME|SOURCE|FORMAT_WAIT_MS)$/,
-  /claude-code-arcane/i,
   /^presentations\/(build_)?arcane/,
   /^\.?\/?arcane-hook\.mjs$/,
 ];
@@ -38,6 +37,13 @@ const BARE_ARCANE_FILES = new Set([
   "src/__tests__/install-command-name.test.ts",
   "src/__tests__/update-docs.test.ts",
   "maintainers/RELEASE-SETUP.md",
+  "maintainers/bridge/claude-code-arcane/package.json",
+]);
+
+/** Where the old package name belongs: the bridge that is its last release, and how to publish it. */
+const OLD_PACKAGE_FILES = new Set([
+  "maintainers/RELEASE-SETUP.md",
+  "maintainers/bridge/claude-code-arcane/bin.js",
   "maintainers/bridge/claude-code-arcane/package.json",
 ]);
 
@@ -55,6 +61,7 @@ describe("the old name", () => {
       lines.forEach((line, i) => {
         for (const token of line.match(/[\w./~:-]*arcane[\w./:-]*/gi) ?? []) {
           if (KEPT_TOKENS.some((re) => re.test(token))) continue;
+          if (/claude-code-arcane/i.test(token) && OLD_PACKAGE_FILES.has(file)) continue;
           if (/^arcane$/i.test(token) && BARE_ARCANE_FILES.has(file)) continue;
           offenders.push(`${file}:${i + 1}: ${token}`);
         }
