@@ -4,7 +4,7 @@
   "description": "Moved to not-a-skill-issue. This package runs it.",
   "type": "module",
   "bin": {
-    "arcane": "./bin.js"
+    "arcane": "bin.js"
   },
   "files": [
     "bin.js"
