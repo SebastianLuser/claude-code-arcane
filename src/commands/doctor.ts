@@ -7,8 +7,8 @@ import { cliInvocation } from "../self-update.js";
 import { looksLikeCode } from "../detect.js";
 import { HOOK_LIST_FILE } from "../hook-commands.js";
 import { LEGACY_NAMES, NAMES } from "../names.js";
-import { CLAUDE, CODEX, configDir, regexLiteral } from "../targets/index.js";
-import { blockAt, CODEX_HOME, RULES_BLOCK } from "../targets/codex.js";
+import { CLAUDE, configDir, regexLiteral } from "../targets/index.js";
+import { renderedInstalls, type RenderedTarget } from "../targets/rendered.js";
 import type { SkillIssueManifest } from "../types.js";
 
 export type Verdict = "ok" | "warn" | "fail";
@@ -330,25 +330,25 @@ function checkWorkflow(target: string, manifest: SkillIssueManifest, cli: string
       };
 }
 
-/** A Codex install: its manifest, and the skills, agents and rules block it lists on disk. */
-function checkCodex(target: string, manifest: SkillIssueManifest, cli: string): DoctorCheck[] {
+/** A rendered install: its manifest, and the skills, agents and rules block it lists on disk. */
+function checkRendered(agent: RenderedTarget, target: string, manifest: SkillIssueManifest, cli: string): DoctorCheck[] {
   const hashes = manifest.content_hashes;
   const missing = [
     ...(manifest.installed_skills ?? [])
-      .filter((s) => !fs.existsSync(path.join(target, CODEX_HOME.skills, "skills", s, "SKILL.md")))
+      .filter((s) => !fs.existsSync(path.join(target, agent.homes.skills, "skills", s, "SKILL.md")))
       .map((s) => `skill ${s}`),
     ...Object.keys(hashes?.agents ?? {})
-      .filter((d) => !fs.existsSync(path.join(target, CODEX_HOME.agents, "agents", d)))
+      .filter((d) => !fs.existsSync(path.join(target, agent.homes.agents, "agents", d)))
       .map((d) => `agents ${d}`),
-    ...(hashes?.rules?.[RULES_BLOCK] && blockAt(target) === null ? [`the rules block in ${RULES_BLOCK}`] : []),
+    ...(hashes?.rules?.[agent.rulesItem] && !agent.hasRules(target) ? [`the rules block in ${agent.rulesItem}`] : []),
   ];
   const shown = missing.slice(0, 5).join(", ") + (missing.length > 5 ? ` and ${missing.length - 5} more` : "");
   return [
-    { name: "codex installation", verdict: "ok", detail: `skill-issue ${manifest.arcane_version}, ${manifest.profiles.join(" + ")}` },
+    { name: `${agent.id} installation`, verdict: "ok", detail: `skill-issue ${manifest.arcane_version}, ${manifest.profiles.join(" + ")}` },
     missing.length === 0
-      ? { name: "codex content", verdict: "ok", detail: "every skill, agent and rules block in the manifest is on disk" }
+      ? { name: `${agent.id} content`, verdict: "ok", detail: "every skill, agent and rules block in the manifest is on disk" }
       : {
-          name: "codex content",
+          name: `${agent.id} content`,
           verdict: "fail",
           detail: `missing from disk: ${shown}`,
           fix: `Run \`${cli} update --here --force\` to restore them.`,
@@ -361,8 +361,9 @@ export function diagnose(target: string, probes: Probes = defaultProbes): Doctor
   const claudeDir = configDir(target);
   const cli = cliInvocation();
   const manifest = readManifest(target);
-  const codex = readManifest(target, CODEX);
-  if (!manifest && codex) return [...checkCodex(target, codex, cli), checkWorkflow(target, codex, cli)];
+  const rendered = renderedInstalls(target);
+  const renderedChecks = rendered.flatMap((r) => checkRendered(r.agent, target, r.manifest, cli));
+  if (!manifest && rendered.length > 0) return [...renderedChecks, checkWorkflow(target, rendered[0].manifest, cli)];
   if (!manifest) {
     return [
       {
@@ -390,7 +391,7 @@ export function diagnose(target: string, probes: Probes = defaultProbes): Doctor
   checks.push(checkWorkflow(target, manifest, cli));
   if (settings) checks.push(checkPermissions(claudeDir, settings, cli));
   checks.push(checkSecrets(target, claudeDir));
-  if (codex) checks.push(...checkCodex(target, codex, cli));
+  checks.push(...renderedChecks);
   return checks;
 }
 

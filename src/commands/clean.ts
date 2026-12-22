@@ -2,8 +2,8 @@ import fs from "node:fs";
 import chalk from "chalk";
 import { clean } from "../installer.js";
 import { manifestPath, readManifest } from "../manifest.js";
-import { CLAUDE, CODEX } from "../targets/index.js";
-import { cleanCodex, RULES_BLOCK } from "../targets/codex.js";
+import { CLAUDE } from "../targets/index.js";
+import { renderedInstalls } from "../targets/rendered.js";
 import { TRASH_DIR } from "../utils.js";
 import { NAMES } from "../names.js";
 
@@ -14,9 +14,9 @@ interface CleanOpts {
 export async function cleanCommand(opts: CleanOpts): Promise<void> {
   const target = process.cwd();
   const manifest = readManifest(target);
-  const codex = readManifest(target, CODEX);
+  const rendered = renderedInstalls(target);
 
-  if (!manifest && !codex) {
+  if (!manifest && rendered.length === 0) {
     console.log(chalk.yellow("No skill-issue installation found."));
     return;
   }
@@ -32,9 +32,9 @@ export async function cleanCommand(opts: CleanOpts): Promise<void> {
     console.log("  - settings.json");
     console.log(`  - ${NAMES.manifest}`);
   }
-  if (codex) {
-    console.log(`  - Codex: ${codex.total_skills} skills in .agents/skills/, the skill-issue block of ${RULES_BLOCK}, agents, docs and hooks in ${CODEX.configDir}/`);
-    console.log(`  - Codex: the guard in ${CODEX.configDir}/hooks.json and ${CODEX.configDir}/${NAMES.manifest}`);
+  for (const { agent, manifest: installed } of rendered) {
+    console.log(`  - ${agent.label}: ${installed.total_skills} skills in ${agent.skillsDir}/, the skill-issue block of ${agent.rulesItem}, agents, docs and hooks in ${agent.configDir}/`);
+    console.log(`  - ${agent.label}: the guard in ${agent.hooksFile} and ${agent.configDir}/${NAMES.manifest}`);
   }
 
   if (!opts.force) {
@@ -44,12 +44,12 @@ export async function cleanCommand(opts: CleanOpts): Promise<void> {
     return;
   }
 
-  if (codex) {
-    const unwired = cleanCodex(target, codex.content_hashes ?? {});
-    fs.rmSync(manifestPath(target, CODEX), { force: true });
-    console.log(`\n  [ok] Removed skill-issue for Codex; the files are in ${CODEX.configDir}/${TRASH_DIR}/`);
+  for (const { agent, manifest: installed } of rendered) {
+    const unwired = agent.clean(target, installed.content_hashes ?? {});
+    fs.rmSync(manifestPath(target, agent), { force: true });
+    console.log(`\n  [ok] Removed skill-issue for ${agent.label}; the files are in ${agent.configDir}/${TRASH_DIR}/`);
     if (!unwired) {
-      console.log(chalk.yellow(`  [warn] ${CODEX.configDir}/hooks.json does not parse: take skill-issue's guard out of it by hand`));
+      console.log(chalk.yellow(`  [warn] ${agent.hooksFile} does not parse: take skill-issue's guard out of it by hand`));
     }
   }
   if (manifest) clean(target);

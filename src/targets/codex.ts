@@ -6,12 +6,15 @@ import { CODEX } from "./index.js";
 import { copyDirSync, moveToTrash, trashPath } from "../utils.js";
 import { HOOK_LIST_FILE, writeHookList } from "../hook-commands.js";
 import { LEGACY_NAMES, NAMES } from "../names.js";
+import type { RenderedTarget } from "./rendered.js";
 import {
   agentFiles,
   CLAUDE_FOLDER,
   CLAUDE_INSTRUCTIONS,
+  CODEX_LIMITS,
   frontmatter,
   markdownBody,
+  profileReport,
   readSkill,
   ruleFiles,
   ruleFindings,
@@ -408,3 +411,52 @@ export function installStaged(stage: string, target: string, previous: Partial<C
   }
   return staged;
 }
+
+function installNotes(root: string, merged: MergedProfile, profileNames: string[]): Array<{ warn: boolean; text: string }> {
+  const notes: Array<{ warn: boolean; text: string }> = [];
+  const { catalogChars } = profileReport(root, profileNames);
+  if (catalogChars > CODEX_LIMITS.catalogChars) {
+    notes.push({
+      warn: true,
+      text:
+        `Skill catalog: ${catalogChars} of ${CODEX_LIMITS.catalogChars} characters. ` +
+        "Past that Codex cuts descriptions, then leaves skills out of the list it shows the model.",
+    });
+  }
+  const blockBytes = Buffer.byteLength(rulesBlock(root, merged) ?? "", "utf-8");
+  if (blockBytes > CODEX_LIMITS.instructionsBytes) {
+    notes.push({
+      warn: true,
+      text:
+        `Rules: ${blockBytes} of ${CODEX_LIMITS.instructionsBytes} bytes. ` +
+        `Codex reads ${CODEX.instructionsFile} files up to that budget and drops the rest.`,
+    });
+  }
+  const scoped = pathScopedRules(root, merged);
+  if (scoped.length > 0) {
+    notes.push({ warn: false, text: `Left out, scoped with paths: (Codex has no equivalent): ${scoped.join(", ")}.` });
+  }
+  notes.push({ warn: false, text: "Not written for Codex yet: session hooks (session watch, compaction, session log), permissions, status line, output style." });
+  return notes;
+}
+
+export const codexTarget: RenderedTarget = {
+  ...CODEX,
+  label: "Codex",
+  homes: CODEX_HOME,
+  skillsDir: `${CODEX_HOME.skills}/skills`,
+  rulesItem: RULES_BLOCK,
+  hooksFile: `${CODEX.configDir}/hooks.json`,
+  installSummary: `skills in ${CODEX_HOME.skills}/skills/, rules in ${CODEX.instructionsFile}, agents and docs in ${CODEX.configDir}/`,
+  guardNote: "Codex runs it once you trust it in /hooks; it can block, not ask",
+  installNotes,
+  stage: stageCodex,
+  hashes: codexHashes,
+  hasRules: (base) => blockAt(base) !== null,
+  install: installStaged,
+  shrink: shrinkCodex,
+  place: placeCodex,
+  trash: trashCodex,
+  clean: cleanCodex,
+  wireHooks: wireCodexHooks,
+};
