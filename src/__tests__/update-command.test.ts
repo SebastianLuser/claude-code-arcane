@@ -89,7 +89,7 @@ describe("updateTarget", () => {
     tmpDir = makeTmpDir();
     installTestingProfile(tmpDir);
 
-    const manifestPath = path.join(tmpDir, ".claude", "arcane-manifest.json");
+    const manifestPath = path.join(tmpDir, ".claude", "skill-issue-manifest.json");
     const manifest: ArcaneManifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
     manifest.source_version = "0.0.1";
     manifest.arcane_version = "0.0.1";
@@ -111,7 +111,7 @@ describe("updateTarget", () => {
   // nothing to it. These two pin the write and its dry-run guard.
   describe("no-changes path", () => {
     function stampOldVersion(dir: string): void {
-      const manifestPath = path.join(dir, ".claude", "arcane-manifest.json");
+      const manifestPath = path.join(dir, ".claude", "skill-issue-manifest.json");
       const manifest: ArcaneManifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
       manifest.source_version = "0.0.1";
       manifest.arcane_version = "0.0.1";
@@ -119,7 +119,7 @@ describe("updateTarget", () => {
     }
 
     function readVersion(dir: string): string | undefined {
-      const manifestPath = path.join(dir, ".claude", "arcane-manifest.json");
+      const manifestPath = path.join(dir, ".claude", "skill-issue-manifest.json");
       const manifest: ArcaneManifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
       return manifest.source_version;
     }
@@ -212,7 +212,7 @@ describe("updateTarget", () => {
     tmpDir = makeTmpDir();
     installTestingProfile(tmpDir);
 
-    const manifestPath = path.join(tmpDir, ".claude", "arcane-manifest.json");
+    const manifestPath = path.join(tmpDir, ".claude", "skill-issue-manifest.json");
     const manifest: ArcaneManifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
     manifest.source_version = "0.0.1";
     manifest.arcane_version = "0.0.1";
@@ -242,7 +242,7 @@ describe("updateTarget", () => {
     installTestingProfile(tmpDir);
 
     // Act
-    const manifestPath = path.join(tmpDir, ".claude", "arcane-manifest.json");
+    const manifestPath = path.join(tmpDir, ".claude", "skill-issue-manifest.json");
     const manifest: ArcaneManifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
 
     // Assert
@@ -347,7 +347,7 @@ describe("settings env PYTHONUTF8", () => {
     installTestingProfile(tmpDir);
     editSettings(tmpDir, (s) => { delete s.env; });
     // A different recorded version takes the full path, where no hashed file changes.
-    const manifestFile = path.join(tmpDir, ".claude", "arcane-manifest.json");
+    const manifestFile = path.join(tmpDir, ".claude", "skill-issue-manifest.json");
     const manifest = JSON.parse(fs.readFileSync(manifestFile, "utf-8"));
     manifest.source_version = "0000000000aa";
     fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, 2));
@@ -383,7 +383,7 @@ describe("updateTarget manifest profiles", () => {
   it("drops duplicated profiles, even when the content is already current", async () => {
     tmpDir = makeTmpDir();
     installTestingProfile(tmpDir);
-    const file = path.join(tmpDir, ".claude", "arcane-manifest.json");
+    const file = path.join(tmpDir, ".claude", "skill-issue-manifest.json");
     const manifest = JSON.parse(fs.readFileSync(file, "utf-8"));
     manifest.profiles = ["core", "testing", "core"];
     manifest.profile_command = "testing+testing";

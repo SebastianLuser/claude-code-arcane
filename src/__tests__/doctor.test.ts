@@ -75,7 +75,7 @@ describe("diagnose", () => {
 
   it("warns when the hook list is missing, since then only the guard runs", () => {
     const target = install();
-    fs.rmSync(path.join(target, ".claude", "arcane-hooks.json"));
+    fs.rmSync(path.join(target, ".claude", "skill-issue-hooks.json"));
     expect(byName(diagnose(target, healthy), "hook list").verdict).toBe("warn");
   });
 

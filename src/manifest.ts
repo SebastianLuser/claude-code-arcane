@@ -3,11 +3,17 @@ import type { ArcaneManifest, MergedProfile } from "./types.js";
 import { ensureDir, fileExists, readJsonSync, writeJsonSync, getPackageVersion } from "./utils.js";
 import type { ContentHashes } from "./content-hash.js";
 import { CLAUDE, configDir, type AgentTarget } from "./targets/index.js";
-
-const MANIFEST_FILE = "arcane-manifest.json";
+import { dropLegacy, existingName, LEGACY_NAMES, NAMES } from "./names.js";
 
 export function manifestPath(target: string, agent: AgentTarget = CLAUDE): string {
-  return path.join(configDir(target, agent), MANIFEST_FILE);
+  return existingName(configDir(target, agent), NAMES.manifest, LEGACY_NAMES.manifest);
+}
+
+export function writeManifestFile(target: string, manifest: ArcaneManifest, agent: AgentTarget = CLAUDE): void {
+  const dir = configDir(target, agent);
+  ensureDir(dir);
+  writeJsonSync(path.join(dir, NAMES.manifest), manifest);
+  dropLegacy(dir, LEGACY_NAMES.manifest);
 }
 
 export function readManifest(target: string, agent: AgentTarget = CLAUDE): ArcaneManifest | null {
@@ -79,8 +85,7 @@ export function writeManifest(
   if (opts.agent && opts.agent !== CLAUDE) {
     manifest.agent = opts.agent.id;
   }
-  ensureDir(configDir(target, opts.agent));
-  writeJsonSync(manifestPath(target, opts.agent), manifest);
+  writeManifestFile(target, manifest, opts.agent);
 }
 
 export function updateManifestFields(
@@ -91,5 +96,5 @@ export function updateManifestFields(
   const manifest = readManifest(target, agent);
   if (!manifest) return;
   Object.assign(manifest, updates);
-  writeJsonSync(manifestPath(target, agent), manifest);
+  writeManifestFile(target, manifest, agent);
 }

@@ -72,7 +72,7 @@ describe("statusCommand", () => {
       main_worktree: "/main/repo",
       shared_dirs: ["hooks", "docs"],
     };
-    const mp = path.join(tmpDir, ".claude", "arcane-manifest.json");
+    const mp = path.join(tmpDir, ".claude", "skill-issue-manifest.json");
     fs.writeFileSync(mp, JSON.stringify(manifest, null, 2));
 
     const { statusCommand } = await import("../commands/status.js");
@@ -199,7 +199,7 @@ describe("installCommand", () => {
 
     expect(fs.existsSync(path.join(tmpDir, ".claude"))).toBe(true);
     expect(fs.existsSync(path.join(tmpDir, ".claude", "skills"))).toBe(true);
-    expect(fs.existsSync(path.join(tmpDir, ".claude", "arcane-manifest.json"))).toBe(true);
+    expect(fs.existsSync(path.join(tmpDir, ".claude", "skill-issue-manifest.json"))).toBe(true);
 
     const manifest = readManifest(tmpDir);
     expect(manifest).not.toBeNull();
@@ -210,7 +210,7 @@ describe("installCommand", () => {
     const { installCommand } = await import("../commands/install.js");
     await installCommand("testing", { target: tmpDir, dryRun: true });
 
-    expect(fs.existsSync(path.join(tmpDir, ".claude", "arcane-manifest.json"))).toBe(false);
+    expect(fs.existsSync(path.join(tmpDir, ".claude", "skill-issue-manifest.json"))).toBe(false);
   });
 
   it("stamps the content source's version, not the CLI's", async () => {
@@ -378,7 +378,7 @@ describe("removeCommand", () => {
     await removeCommand([removable]);
 
     expect(fs.existsSync(path.join(tmpDir, ".claude", "skills", removable))).toBe(false);
-    expect(fs.existsSync(path.join(tmpDir, ".claude", ".arcane-trash", "skills", removable, "SKILL.md"))).toBe(true);
+    expect(fs.existsSync(path.join(tmpDir, ".claude", ".skill-issue-trash", "skills", removable, "SKILL.md"))).toBe(true);
     const updated = readManifest(tmpDir)!;
     expect(updated.installed_skills).not.toContain(removable);
   });
@@ -497,7 +497,7 @@ describe("updateCommand", () => {
     const outsider = makeTmpDir();
     try {
       installProfile(outsider);
-      const manifestPath = path.join(outsider, ".claude", "arcane-manifest.json");
+      const manifestPath = path.join(outsider, ".claude", "skill-issue-manifest.json");
       const before = fs.readFileSync(manifestPath, "utf-8");
 
       const { updateCommand } = await import("../commands/update.js");
@@ -593,7 +593,7 @@ describe("installCommand refuses to install into Arcane's own source tree", () =
     await installCommand("testing", { target: tmpDir, force: true });
 
     // Assert
-    expect(fs.existsSync(path.join(tmpDir, ".claude", "arcane-manifest.json"))).toBe(true);
+    expect(fs.existsSync(path.join(tmpDir, ".claude", "skill-issue-manifest.json"))).toBe(true);
   });
 
   it("still previews under --dry-run, since a preview writes nothing", async () => {
@@ -605,7 +605,7 @@ describe("installCommand refuses to install into Arcane's own source tree", () =
     await installCommand("testing", { target: tmpDir, dryRun: true });
 
     // Assert
-    expect(fs.existsSync(path.join(tmpDir, ".claude", "arcane-manifest.json"))).toBe(false);
+    expect(fs.existsSync(path.join(tmpDir, ".claude", "skill-issue-manifest.json"))).toBe(false);
     const output = logSpy.mock.calls.map((c: unknown[]) => c[0]).join("\n");
     expect(output).toContain("Arcane's own source tree");
     expect(output).toContain("Skills:");
@@ -623,6 +623,6 @@ describe("installCommand refuses to install into Arcane's own source tree", () =
     await installCommand("testing", { target: tmpDir });
 
     // Assert
-    expect(fs.existsSync(path.join(tmpDir, ".claude", "arcane-manifest.json"))).toBe(true);
+    expect(fs.existsSync(path.join(tmpDir, ".claude", "skill-issue-manifest.json"))).toBe(true);
   });
 });

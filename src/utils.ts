@@ -3,6 +3,7 @@ import path from "node:path";
 import fs from "node:fs";
 import os from "node:os";
 import { CLAUDE, configDir } from "./targets/index.js";
+import { envVar, LEGACY_NAMES, NAMES } from "./names.js";
 
 /**
  * Root of Arcane's machine-global state: the installation registry, the content
@@ -21,7 +22,14 @@ import { CLAUDE, configDir } from "./targets/index.js";
  * broken copies were written.
  */
 export function arcaneHome(): string {
-  return process.env.ARCANE_HOME ?? path.join(os.homedir(), ".arcane");
+  const override = envVar("HOME");
+  if (override) return override;
+  const home = path.join(os.homedir(), NAMES.homeDir);
+  const legacy = path.join(os.homedir(), LEGACY_NAMES.homeDir);
+  if (!fs.existsSync(path.join(home, "installations.json")) && fs.existsSync(legacy)) {
+    fs.cpSync(legacy, home, { recursive: true, force: false, errorOnExist: false });
+  }
+  return home;
 }
 
 /**
@@ -135,7 +143,7 @@ export function safeRemove(p: string): void {
 }
 
 /** Where removed or replaced content is parked, relative to `.claude/`. */
-export const TRASH_DIR = ".arcane-trash";
+export const TRASH_DIR = NAMES.trash;
 
 /** Move `<from>/<rel>` into `<claudeDir>`'s trash; an earlier copy there is kept and the new one gets a dated name. */
 export function moveToTrash(claudeDir: string, rel: string, from: string = claudeDir): string {

@@ -288,7 +288,7 @@ describe("clean command logic", () => {
     expect(fs.existsSync(claudeDir)).toBe(true);
     expect(fs.existsSync(path.join(claudeDir, "skills"))).toBe(true);
     expect(fs.existsSync(path.join(claudeDir, "rules"))).toBe(true);
-    expect(fs.existsSync(path.join(claudeDir, "arcane-manifest.json"))).toBe(
+    expect(fs.existsSync(path.join(claudeDir, "skill-issue-manifest.json"))).toBe(
       true,
     );
 

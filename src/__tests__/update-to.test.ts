@@ -63,7 +63,7 @@ function install(): string {
 }
 
 function manifestOf(target: string): ArcaneManifest {
-  return JSON.parse(fs.readFileSync(path.join(target, ".claude", "arcane-manifest.json"), "utf-8"));
+  return JSON.parse(fs.readFileSync(path.join(target, ".claude", "skill-issue-manifest.json"), "utf-8"));
 }
 
 function skillFile(target: string, skill: string): string {
@@ -77,7 +77,7 @@ function tree(target: string): Record<string, string> {
   for (const rel of fs.readdirSync(root, { recursive: true }) as string[]) {
     const file = path.join(root, rel);
     const name = rel.split(path.sep).join("/");
-    if (name === "arcane-manifest.json" || name.startsWith(".arcane-trash")) continue;
+    if (name === "skill-issue-manifest.json" || name.startsWith(".skill-issue-trash")) continue;
     if (!fs.statSync(file).isFile()) continue;
     files[name] = crypto.createHash("sha1").update(fs.readFileSync(file)).digest("hex");
   }
@@ -102,7 +102,7 @@ describe("update --to", { timeout: 60_000 }, () => {
       const profile = path.join(dir, "profiles", "testing.yaml");
       fs.writeFileSync(profile, fs.readFileSync(profile, "utf-8").replace("  - smoke-check\n", ""));
     });
-    cacheVersion(TOO_OLD, (dir) => fs.rmSync(path.join(dir, "hooks", "arcane-hook.mjs")));
+    cacheVersion(TOO_OLD, (dir) => fs.rmSync(path.join(dir, "hooks", "skill-issue-hook.mjs")));
   });
 
   afterAll(() => {
@@ -185,7 +185,7 @@ describe("update --to", { timeout: 60_000 }, () => {
 
     // Assert
     const installedCopy = fs.readFileSync(skillFile(target, "testing"), "utf-8");
-    const trashed = path.join(target, ".claude", ".arcane-trash", "skills", "testing", "SKILL.md");
+    const trashed = path.join(target, ".claude", ".skill-issue-trash", "skills", "testing", "SKILL.md");
     expect(installedCopy).toContain(`mark ${B}`);
     expect(installedCopy).not.toContain("my own note");
     expect(fs.readFileSync(trashed, "utf-8")).toContain("my own note");
@@ -209,7 +209,7 @@ describe("update --to", { timeout: 60_000 }, () => {
     // Arrange
     const target = installed();
     const manifest = { ...manifestOf(target), source_version: "0.0.1", arcane_version: "0.0.1" };
-    fs.writeFileSync(path.join(target, ".claude", "arcane-manifest.json"), JSON.stringify(manifest));
+    fs.writeFileSync(path.join(target, ".claude", "skill-issue-manifest.json"), JSON.stringify(manifest));
 
     // Act: the content is already the same, so no file is copied
     await updateHere(target);
@@ -295,7 +295,7 @@ describe("update --to", { timeout: 60_000 }, () => {
 
     await updateHere(target, { to: TOO_OLD });
 
-    expect(output()).toContain("does not ship hooks/arcane-hook.mjs");
+    expect(output()).toContain("does not ship hooks/skill-issue-hook.mjs");
     expect(process.exitCode).toBe(1);
     expect(manifestOf(target)).toEqual(before.manifest);
     expect(tree(target)).toEqual(before.tree);
@@ -329,7 +329,7 @@ describe("update --to", { timeout: 60_000 }, () => {
     await updateHere(first, { to: B, quiet: true });
     process.chdir(elsewhere);
     fs.writeFileSync(
-      path.join(second, ".claude", "arcane-manifest.json"),
+      path.join(second, ".claude", "skill-issue-manifest.json"),
       JSON.stringify({ ...manifestOf(second), previous_source_version: undefined }),
     );
     await updateCommand({ to: "previous" });

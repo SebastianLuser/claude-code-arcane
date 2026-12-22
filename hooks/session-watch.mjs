@@ -14,7 +14,7 @@
  * `session-watch.mjs stop` (Stop): formats the files edited this turn and type-checks
  * them with the project's own tools (Prettier or Biome + tsc, gofmt + go vet,
  * dotnet format). Only errors in files edited this turn block the stop, once, so
- * errors the project already had never trap a session. arcane-hook.mjs splits the
+ * errors the project already had never trap a session. skill-issue-hook.mjs splits the
  * same work in two: formatPending() while the turn waits, checkPending() in the
  * background, waking Claude only when the edited files have errors.
  *
@@ -315,7 +315,7 @@ function report(problems, lead) {
 }
 
 /**
- * The Stop hook before arcane-hook.mjs: formats and checks in one run the turn waits
+ * The Stop hook before skill-issue-hook.mjs: formats and checks in one run the turn waits
  * for. Kept for settings.json files an update has not rewritten yet.
  */
 export function stop(payload, project, runner = run) {

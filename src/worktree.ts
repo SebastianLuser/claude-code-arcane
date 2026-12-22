@@ -4,6 +4,7 @@ import path from "node:path";
 import type { WorktreeInfo } from "./types.js";
 import { copyDirSync } from "./utils.js";
 import { configDir } from "./targets/index.js";
+import { manifestPath } from "./manifest.js";
 
 /** Arguments go to git as-is: a branch or path is never parsed by a shell. */
 function git(cwd: string, ...args: string[]): string {
@@ -33,9 +34,7 @@ export function getWorktreeInfo(target: string): WorktreeInfo | null {
 export function findMainArcaneInstall(
   mainPath: string,
 ): boolean {
-  return fs.existsSync(
-    path.join(configDir(mainPath), "arcane-manifest.json"),
-  );
+  return fs.existsSync(manifestPath(mainPath));
 }
 
 export function linkOrCopyDir(

@@ -19,6 +19,7 @@ import type { ArcaneManifest } from "./types.js";
 import { linkOrCopyDir } from "./worktree.js";
 import { computeContentHashes, referencedDocs } from "./content-hash.js";
 import { defaultHooks, HOOK_LIST_FILE, writeHookList } from "./hook-commands.js";
+import { existingName, LEGACY_NAMES, NAMES } from "./names.js";
 import { CLAUDE, configDir } from "./targets/index.js";
 
 /**
@@ -94,11 +95,11 @@ export class Installer {
         sourceVersion: this.sourceVersion,
         sourceType: this.sourceType,
       });
-      this.log("  [ok] arcane-manifest.json");
+      this.log(`  [ok] ${NAMES.manifest}`);
       // After the manifest: its hashes must not claim the user's files as Arcane's.
       if (backup) this.restoreUserContent(backup);
     } else {
-      this.log("  [dry-run] arcane-manifest.json");
+      this.log(`  [dry-run] ${NAMES.manifest}`);
     }
 
     return this.logs;
@@ -123,7 +124,7 @@ export class Installer {
 
   /** Move back what Arcane did not write; a name the new install also ships stays in the backup. */
   private restoreUserContent(backup: string): void {
-    const oldManifestFile = path.join(backup, "arcane-manifest.json");
+    const oldManifestFile = existingName(backup, NAMES.manifest, LEGACY_NAMES.manifest);
     const prev: Partial<ArcaneManifest> = fs.existsSync(oldManifestFile)
       ? (JSON.parse(fs.readFileSync(oldManifestFile, "utf-8")) as ArcaneManifest)
       : {};
@@ -134,7 +135,7 @@ export class Installer {
       agents: new Set([...(prev.installed_agents ?? []).map((a) => a.split("/")[0]),
         ...Object.keys(prev.content_hashes?.agents ?? {})]),
     };
-    const arcaneFiles = new Set(["arcane-manifest.json", "settings.json", "statusline.sh", "output-styles", "hooks", "docs"]);
+    const arcaneFiles = new Set([NAMES.manifest, LEGACY_NAMES.manifest, NAMES.hookList, LEGACY_NAMES.hookList, "settings.json", "statusline.sh", "output-styles", "hooks", "docs"]);
     const kept: string[] = [];
     const move = (rel: string) => {
       fs.mkdirSync(path.dirname(path.join(this.claudeDir, rel)), { recursive: true });
@@ -422,7 +423,7 @@ export function clean(target: string): void {
     return;
   }
 
-  const manifestFile = path.join(claudeDir, "arcane-manifest.json");
+  const manifestFile = existingName(claudeDir, NAMES.manifest, LEGACY_NAMES.manifest);
   if (fs.existsSync(manifestFile)) {
     const data = JSON.parse(fs.readFileSync(manifestFile, "utf-8"));
     const profiles = (data.profiles ?? []).filter(
