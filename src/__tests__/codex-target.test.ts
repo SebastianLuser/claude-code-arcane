@@ -57,7 +57,7 @@ describe("rewritePaths", () => {
     const rewritten = rewritePaths(text);
 
     // Assert
-    expect(rewritten).toBe("Read `.agents/skills/x/SKILL.md`, then .codex/docs/a.md and AGENTS.md; ~/.codex/rules too.");
+    expect(rewritten).toBe("Read `.agents/skills/x/SKILL.md`, then .agents/docs/a.md and AGENTS.md; ~/.codex/rules too.");
   });
 
   it("should leave names that only start like the folder or the file", () => {
@@ -81,7 +81,7 @@ describe("withNotes", () => {
     const result = withNotes(skillMd, ["one", "two"]);
 
     // Assert
-    expect(result).toBe("---\nname: x\ndescription: y\n---\n\n> **In Codex CLI:**\n> - one\n> - two\n\n# X\n");
+    expect(result).toBe("---\nname: x\ndescription: y\n---\n\n> **Outside Claude Code:**\n> - one\n> - two\n\n# X\n");
   });
 
   it("should leave the file as it is when there is nothing to note", () => {
@@ -156,7 +156,7 @@ describe("install --agent codex", () => {
     await install("core+agile");
 
     // Assert
-    const markdown = [path.join(target, SKILLS), path.join(target, ".codex", "docs")].flatMap((dir) =>
+    const markdown = [path.join(target, SKILLS), path.join(target, ".agents", "docs")].flatMap((dir) =>
       filesUnder(dir).filter((rel) => rel.endsWith(".md")).map((rel) => path.join(dir, rel)),
     );
     const naming = markdown.filter((file) => {

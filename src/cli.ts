@@ -38,7 +38,7 @@ program
     "Share hooks/docs from an existing skill-issue installation (e.g., main worktree)",
   )
   .option("--source <source>", "Content source: auto, github, or bundled", "auto")
-  .option("--agent <agent>", "Coding agent to install for: claude or codex", "claude")
+  .option("--agent <agent>", "Coding agent to install for: claude, codex or antigravity", "claude")
   .action(async (profile: string | undefined, opts) => {
     await installCommand(profile, opts);
   });

@@ -109,28 +109,49 @@ export function patchFiles(patch) {
 export function codexCalls(payload, platform = process.platform) {
   const tool = payload.tool_name ?? "";
   if (tool === "apply_patch") {
-    return patchFiles(payload.tool_input?.command).map((file) => ({ ...payload, tool_name: "Edit", tool_input: { file_path: file } }));
+    return patchFiles(payload.tool_input?.command).map((file) => ({ ...payload, tool_name: "Edit", tool_input: { file_path: path.resolve(payload.cwd ?? "", file) } }));
   }
   if (tool === "Bash" && platform === "win32") return [payload, { ...payload, tool_name: "PowerShell" }];
   return [payload];
+}
+
+/**
+ * An Antigravity PreToolUse payload as the tool call the guard knows; null for a tool it
+ * does not judge. `run_command` may run in PowerShell or a bash, so on Windows both readings.
+ */
+export function antigravityCalls(payload, platform = process.platform) {
+  const { name, args = {} } = payload.toolCall ?? {};
+  const call = (tool_name, tool_input) => ({ cwd: payload.cwd, tool_name, tool_input });
+  if (name === "run_command") {
+    const input = { command: args.CommandLine ?? "" };
+    return platform === "win32" ? [call("Bash", input), call("PowerShell", input)] : [call("Bash", input)];
+  }
+  if (name === "write_file" || name === "edit_file") {
+    return [call("Edit", { file_path: args.Path ? path.resolve(payload.cwd ?? "", args.Path) : "" })];
+  }
+  return [];
 }
 
 async function preTool(payload, enabled, project, host = "claude") {
   const { decide } = await import("./guard.mjs");
   const codex = host === "codex";
   let [decision, reason] = ["", ""];
-  for (const call of codex ? codexCalls(payload) : [payload]) {
+  const antigravity = host === "antigravity";
+  const calls = codex ? codexCalls(payload) : antigravity ? antigravityCalls(payload) : [payload];
+  for (const call of calls) {
     const [d, r] = decide(call);
     if (d && decision !== "deny" && (d === "deny" || !decision)) [decision, reason] = [d, r];
   }
   let source = "Arcane guard";
   // Unless the guard already denies: the commit checks used to be their own hook, and
   // their block beat the guard's ask, so approving an ask never skipped them.
-  if (decision !== "deny" && enabled.has("validate-commit.sh") && SHELL_TOOLS.has(payload.tool_name ?? "")) {
+  const [first = {}] = calls;
+  if (decision !== "deny" && enabled.has("validate-commit.sh") && SHELL_TOOLS.has(first.tool_name ?? "")) {
     let problem = null;
     try {
-      const skills = codex ? path.join(".agents", "skills") : undefined;
-      problem = await commitProblem(payload.tool_input?.command ?? "", payload.cwd || process.cwd(), skills);
+      const skills = host === "claude" ? undefined : path.join(".agents", "skills");
+      const cwd = host === "claude" ? payload.cwd || process.cwd() : project;
+      problem = await commitProblem(first.tool_input?.command ?? "", cwd, skills);
     } catch {
       // A check that breaks must not drop the guard's answer.
     }
@@ -151,6 +172,11 @@ async function preTool(payload, enabled, project, host = "claude") {
     }
   }
   if (!decision) return;
+  if (antigravity) {
+    // `ask` does not stop a command an allow rule covers; `force_ask` does.
+    answerAntigravity(decision === "ask" ? "force_ask" : decision, `${source}: ${reason}.`);
+    return;
+  }
   process.stdout.write(JSON.stringify({
     hookSpecificOutput: {
       hookEventName: "PreToolUse",
@@ -158,6 +184,26 @@ async function preTool(payload, enabled, project, host = "claude") {
       permissionDecisionReason: `${source}: ${reason}.`,
     },
   }) + "\n");
+}
+
+/**
+ * The project a translated install protects: the folder holding `.codex/` or `.agents/`.
+ * The payload's `cwd` is where the agent was started, which may be a subfolder.
+ */
+const installRoot = () => path.resolve(HERE, "..", "..");
+
+const answerAntigravity = (decision, reason) => process.stdout.write(JSON.stringify({ decision, reason }) + "\n");
+
+/** Antigravity runs the call when a hook fails, so a guard that breaks denies instead. */
+async function antigravityPreTool() {
+  try {
+    const payload = JSON.parse(fs.readFileSync(0, "utf-8"));
+    const project = installRoot();
+    process.env.CLAUDE_PROJECT_DIR = project;
+    await preTool(payload, enabledHooks(HERE, null), project, "antigravity");
+  } catch (error) {
+    answerAntigravity("deny", `Arcane guard failed (${error.message}); run it yourself or fix the install.`);
+  }
 }
 
 // --- post-tool -----------------------------------------------------------------
@@ -275,6 +321,7 @@ async function stopCheck(payload, enabled, project) {
 const MODES = { "pre-tool": preTool, "post-tool": postTool, stop, "stop-check": stopCheck };
 
 export async function main() {
+  if (process.argv[3] === "--antigravity") return antigravityPreTool();
   const handler = MODES[process.argv[2] ?? ""];
   if (!handler) return;
   let payload;
@@ -284,6 +331,10 @@ export async function main() {
     return;
   }
   const host = process.argv[3] === "--codex" ? "codex" : "claude";
+  if (host === "codex") {
+    // Patch paths are relative to where Codex runs; the guard judges them against the project.
+    process.env.CLAUDE_PROJECT_DIR = installRoot();
+  }
   const project = process.env.CLAUDE_PROJECT_DIR || payload.cwd || process.cwd();
   // A Codex install has one list, beside its hooks: a Claude Code project's list is not its own.
   await handler(payload, host === "codex" ? enabledHooks(HERE, null) : enabledHooks(), project, host);

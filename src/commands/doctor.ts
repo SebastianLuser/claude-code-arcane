@@ -340,7 +340,7 @@ function checkRendered(agent: RenderedTarget, target: string, manifest: SkillIss
     ...Object.keys(hashes?.agents ?? {})
       .filter((d) => !fs.existsSync(path.join(target, agent.homes.agents, "agents", d)))
       .map((d) => `agents ${d}`),
-    ...(hashes?.rules?.[agent.rulesItem] && !agent.hasRules(target) ? [`the rules block in ${agent.rulesItem}`] : []),
+    ...agent.missingRules(target, Object.keys(hashes?.rules ?? {})),
   ];
   const shown = missing.slice(0, 5).join(", ") + (missing.length > 5 ? ` and ${missing.length - 5} more` : "");
   return [

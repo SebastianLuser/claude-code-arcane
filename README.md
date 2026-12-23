@@ -15,6 +15,7 @@ Run it inside your own project. Needs Node 20+ and npm 7+; nothing to clone.
 ```bash
 npx not-a-skill-issue install backend-typescript+agile                 # Claude Code
 npx not-a-skill-issue install backend-typescript+agile --agent codex   # Codex CLI
+npx not-a-skill-issue install backend-typescript+agile --agent antigravity   # Antigravity CLI
 ```
 
 Not sure what to pick? `npx not-a-skill-issue install` with no arguments detects your stack and opens a picker.
@@ -40,10 +41,11 @@ The whole harness (layers, hooks by event, who makes and who checks) is mapped i
 |---|---|---|
 | **Claude Code** | `install <profile>` | Everything: skills, rules, agents, hooks, permissions, status line, output styles |
 | **Codex CLI** | `install <profile> --agent codex` | Skills, rules in `AGENTS.md`, agents as TOML roles, docs and the guard hook |
+| **Antigravity CLI** | `install <profile> --agent antigravity` | Skills, one file per rule, subagents, docs and the guard hook, all under `.agents/` |
 
-Codex details (what is rewritten, how the guard blocks, what is not there yet) are in the [User Guide](docs/USER-GUIDE.md#codex-cli).
+Details per agent (what is rewritten, how the guard answers, what is not there yet) are in the User Guide: [Codex CLI](docs/USER-GUIDE.md#codex-cli), [Antigravity CLI](docs/USER-GUIDE.md#antigravity-cli).
 
-To run either one on DeepSeek models, see [DeepSeek models](docs/deepseek.md): it is a provider setting, the install does not change.
+To run Claude Code or Codex CLI on DeepSeek models, see [DeepSeek models](docs/deepseek.md): it is a provider setting, the install does not change.
 
 ## What's inside
 
@@ -172,7 +174,7 @@ A workflow is a process with a starting point. Other profiles bring it with `wor
 
 | Command | What it does |
 |---|---|
-| `install <a+b>` | Install profiles (`--dry-run` to preview, `--agent codex` for Codex) |
+| `install <a+b>` | Install profiles (`--dry-run` to preview, `--agent codex` or `antigravity`) |
 | `add <skill \| +profile>` | Add skills or profiles; no arguments opens the picker |
 | `remove <skill \| +profile>` | Remove them; anything another profile still uses stays |
 | `update` | Bring every install up to the latest content (`--here` for this project only) |

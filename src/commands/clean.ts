@@ -33,7 +33,7 @@ export async function cleanCommand(opts: CleanOpts): Promise<void> {
     console.log(`  - ${NAMES.manifest}`);
   }
   for (const { agent, manifest: installed } of rendered) {
-    console.log(`  - ${agent.label}: ${installed.total_skills} skills in ${agent.skillsDir}/, the skill-issue block of ${agent.rulesItem}, agents, docs and hooks in ${agent.configDir}/`);
+    console.log(`  - ${agent.label}: ${installed.total_skills} skills in ${agent.skillsDir}/, ${agent.rulesSummary}, agents, docs and hooks`);
     console.log(`  - ${agent.label}: the guard in ${agent.hooksFile} and ${agent.configDir}/${NAMES.manifest}`);
   }
 
