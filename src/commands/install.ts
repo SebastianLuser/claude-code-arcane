@@ -13,10 +13,9 @@ import {
 } from "../worktree.js";
 import { resolveContentSource, type SourcePreference } from "../content-source.js";
 import { registerInstallation } from "../registry.js";
-import { AGENTS, CODEX } from "../targets/index.js";
-import { installStaged, pathScopedRules, RULES_BLOCK, rulesBlock, stageCodex, wireCodexHooks } from "../targets/codex.js";
+import { AGENTS } from "../targets/index.js";
+import { RENDERED, type RenderedTarget } from "../targets/rendered.js";
 import { readManifest, writeManifest } from "../manifest.js";
-import { CODEX_LIMITS, profileReport } from "../portability.js";
 import type { MergedProfile } from "../types.js";
 
 const PACKAGE_NAME = "not-a-skill-issue";
@@ -189,8 +188,9 @@ export async function installCommand(
   );
   console.log(`  Agents: ${merged.agents.length}`);
 
-  if (agent === CODEX) {
-    await installForCodex(root, merged, target, profileExpr, profileNames, opts, source);
+  const rendered = RENDERED.find((r) => r.id === agent.id);
+  if (rendered) {
+    await installRendered(rendered, root, merged, target, profileExpr, profileNames, opts, source);
     return;
   }
 
@@ -211,8 +211,9 @@ export async function installCommand(
   }
 }
 
-/** The profile laid out for Codex CLI: skills, docs, agents, the rules block and the guard. */
-async function installForCodex(
+/** The profile laid out for an agent that takes a translation of the content. */
+async function installRendered(
+  agent: RenderedTarget,
   root: string,
   merged: MergedProfile,
   target: string,
@@ -221,53 +222,31 @@ async function installForCodex(
   opts: InstallOpts,
   source: Awaited<ReturnType<typeof resolveContentSource>>,
 ): Promise<void> {
-  console.log(
-    `  Agent: ${CODEX.id} (skills in .agents/skills/, rules in ${CODEX.instructionsFile}, agents and docs in ${CODEX.configDir}/)`,
-  );
-  const { catalogChars } = profileReport(root, profileNames);
-  if (catalogChars > CODEX_LIMITS.catalogChars) {
-    console.log(
-      chalk.yellow(
-        `  Skill catalog: ${catalogChars} of ${CODEX_LIMITS.catalogChars} characters. ` +
-          "Past that Codex cuts descriptions, then leaves skills out of the list it shows the model.",
-      ),
-    );
+  console.log(`  Agent: ${agent.id} (${agent.installSummary})`);
+  for (const note of agent.installNotes(root, merged, profileNames)) {
+    console.log((note.warn ? chalk.yellow : chalk.dim)(`  ${note.text}`));
   }
-  const blockBytes = Buffer.byteLength(rulesBlock(root, merged) ?? "", "utf-8");
-  if (blockBytes > CODEX_LIMITS.instructionsBytes) {
-    console.log(
-      chalk.yellow(
-        `  Rules: ${blockBytes} of ${CODEX_LIMITS.instructionsBytes} bytes. ` +
-          `Codex reads ${CODEX.instructionsFile} files up to that budget and drops the rest.`,
-      ),
-    );
-  }
-  const scoped = pathScopedRules(root, merged);
-  if (scoped.length > 0) {
-    console.log(chalk.dim(`  Left out, scoped with paths: (Codex has no equivalent): ${scoped.join(", ")}.`));
-  }
-  console.log(chalk.dim("  Not written for Codex yet: session hooks (session watch, compaction, session log), permissions, status line, output style."));
 
-  const stage = stageCodex(root, merged);
+  const stage = agent.stage(root, merged);
   try {
     if (opts.dryRun) {
-      console.log(chalk.yellow(`\n  [dry-run] ${merged.skills.length} skills -> .agents/skills/`));
+      console.log(chalk.yellow(`\n  [dry-run] ${merged.skills.length} skills -> ${agent.skillsDir}/`));
       return;
     }
-    const previous = readManifest(target, CODEX)?.content_hashes ?? null;
-    const hashes = installStaged(stage, target, previous);
+    const previous = readManifest(target, agent)?.content_hashes ?? null;
+    const hashes = agent.install(stage, target, previous);
     writeManifest(target, merged, profileExpr, root, {
       contentHashes: hashes,
       sourceVersion: await source.getVersion(),
       sourceType: source.type,
-      agent: CODEX,
+      agent,
     });
-    if (wireCodexHooks(target, merged.hooks)) {
-      console.log(`  [ok] guard in ${CODEX.configDir}/hooks.json: Codex runs it once you trust it in /hooks; it can block, not ask`);
+    if (agent.wireHooks(target, merged.hooks)) {
+      console.log(`  [ok] guard in ${agent.hooksFile}: ${agent.guardNote}`);
     } else {
-      console.log(chalk.yellow(`  ${CODEX.configDir}/hooks.json does not parse; the guard is not wired.`));
+      console.log(chalk.yellow(`  ${agent.hooksFile} does not parse; the guard is not wired.`));
     }
-    console.log(`  [ok] ${Object.keys(hashes.skills).length} skills, ${Object.keys(hashes.agents).length} agent divisions, ${Object.keys(hashes.docs).length} docs${hashes.rules[RULES_BLOCK] ? `, rules in ${RULES_BLOCK}` : ""}`);
+    console.log(`  [ok] ${Object.keys(hashes.skills).length} skills, ${Object.keys(hashes.agents).length} agent divisions, ${Object.keys(hashes.docs).length} docs${hashes.rules[agent.rulesItem] ? `, rules in ${agent.rulesItem}` : ""}`);
     registerInstallation(target);
     console.log(chalk.green("\n  Installation complete."));
   } finally {

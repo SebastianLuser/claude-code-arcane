@@ -9,8 +9,8 @@ import {
   removeAgentEntry,
 } from "../agent-entries.js";
 import { moveToTrash, TRASH_DIR } from "../utils.js";
-import { CLAUDE, CODEX, configDir } from "../targets/index.js";
-import { RULES_BLOCK, shrinkCodex, stageCodex, wireCodexHooks } from "../targets/codex.js";
+import { CLAUDE, configDir } from "../targets/index.js";
+import { renderedInstalls, type RenderedTarget } from "../targets/rendered.js";
 import type { SkillIssueManifest } from "../types.js";
 import type { ContentHashes } from "../content-hash.js";
 import {
@@ -35,9 +35,9 @@ export async function removeCommand(
 ): Promise<void> {
   const target = process.cwd();
   const manifest = readManifest(target);
-  const codex = readManifest(target, CODEX);
+  const rendered = renderedInstalls(target);
 
-  if (!manifest && !codex) {
+  if (!manifest && rendered.length === 0) {
     console.error(
       chalk.red(
         "No skill-issue-manifest.json found. Run `npx not-a-skill-issue install` first.",
@@ -50,7 +50,7 @@ export async function removeCommand(
   // profile YAML, so it has to be the YAML of the version that was installed.
   // Resolving the current version instead is how `remove +profile` ended up
   // reporting success while leaving that profile's agent directories on disk.
-  const installed = (manifest ?? codex)!;
+  const installed = manifest ?? rendered[0].manifest;
   const source = opts.source
     ? await resolveContentSource({ source: opts.source })
     : await resolveContentSourceForVersion(
@@ -58,7 +58,7 @@ export async function removeCommand(
       );
   const root = await source.getContentRoot();
 
-  if (codex) removeFromCodex(root, target, items, codex);
+  for (const install of rendered) removeFromRendered(install.agent, root, target, items, install.manifest);
   if (manifest) removeFromClaude(root, target, items, manifest);
 }
 
@@ -114,10 +114,10 @@ function removeFromClaude(
 }
 
 /**
- * The same removal for a Codex install: render what stays and take out what the
+ * The same removal for a rendered install: render what stays and take out what the
  * install had beyond it, so docs only a removed skill named go with it.
  */
-function removeFromCodex(root: string, target: string, items: string[], manifest: SkillIssueManifest): void {
+function removeFromRendered(agent: RenderedTarget, root: string, target: string, items: string[], manifest: SkillIssueManifest): void {
   let command = manifest.profile_command.split("+").filter(Boolean);
   const core = new Set(coreSkills(root));
   const installedSkills = new Set(manifest.installed_skills);
@@ -131,10 +131,10 @@ function removeFromCodex(root: string, target: string, items: string[], manifest
   }
   const merged = mergeProfiles(path.join(root, "profiles"), command);
   const after = { ...merged, skills: merged.skills.filter((s) => installedSkills.has(s) && !dropped.has(s)) };
-  const stage = stageCodex(root, after);
+  const stage = agent.stage(root, after);
   try {
     const before: Partial<ContentHashes> = manifest.content_hashes ?? {};
-    const hashes = shrinkCodex(stage, target, before);
+    const hashes = agent.shrink(stage, target, before);
     const gone = (Object.keys(hashes) as Array<keyof typeof hashes>).flatMap((bucket) =>
       Object.keys(before[bucket] ?? {})
         .filter((name) => !(name in hashes[bucket]))
@@ -150,15 +150,15 @@ function removeFromCodex(root: string, target: string, items: string[], manifest
       total_rules: after.rules.universal.length + after.rules.gamedev.length,
       content_hashes: hashes,
     });
-    writeManifestFile(target, manifest, CODEX);
-    wireCodexHooks(target, after.hooks);
-    console.log(chalk.bold(`\nCodex: removed ${gone.length} items:`));
+    writeManifestFile(target, manifest, agent);
+    agent.wireHooks(target, after.hooks);
+    console.log(chalk.bold(`\n${agent.label}: removed ${gone.length} items:`));
     for (const g of gone) console.log(chalk.green(`  [ok] ${g}`));
-    if (before.rules?.[RULES_BLOCK] && hashes.rules[RULES_BLOCK] !== before.rules[RULES_BLOCK]) {
-      console.log(chalk.green(`  [ok] rules in ${RULES_BLOCK} rewritten`));
+    if (before.rules?.[agent.rulesItem] && hashes.rules[agent.rulesItem] !== before.rules[agent.rulesItem]) {
+      console.log(chalk.green(`  [ok] rules in ${agent.rulesItem} rewritten`));
     }
     for (const s of skipped) console.log(chalk.dim(`  [skip] ${s}`));
-    if (gone.length > 0) console.log(chalk.dim(`  Removed files are in ${CODEX.configDir}/${TRASH_DIR}/`));
+    if (gone.length > 0) console.log(chalk.dim(`  Removed files are in ${agent.configDir}/${TRASH_DIR}/`));
   } finally {
     fs.rmSync(stage, { recursive: true, force: true });
   }

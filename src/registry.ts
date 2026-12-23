@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { skillIssueHome, ensureDir, fileExists, readJsonSync, writeJsonSync } from "./utils.js";
 import { manifestPath } from "./manifest.js";
-import { CODEX } from "./targets/index.js";
+import { RENDERED } from "./targets/rendered.js";
 
 const REGISTRY_VERSION = 1 as const;
 
@@ -88,7 +88,7 @@ export function registerInstallation(target: string): void {
 export function pruneRegistry(): RegistryEntry[] {
   const registry = readRegistryFile();
   const alive = registry.installations.filter(
-    (e) => fileExists(manifestPath(e.path)) || fileExists(manifestPath(e.path, CODEX)),
+    (e) => fileExists(manifestPath(e.path)) || RENDERED.some((agent) => fileExists(manifestPath(e.path, agent))),
   );
 
   if (alive.length !== registry.installations.length) {
