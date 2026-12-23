@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { CODEX_GUARD } from "../targets/codex.js";
 
 /** Specs for hooks/skill-issue-hook.mjs: one process per event, doing only what the install's hook list asks for. */
 
@@ -289,6 +290,22 @@ describe("Codex", () => {
     return out ? JSON.parse(out).hookSpecificOutput : null;
   }
   const patch = (...lines: string[]) => ({ tool_name: "apply_patch", tool_input: { command: ["*** Begin Patch", ...lines, "*** End Patch"].join("\n") } });
+
+  it("finds the guard from a subfolder with the Windows command", () => {
+    codexHook({ tool_name: "Bash", tool_input: { command: "ls" } });
+    const sub = path.join(project, "a b", "c");
+    fs.mkdirSync(sub, { recursive: true });
+    const run = (cwd: string) =>
+      spawnSync(CODEX_GUARD.hooks[0].commandWindows, {
+        shell: true,
+        cwd,
+        encoding: "utf-8",
+        input: JSON.stringify({ cwd, tool_name: "Bash", tool_input: { command: "git push --force" } }),
+      });
+
+    expect(run(sub).stdout).toContain('"deny"');
+    expect(run(os.tmpdir())).toMatchObject({ status: 0, stdout: "" });
+  });
 
   it("reads every file a patch adds, updates, deletes or moves to", () => {
     expect(dispatcher.patchFiles("*** Begin Patch\r\n*** Add File: a.ts\r\n+x\r\n*** Update File: b.ts\r\n*** Move to: c.ts\r\n*** Delete File: d.ts\r\n*** End Patch"))
