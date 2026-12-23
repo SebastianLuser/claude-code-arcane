@@ -1,6 +1,6 @@
 {
   "name": "not-a-skill-issue",
-  "version": "5.1.0",
+  "version": "5.1.1",
   "description": "Skills, agents, hooks and rules for Claude Code — installable via npx not-a-skill-issue",
   "type": "module",
   "bin": {

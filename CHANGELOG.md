@@ -1,3 +1,10 @@
+## [5.1.1](https://github.com/SebastianLuser/not-a-skill-issue/compare/v5.1.0...v5.1.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* run the Codex guard from a subfolder on Windows ([4d022c6](https://github.com/SebastianLuser/not-a-skill-issue/commit/4d022c64a9f21bd4098e2e181fe3921137eff05f))
+
 # [5.1.0](https://github.com/SebastianLuser/not-a-skill-issue/compare/v5.0.1...v5.1.0) (2026-12-23)
 
 
