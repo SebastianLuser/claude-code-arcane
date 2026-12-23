@@ -107,7 +107,7 @@ npx not-a-skill-issue install backend-typescript+agile --agent codex
 - **Skills** go to `.agents/skills/`, where Codex reads them. Paths to `.claude/` and `CLAUDE.md` are rewritten. Where a skill relies on something only Claude Code has (asking with options, subagents, `$ARGUMENTS`, `` !`command` ``), it says what to do without it.
 - **Rules** that are always on go into a marked block of `AGENTS.md` (`<!-- arcane:start -->` … `<!-- arcane:end -->`); your own text in that file stays. Rules scoped with `paths:` are left out: Codex has no equivalent.
 - **Agents** become TOML roles in `.codex/agents/<division>/`, and **docs** go to `.agents/docs/`.
-- **The guard** is wired into `.codex/hooks.json`, next to your own hooks. Codex runs project hooks only after you trust them in `/hooks`. A Codex hook cannot ask, so where Claude Code would ask you first, the guard blocks the call and tells the model to ask you. On Windows the guard is found only when Codex starts at the project root: from a subfolder it does not run.
+- **The guard** is wired into `.codex/hooks.json`, next to your own hooks. Codex runs project hooks only after you trust them in `/hooks`. A Codex hook cannot ask, so where Claude Code would ask you first, the guard blocks the call and tells the model to ask you. It runs from any subfolder of the project. When an update changes the hook, trust it again in `/hooks`: until then it does not run.
 - **Not for Codex yet:** session hooks (session watch, compaction, session log), permissions, status line and output style.
 
 `update`, `remove`, `doctor` and `clean` handle a Codex install, alone or next to a Claude Code one in the same project. `add`, `status` and `worktree` work on the Claude Code install only, for now.

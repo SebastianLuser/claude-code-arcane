@@ -164,8 +164,16 @@ const HOOK_SCRIPT = `${CODEX.configDir}/hooks/${NAMES.hookFile}`;
 const LEGACY_HOOK_SCRIPT = `${CODEX.configDir}/hooks/${LEGACY_NAMES.hookFile}`;
 
 /**
+ * Windows: find the guard up from where Codex runs, then run it. The text is read by
+ * PowerShell or by `cmd /C`, so inside the quotes: no `"`, `$`, backtick or `%`.
+ */
+const WINDOWS_GUARD =
+  `for(d=process.cwd();!require('fs').existsSync(d+'/${HOOK_SCRIPT}');d=u){u=require('path').dirname(d);if(u==d)process.exit()}` +
+  `process.argv.splice(1,0,d+'/${HOOK_SCRIPT}');import(require('url').pathToFileURL(process.argv[1]))`;
+
+/**
  * The guard as a Codex hook. Codex names every shell tool `Bash` and edits files with
- * `apply_patch`; it runs hooks with `sh -lc`, or `cmd /C` on Windows, in the session's
+ * `apply_patch`; it runs hooks with `sh -lc`, or PowerShell or `cmd /C` on Windows, in the session's
  * directory, and sets no variable naming the project.
  */
 export const CODEX_GUARD = {
@@ -174,8 +182,7 @@ export const CODEX_GUARD = {
     {
       type: "command",
       command: `node "$(git rev-parse --show-toplevel 2>/dev/null || pwd)/${HOOK_SCRIPT}" pre-tool --codex`,
-      // shortcut: cmd has no command substitution, so on Windows the guard is found only when Codex starts at the project root; elsewhere it fails open.
-      commandWindows: `node ${HOOK_SCRIPT} pre-tool --codex`,
+      commandWindows: `node -e "${WINDOWS_GUARD}" pre-tool --codex`,
       timeout: 15,
     },
   ],
