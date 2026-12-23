@@ -9,6 +9,7 @@ Not a Skill Issue is a configuration harness for [Claude Code](https://docs.anth
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [Quick Start](#quick-start)
+- [Support by Agent](#support-by-agent)
 - [Codex CLI](#codex-cli)
 - [Commands Reference](#commands-reference)
 - [Profiles](#profiles)
@@ -68,6 +69,28 @@ claude
 ```
 
 Your project now has skills, agents, hooks, rules, and permissions tailored for your stack.
+
+---
+
+## Support by Agent
+
+*Native* means the content is installed as written; *translated*, that the installer rewrites it for the agent; *omitted*, that it is not installed there.
+
+| Part | Claude Code | Codex CLI | Antigravity CLI |
+|---|---|---|---|
+| Skills | Native | Translated, in `.agents/skills/` | Same files as Codex |
+| Docs the skills name | Native | Translated, in `.agents/docs/` | Same files as Codex |
+| Rules that are always on | Native | Translated: a block in `AGENTS.md` | Translated: one file each in `.agents/rules/` |
+| Rules scoped with `paths:` | Native | Omitted | Translated: loaded by glob |
+| Agents | Native | Translated: TOML roles, no model or tool limits | Translated: subagents, no tool limits |
+| Guard before a command or edit | Native: asks or blocks | Translated: blocks where Claude Code asks | Translated: forces the question; without a terminal that is a no |
+| Other hooks (session start, session watch, compaction) | Native | Omitted | Omitted |
+| Permissions, status line, output styles | Native | Omitted | Omitted |
+
+| Command | Claude Code | Codex CLI | Antigravity CLI |
+|---|---|---|---|
+| `install`, `update`, `remove`, `doctor`, `clean` | Yes | Yes | Yes |
+| `add`, `status`, `worktree`, `global` | Yes | No | No |
 
 ---
 
