@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="1200" height="500" role="img" aria-labelledby="title desc">
-  <title id="title">Where each part goes, Claude Code vs Codex CLI</title>
-  <desc id="desc">Skills go to .claude/skills or .agents/skills; rules to .claude/rules or a block in AGENTS.md; agents to .claude/agents or TOML roles in .codex/agents; docs to .claude/docs or .codex/docs; the guard asks or blocks in Claude Code and only blocks in Codex; session hooks, permissions, status line and output style are Claude Code only.</desc>
+  <title id="title">Where each part goes, Claude Code, Codex CLI and Antigravity CLI</title>
+  <desc id="desc">Skills go to .claude/skills or, for Codex and Antigravity, .agents/skills; rules to .claude/rules, a block in AGENTS.md or one file each in .agents/rules; agents to .claude/agents, TOML roles in .codex/agents or .agents/agents; docs to .claude/docs or .agents/docs; the guard asks or blocks in Claude Code, only blocks in Codex and forces the question in Antigravity; session hooks, permissions, status line and output style are Claude Code only.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#120d2b"/>
@@ -13,13 +13,17 @@
     <text x="48" y="56" font-size="14" letter-spacing="3" font-weight="700" fill="#c9b8f5">WHERE EACH PART GOES</text>
 
     <!-- headers -->
-    <g transform="translate(330 78)">
+    <g transform="translate(230 78)">
       <rect width="120" height="30" rx="7" fill="#d97757"/>
       <text x="60" y="20" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Claude Code</text>
     </g>
-    <g transform="translate(750 78)">
+    <g transform="translate(500 78)">
       <rect width="112" height="30" rx="7" fill="#10a37f"/>
       <text x="56" y="20" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Codex CLI</text>
+    </g>
+    <g transform="translate(850 78)">
+      <rect width="136" height="30" rx="7" fill="#3b78e7"/>
+      <text x="68" y="20" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Antigravity CLI</text>
     </g>
 
     <!-- row backgrounds -->
@@ -42,27 +46,44 @@
 
     <!-- Claude Code column -->
     <g font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="15" fill="#fff4e0">
-      <text x="330" y="156">.claude/skills/</text>
-      <text x="330" y="220">.claude/rules/</text>
-      <text x="330" y="284">.claude/agents/*.md</text>
-      <text x="330" y="348">.claude/docs/</text>
+      <text x="230" y="156">.claude/skills/</text>
+      <text x="230" y="220">.claude/rules/</text>
+      <text x="230" y="284">.claude/agents/*.md</text>
+      <text x="230" y="348">.claude/docs/</text>
     </g>
-    <text x="330" y="412" font-size="15" fill="#fff4e0">blocks, or asks you first</text>
+    <text x="230" y="412" font-size="15" fill="#fff4e0">blocks, or asks you first</text>
 
     <!-- Codex column -->
     <g font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="15" fill="#fff4e0">
-      <text x="750" y="150">.agents/skills/</text>
-      <text x="750" y="214">AGENTS.md</text>
-      <text x="750" y="278">.codex/agents/*.toml</text>
-      <text x="750" y="348">.codex/docs/</text>
+      <text x="500" y="150">.agents/skills/</text>
+      <text x="500" y="214">AGENTS.md</text>
+      <text x="500" y="278">.codex/agents/*.toml</text>
+      <text x="500" y="342">.agents/docs/</text>
     </g>
     <g font-size="12" fill="#a8e0cf">
-      <text x="750" y="168">paths rewritten, fallbacks for Claude Code-only features</text>
-      <text x="750" y="232">always-on rules in a marked block, next to your text</text>
-      <text x="750" y="296">one TOML role per agent</text>
+      <text x="500" y="168">paths rewritten, fallbacks for Claude Code features</text>
+      <text x="500" y="232">always-on rules in a marked block; paths: left out</text>
+      <text x="500" y="296">one TOML role per agent</text>
+      <text x="500" y="360">paths rewritten</text>
     </g>
-    <text x="750" y="406" font-size="15" fill="#fff4e0">blocks only (Codex has no ask)</text>
-    <text x="750" y="424" font-size="12" fill="#a8e0cf">runs once you trust it in /hooks</text>
+    <text x="500" y="406" font-size="15" fill="#fff4e0">blocks only (Codex has no ask)</text>
+    <text x="500" y="424" font-size="12" fill="#a8e0cf">runs once you trust it in /hooks</text>
+
+    <!-- Antigravity column -->
+    <g font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="15" fill="#fff4e0">
+      <text x="850" y="150">.agents/skills/</text>
+      <text x="850" y="214">.agents/rules/</text>
+      <text x="850" y="278">.agents/agents/*.md</text>
+      <text x="850" y="342">.agents/docs/</text>
+    </g>
+    <g font-size="12" fill="#b9d0fb">
+      <text x="850" y="168">the same files as Codex</text>
+      <text x="850" y="232">one file per rule; paths: load by glob</text>
+      <text x="850" y="296">one subagent per file</text>
+      <text x="850" y="360">the same files as Codex</text>
+    </g>
+    <text x="850" y="406" font-size="15" fill="#fff4e0">forces the question</text>
+    <text x="850" y="424" font-size="12" fill="#b9d0fb">without a terminal that is a no</text>
 
     <!-- Claude Code only -->
     <text x="64" y="470" font-size="14" fill="#a99cd4">

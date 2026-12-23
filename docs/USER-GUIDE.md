@@ -2,7 +2,7 @@
 
 ## What is Not a Skill Issue?
 
-Not a Skill Issue is a configuration harness for [Claude Code](https://docs.anthropic.com/en/docs/claude-code) and [Codex CLI](https://github.com/openai/codex). It provides a curated library of **454 skills**, **115 agents**, **13 hooks**, and **39 rules** that you selectively deploy into any project. Instead of shipping everything to every project (wasting tokens and degrading performance), you pick a **profile** that matches your stack and only the relevant tools get installed.
+Not a Skill Issue is a configuration harness for [Claude Code](https://docs.anthropic.com/en/docs/claude-code), [Codex CLI](https://github.com/openai/codex) and [Antigravity CLI](https://antigravity.google/). It provides a curated library of **454 skills**, **115 agents**, **13 hooks**, and **39 rules** that you selectively deploy into any project. Instead of shipping everything to every project (wasting tokens and degrading performance), you pick a **profile** that matches your stack and only the relevant tools get installed.
 
 ## Table of Contents
 
@@ -33,7 +33,7 @@ Not a Skill Issue is a configuration harness for [Claude Code](https://docs.anth
 ## Requirements
 
 - **Node.js 20+** and **npm 7+**: `npx` needs npm 7 to resolve the package name to its `skill-issue` bin
-- **Claude Code** ([installation guide](https://docs.anthropic.com/en/docs/claude-code)) or **Codex CLI** ([repository](https://github.com/openai/codex))
+- **Claude Code** ([installation guide](https://docs.anthropic.com/en/docs/claude-code)), **Codex CLI** ([repository](https://github.com/openai/codex)) or **Antigravity CLI** (`agy`)
 - The target project directory must already exist
 
 ## Installation
@@ -96,7 +96,7 @@ Your project now has skills, agents, hooks, rules, and permissions tailored for 
 
 ## Codex CLI
 
-![Where each part goes in Claude Code and in Codex CLI](https://raw.githubusercontent.com/SebastianLuser/not-a-skill-issue/main/.github/assets/codex-layout.svg)
+![Where each part goes in Claude Code, Codex CLI and Antigravity CLI](https://raw.githubusercontent.com/SebastianLuser/not-a-skill-issue/main/.github/assets/codex-layout.svg)
 
 Since 4.0.0 the same profiles install for [Codex CLI](https://github.com/openai/codex). Add `--agent codex` to `install`:
 
