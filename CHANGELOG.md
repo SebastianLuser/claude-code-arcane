@@ -1,3 +1,10 @@
+# [5.1.0](https://github.com/SebastianLuser/not-a-skill-issue/compare/v5.0.1...v5.1.0) (2026-12-23)
+
+
+### Features
+
+* install for Antigravity CLI with --agent antigravity ([bc30e15](https://github.com/SebastianLuser/not-a-skill-issue/commit/bc30e15814051e5305e60985c9000a42dab1fca5))
+
 ## [5.0.1](https://github.com/SebastianLuser/not-a-skill-issue/compare/v5.0.0...v5.0.1) (2026-12-22)
 
 
