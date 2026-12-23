@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 370" width="1200" height="370" role="img" aria-labelledby="title desc">
   <title id="title">Not a Skill Issue</title>
-  <desc id="desc">454 skills, 115 agents, 13 hooks and 39 rules, installed by profile for Claude Code and Codex CLI.</desc>
+  <desc id="desc">454 skills, 115 agents, 13 hooks and 39 rules, installed by profile for Claude Code, Codex CLI and Antigravity CLI.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#120d2b"/>
@@ -24,8 +24,8 @@
     </pattern>
   </defs>
 
-  <rect width="1200" height="340" rx="24" fill="url(#bg)"/>
-  <rect width="1200" height="340" rx="24" fill="url(#stars)"/>
+  <rect width="1200" height="370" rx="24" fill="url(#bg)"/>
+  <rect width="1200" height="370" rx="24" fill="url(#stars)"/>
 
   <!-- rune circle -->
   <g transform="translate(1010 170)">
@@ -72,14 +72,18 @@
     </g>
 
     <g font-size="15" font-weight="600">
-      <text x="640" y="269" fill="#a99cd4">for</text>
-      <g transform="translate(672 248)">
+      <text x="64" y="329" fill="#a99cd4">for</text>
+      <g transform="translate(96 308)">
         <rect width="120" height="32" rx="8" fill="#d97757"/>
         <text x="60" y="21" text-anchor="middle" fill="#fff">Claude Code</text>
       </g>
-      <g transform="translate(802 248)">
+      <g transform="translate(226 308)">
         <rect width="112" height="32" rx="8" fill="#10a37f"/>
         <text x="56" y="21" text-anchor="middle" fill="#fff">Codex CLI</text>
+      </g>
+      <g transform="translate(348 308)">
+        <rect width="150" height="32" rx="8" fill="#3b78e7"/>
+        <text x="75" y="21" text-anchor="middle" fill="#fff">Antigravity CLI</text>
       </g>
     </g>
   </g>

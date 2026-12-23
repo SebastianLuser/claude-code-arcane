@@ -1,10 +1,10 @@
 # Not a Skill Issue
 
-![Not a Skill Issue: 454 skills, 115 agents, 13 hooks and 39 rules for Claude Code and Codex CLI](https://raw.githubusercontent.com/SebastianLuser/not-a-skill-issue/main/.github/assets/banner.svg)
+![Not a Skill Issue: 454 skills, 115 agents, 13 hooks and 39 rules for Claude Code, Codex CLI and Antigravity CLI](https://raw.githubusercontent.com/SebastianLuser/not-a-skill-issue/main/.github/assets/banner.svg)
 
 [![npm](https://img.shields.io/npm/v/not-a-skill-issue)](https://www.npmjs.com/package/not-a-skill-issue) [![license](https://img.shields.io/npm/l/not-a-skill-issue)](LICENSE)
 
-> **454 skills, 115 agents, 13 hooks and 39 rules for Claude Code and Codex CLI — selective deploy by profile.**
+> **454 skills, 115 agents, 13 hooks and 39 rules for Claude Code, Codex CLI and Antigravity CLI — selective deploy by profile.**
 
 Pick a **profile** that matches your stack, and only its skills, agents, rules and hooks go into your project. Fewer tokens, nothing you did not ask for, and one command to add, remove or update it later.
 
@@ -24,7 +24,7 @@ Not sure what to pick? `npx not-a-skill-issue install` with no arguments detects
 
 ## How it works
 
-![How it works: pick profiles, merge them with core and deduplicate, install for Claude Code or Codex CLI](https://raw.githubusercontent.com/SebastianLuser/not-a-skill-issue/main/.github/assets/how-it-works.svg)
+![How it works: pick profiles, merge them with core and deduplicate, install for Claude Code, Codex CLI or Antigravity CLI](https://raw.githubusercontent.com/SebastianLuser/not-a-skill-issue/main/.github/assets/how-it-works.svg)
 
 - **Profiles** are YAML files that list skills, rules, agents, hooks and permissions. Combine any of them with `+`; there is no base profile.
 - **Core** is always loaded first: 19 skills (commit, create-pr, quality-review, what-next…), 7 hooks, 4 rules and security permissions.
@@ -35,7 +35,7 @@ The whole harness (layers, hooks by event, who makes and who checks) is mapped i
 
 ## Supported agents
 
-![Where each part goes in Claude Code and in Codex CLI](https://raw.githubusercontent.com/SebastianLuser/not-a-skill-issue/main/.github/assets/codex-layout.svg)
+![Where each part goes in Claude Code, Codex CLI and Antigravity CLI](https://raw.githubusercontent.com/SebastianLuser/not-a-skill-issue/main/.github/assets/codex-layout.svg)
 
 | Agent | Install |
 |---|---|
@@ -219,7 +219,7 @@ not-a-skill-issue/
 ├── src/                       # TypeScript CLI
 │   ├── cli.ts                 # Entry point (Commander.js)
 │   ├── commands/              # install, add, remove, list, status, update, doctor, clean, worktree, global, portability
-│   ├── targets/               # Coding agents: Claude Code and Codex CLI layouts
+│   ├── targets/               # Coding agents: Claude Code, Codex CLI and Antigravity CLI layouts
 │   ├── profiles.ts            # YAML profile parser + merge
 │   ├── installer.ts           # Copy logic (skills, hooks, rules, agents, docs)
 │   ├── worktree.ts            # Git worktree detection, creation, sharing
@@ -239,7 +239,7 @@ not-a-skill-issue/
 
 ## Compatibility
 
-Windows 10/11, macOS and Linux · Node 20+ · Claude Code v1.0+ · Codex CLI 0.172 (tested against a local mock model; not yet with a real OpenAI account).
+Windows 10/11, macOS and Linux · Node 20+ · Claude Code v1.0+ · Codex CLI 0.172 · Antigravity CLI 1.6.2. Codex and Antigravity were tested against a local mock model, not yet with a real account.
 
 ## Attribution
 
