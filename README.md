@@ -43,6 +43,8 @@ The whole harness (layers, hooks by event, who makes and who checks) is mapped i
 
 Codex details (what is rewritten, how the guard blocks, what is not there yet) are in the [User Guide](docs/USER-GUIDE.md#codex-cli).
 
+To run either one on DeepSeek models, see [DeepSeek models](docs/deepseek.md): it is a provider setting, the install does not change.
+
 ## What's inside
 
 | Component | Count | What it is |
@@ -186,6 +188,7 @@ Prefix each with `npx not-a-skill-issue`. Inside Claude Code, `/skill-issue-stat
 | Guide | Covers |
 |---|---|
 | [User Guide](docs/USER-GUIDE.md) | Commands, profiles, workflows and loops, Codex, worktrees, recipes, recommended MCPs, troubleshooting |
+| [DeepSeek models](docs/deepseek.md) | Running Claude Code or Codex CLI on DeepSeek's API |
 | [Skills catalog](docs/SKILLS-CATALOG.md) | Every skill by category |
 | [Agent hierarchy](docs/agent-hierarchy.md) | Agents by division and who delegates to whom |
 | [Harness](docs/harness.md) | How the layers, hooks and reviews fit together |

@@ -89,6 +89,8 @@ npx not-a-skill-issue install backend-typescript+agile --agent codex
 
 `update`, `remove`, `doctor` and `clean` handle a Codex install, alone or next to a Claude Code one in the same project. `add`, `status` and `worktree` work on the Claude Code install only, for now.
 
+To run Claude Code or Codex CLI on DeepSeek models, see [DeepSeek models](deepseek.md).
+
 ---
 
 ## Commands Reference
