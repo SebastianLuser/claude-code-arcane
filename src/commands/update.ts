@@ -568,6 +568,7 @@ async function updateRenderedTarget(
   }
 
   const merged = mergeProfiles(path.join(root, "profiles"), manifest.profile_command.split("+").filter(Boolean));
+  if (!opts.dryRun) agent.migrate?.(target, manifest.content_hashes ?? {});
   const stage = agent.stage(root, merged);
   try {
     const items = computeUpdatePlan(
@@ -812,7 +813,8 @@ function hashesToRecord(
   for (const item of items) {
     const bucket = `${item.type}s` as ContentType;
 
-    if (item.action === "keep-foreign") {
+    // A removed file another agent's install shares is still on disk.
+    if (item.action === "keep-foreign" || item.action === "remove") {
       delete recorded[bucket][item.name];
       continue;
     }

@@ -25,7 +25,14 @@ export const CODEX: AgentTarget = {
   projectDirVar: "",
 };
 
-export const AGENTS: Readonly<Record<string, AgentTarget>> = { claude: CLAUDE, codex: CODEX };
+export const ANTIGRAVITY: AgentTarget = {
+  id: "antigravity",
+  configDir: ".agents",
+  instructionsFile: "AGENTS.md",
+  projectDirVar: "",
+};
+
+export const AGENTS: Readonly<Record<string, AgentTarget>> = { claude: CLAUDE, codex: CODEX, antigravity: ANTIGRAVITY };
 
 /** The agent's config folder inside `base`: a project, a worktree or a home directory. */
 export function configDir(base: string, agent: AgentTarget = CLAUDE): string {

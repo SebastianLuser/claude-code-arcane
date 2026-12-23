@@ -246,7 +246,7 @@ async function installRendered(
     } else {
       console.log(chalk.yellow(`  ${agent.hooksFile} does not parse; the guard is not wired.`));
     }
-    console.log(`  [ok] ${Object.keys(hashes.skills).length} skills, ${Object.keys(hashes.agents).length} agent divisions, ${Object.keys(hashes.docs).length} docs${hashes.rules[agent.rulesItem] ? `, rules in ${agent.rulesItem}` : ""}`);
+    console.log(`  [ok] ${Object.keys(hashes.skills).length} skills, ${Object.keys(hashes.agents).length} ${Object.keys(hashes.agents).some((a) => a.endsWith(".md")) ? "agents" : "agent divisions"}, ${Object.keys(hashes.docs).length} docs${Object.keys(hashes.rules).length ? `, rules in ${agent.rulesItem}` : ""}`);
     registerInstallation(target);
     console.log(chalk.green("\n  Installation complete."));
   } finally {
