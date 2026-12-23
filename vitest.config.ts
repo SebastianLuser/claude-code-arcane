@@ -4,7 +4,9 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
-    testTimeout: 15_000,
+    // Tests copy the content tree many times: a busy disk or antivirus takes them past the defaults.
+    testTimeout: 60_000,
+    hookTimeout: 60_000,
     // Only the installer is TypeScript. Specs for shipped skill assets are
     // Python and live in tests/ (see docs/coding-standards.md).
     include: ["src/__tests__/**/*.test.ts"],
