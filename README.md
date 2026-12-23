@@ -37,11 +37,24 @@ The whole harness (layers, hooks by event, who makes and who checks) is mapped i
 
 ![Where each part goes in Claude Code and in Codex CLI](https://raw.githubusercontent.com/SebastianLuser/not-a-skill-issue/main/.github/assets/codex-layout.svg)
 
-| Agent | Install | What you get |
-|---|---|---|
-| **Claude Code** | `install <profile>` | Everything: skills, rules, agents, hooks, permissions, status line, output styles |
-| **Codex CLI** | `install <profile> --agent codex` | Skills, rules in `AGENTS.md`, agents as TOML roles, docs and the guard hook |
-| **Antigravity CLI** | `install <profile> --agent antigravity` | Skills, one file per rule, subagents, docs and the guard hook, all under `.agents/` |
+| Agent | Install |
+|---|---|
+| **Claude Code** | `install <profile>` |
+| **Codex CLI** | `install <profile> --agent codex` |
+| **Antigravity CLI** | `install <profile> --agent antigravity` |
+
+*Native* means the content is installed as written; *translated*, that the installer rewrites it for the agent; *omitted*, that it is not installed there.
+
+| Part | Claude Code | Codex CLI | Antigravity CLI |
+|---|---|---|---|
+| Skills | Native | Translated, in `.agents/skills/` | Same files as Codex |
+| Docs the skills name | Native | Translated, in `.agents/docs/` | Same files as Codex |
+| Rules that are always on | Native | Translated: a block in `AGENTS.md` | Translated: one file each in `.agents/rules/` |
+| Rules scoped with `paths:` | Native | Omitted | Translated: loaded by glob |
+| Agents | Native | Translated: TOML roles, no model or tool limits | Translated: subagents, no tool limits |
+| Guard before a command or edit | Native: asks or blocks | Translated: blocks where Claude Code asks | Translated: forces the question; without a terminal that is a no |
+| Other hooks (session start, session watch, compaction) | Native | Omitted | Omitted |
+| Permissions, status line, output styles | Native | Omitted | Omitted |
 
 Details per agent (what is rewritten, how the guard answers, what is not there yet) are in the User Guide: [Codex CLI](docs/USER-GUIDE.md#codex-cli), [Antigravity CLI](docs/USER-GUIDE.md#antigravity-cli).
 
