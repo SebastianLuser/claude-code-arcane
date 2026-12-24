@@ -1,3 +1,10 @@
+## [5.1.2](https://github.com/SebastianLuser/not-a-skill-issue/compare/v5.1.1...v5.1.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* keep the installation registry whole when commands run at once ([6227fca](https://github.com/SebastianLuser/not-a-skill-issue/commit/6227fcaa1267a8040a5315ceab6d85f41533f1e7))
+
 ## [5.1.1](https://github.com/SebastianLuser/not-a-skill-issue/compare/v5.1.0...v5.1.1) (2026-12-23)
 
 
