@@ -2,6 +2,9 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
+import { spawn } from "node:child_process";
+import { pathToFileURL } from "node:url";
+import { build } from "tsup";
 import { mergeProfiles } from "../profiles.js";
 import { Installer } from "../installer.js";
 import { getPackageRoot } from "../utils.js";
@@ -126,5 +129,47 @@ describe("registry", () => {
     const paths = survivors.map((e) => e.path);
     expect(paths).toContain(path.resolve(live));
     expect(paths).not.toContain(path.resolve(dead));
+  });
+});
+
+describe("registry written by several processes at once", () => {
+  it("should keep every entry and set nothing aside", async () => {
+    const dir = makeTmpDir("skill-issue-race-");
+    await build({
+      // Forward slashes: tsup reads an entry as a glob.
+      entry: [path.join(REPO_ROOT, "src", "registry.ts").replace(/\\/g, "/")],
+      outDir: dir,
+      format: "esm",
+      outExtension: () => ({ js: ".mjs" }),
+      noExternal: [/.*/],
+      banner: { js: "import{createRequire}from'node:module';const require=createRequire(import.meta.url);" },
+      config: false,
+      silent: true,
+    });
+    const script = path.join(dir, "hammer.mjs");
+    fs.writeFileSync(
+      script,
+      `import { registerInstallation } from ${JSON.stringify(pathToFileURL(path.join(dir, "registry.mjs")).href)};
+const [id, startAt] = process.argv.slice(2);
+while (Date.now() < Number(startAt));
+for (let i = 0; i < 20; i++) registerInstallation("/repo/" + id + "-" + i);
+`,
+    );
+    const home = path.join(dir, "home");
+    const startAt = String(Date.now() + 1_500);
+    const codes = await Promise.all(
+      [1, 2, 3, 4, 5, 6].map(
+        (id) =>
+          new Promise((resolve) =>
+            spawn(process.execPath, [script, String(id), startAt], { env: { ...process.env, SKILL_ISSUE_HOME: home } }).on("close", resolve),
+          ),
+      ),
+    );
+
+    expect(codes).toEqual([0, 0, 0, 0, 0, 0]);
+    const registry = JSON.parse(fs.readFileSync(path.join(home, "installations.json"), "utf-8"));
+    expect(registry.installations).toHaveLength(120);
+    expect(fs.readdirSync(home)).toEqual(["installations.json"]);
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
   });
 });
